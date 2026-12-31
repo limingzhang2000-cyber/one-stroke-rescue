@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>一笔救援 · 原型v1</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:#0e2a47; color:#fff;
+         display:flex; flex-direction:column; align-items:center; min-height:100vh; }
+  #hud { width:100%; max-width:420px; display:flex; justify-content:space-between; padding:12px 18px; font-size:15px; }
+  #stage { position:relative; width:min(96vw,420px); aspect-ratio:3/4; border-radius:16px; overflow:hidden; touch-action:none; box-shadow:0 10px 40px rgba(0,0,0,.45); }
+  canvas { width:100%; height:100%; display:block; }
+  .overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
+             justify-content:center; gap:14px; background:rgba(8,25,45,.66); text-align:center; padding:22px; }
+  .overlay h1 { font-size:30px; letter-spacing:2px; }
+  .overlay p { font-size:15px; opacity:.92; line-height:1.65; }
+  .stars { font-size:34px; letter-spacing:6px; color:#ffd23f; }
+  button { font-size:17px; font-weight:700; padding:12px 38px; border:none; border-radius:999px;
+           background:#ffb703; color:#3a2400; cursor:pointer; }
+  button.ghost { background:transparent; color:#ffd23f; border:2px solid #ffd23f; font-size:14px; padding:9px 26px; }
+  .hidden { display:none !important; }
+  #tip { max-width:420px; padding:10px 18px; font-size:13px; opacity:.75; text-align:center; line-height:1.6; }
+</style>
+</head>
+<body>
+<div id="hud"><span>第 <b id="level">1</b> 关</span><span>得分 <b id="score">0</b></span><span>最高 <b id="best">0</b></span></div>
+<div id="stage">
+  <canvas id="game" width="420" height="560"></canvas>
+  <div class="overlay" id="screen-start">
+    <h1>一笔救援</h1>
+    <p>小猫站在悬崖边，石头马上滚下来！<br>用手指<b>只画一笔</b>，挡住石头救救它 🐱</p>
+    <button id="btn-start">开始救援</button>
+  </div>
+  <div class="overlay hidden" id="screen-win">
+    <h1>救下来啦！</h1>
+    <div class="stars" id="win-stars">★★★</div>
+    <p id="win-text"></p>
+    <button id="btn-next">下一关</button>
+    <button id="btn-again" class="ghost">重玩本关</button>
+  </div>
+  <div class="overlay hidden" id="screen-fail">
+    <h1>哎呀，砸到了…</h1>
+    <p id="fail-text">换个画法再试试，斜着画能把石头引开哦</p>
+    <button id="btn-revive" class="ghost">看广告再画一笔（占位）</button>
+    <button id="btn-retry">重新救援</button>
+  </div>
+</div>
+<div id="tip">玩法：按住拖动画线，松手后石头开始掉落 · 墨水越省星星越多 · 原型v1（毛毛）</div>
+<script>
+'use strict';
+const W=420,H=560,GRAV=1500;
+const $=id=>document.getElementById(id);
+const ctx=$('game').getContext('2d');
+// 关卡：cat猫位置 / ground地面y / platforms平台[x,y,w,h] / rocks落石[x,y,r,延迟秒,vx] / ink墨水上限(px)
+const LEVELS=[
+ {cat:[210,468],ink:520,platforms:[[120,500,180,60]],rocks:[[210,60,26,0,0]]},
+ {cat:[140,468],ink:520,platforms:[[60,500,160,60],[280,420,140,24]],rocks:[[330,60,24,0,-60],[140,40,22,1.6,0]]},
+ {cat:[300,468],ink:480,platforms:[[220,500,160,60],[40,400,130,24]],rocks:[[90,60,26,0,90],[300,40,20,1.8,0]]},
+ {cat:[210,388],ink:460,platforms:[[140,420,140,22],[60,500,300,60]],rocks:[[120,50,22,0,40],[300,50,22,0.9,-40],[210,30,18,2.0,0]]},
+ {cat:[110,468],ink:440,platforms:[[40,500,140,60],[250,440,130,22]],rocks:[[310,60,28,0,-110],[110,40,20,1.5,0],[200,30,18,2.6,-30]]},
+ {cat:[320,388],ink:430,platforms:[[250,420,140,22],[40,500,340,60]],rocks:[[80,50,24,0,120],[320,40,20,1.4,0],[180,30,18,2.4,50]]},
+];
+let state='ready'; // ready|draw|physics|win|fail
+let level=+(localStorage.getItem('yby_level')||0)%LEVELS.length;
+let score=0,best=+(localStorage.getItem('yby_best')||0);
+let line=[],inkUsed=0,rocks=[],timer=0,catShake=0,revived=false;
+$('best').textContent=best;
+const L=()=>LEVELS[level];
+function setup(){
+  line=[];inkUsed=0;timer=0;catShake=0;
+  rocks=L().rocks.map(r=>({x:r[0],y:r[1],r:r[2],delay:r[3],vx:r[4],vy:0,active:false,settled:0,spin:Math.random()*6}));
+  $('level').textContent=level+1;$('score').textContent=score;
+  show(null);state='draw';draw();
+}
+function show(id){['screen-start','screen-win','screen-fail'].forEach(s=>$(s).classList.toggle('hidden',s!==id));}
+function startGame(){score=0;revived=false;setup();}
+$('btn-start').onclick=startGame;
+$('btn-retry').onclick=()=>{revived=false;setup();};
+$('btn-again').onclick=()=>{revived=false;setup();};
+$('btn-next').onclick=()=>{level=(level+1)%LEVELS.length;localStorage.setItem('yby_level',level);revived=false;setup();};
+$('btn-revive').onclick=()=>{ // 激励广告占位：正式版接平台广告SDK，回调后多给一笔
+  revived=true;line=[];inkUsed=0;timer=0;
+  rocks=L().rocks.map(r=>({x:r[0],y:r[1],r:r[2],delay:r[3],vx:r[4],vy:0,active:false,settled:0,spin:Math.random()*6}));
+  show(null);state='draw';draw();
+};
+// ---- 画线 ----
+let drawing=false;
+function pos(e){const r=$('game').getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height];}
+$('game').addEventListener('pointerdown',e=>{
+  if(state!=='draw'||line.length)return;
+  drawing=true;line=[pos(e)];$('game').setPointerCapture(e.pointerId);
+});
+$('game').addEventListener('pointermove',e=>{
+  if(!drawing||state!=='draw')return;
+  const p=pos(e),last=line[line.length-1];
+  const d=Math.hypot(p[0]-last[0],p[1]-last[1]);
+  if(d<6)return;
+  if(inkUsed+d>L().ink){const t=(L().ink-inkUsed)/d;line.push([last[0]+(p[0]-last[0])*t,last[1]+(p[1]-last[1])*t]);inkUsed=L().ink;finishDraw();return;}
+  inkUsed+=d;line.push(p);draw();
+});
+$('game').addEventListener('pointerup',()=>{if(drawing&&line.length>1)finishDraw();drawing=false;});
+function finishDraw(){drawing=false;if(line.length<2){line=[];inkUsed=0;return;}state='physics';timer=0;requestAnimationFrame(loop);}
+// ---- 物理 ----
+let lastT=0;
+function loop(t){
+  if(state!=='physics')return;
+  const dt=Math.min(0.033,(t-lastT)/1000||0.016);lastT=t;timer+=dt;
+  let allDone=true;
+  for(const rk of rocks){
+    if(timer<rk.delay){allDone=false;continue;}
+    rk.active=true;
+    rk.vy+=GRAV*dt;rk.x+=rk.vx*dt;rk.y+=rk.vy*dt;rk.spin+=rk.vx*dt*0.02;
+    // 墙壁
+    if(rk.x<rk.r){rk.x=rk.r;rk.vx=Math.abs(rk.vx)*0.6;}
+    if(rk.x>W-rk.r){rk.x=W-rk.r;rk.vx=-Math.abs(rk.vx)*0.6;}
+    // 平台（矩形顶面为主，简单AABB推出）
+    for(const p of L().platforms)collideRect(rk,p);
+    if(rk.y>H+60)rk.settled=99; // 掉出屏幕算处理完
+    // 线条（折线段胶囊碰撞）
+    for(let i=0;i<line.length-1;i++)collideSeg(rk,line[i],line[i+1]);
+    // 砸到猫？
+    const c=L().cat;
+    if(Math.hypot(rk.x-c[0],rk.y-(c[1]-6))<rk.r+20){fail();return;}
+    const speed=Math.hypot(rk.vx,rk.vy);
+    if(speed<25&&rk.y<H)rk.settled+=dt;else if(rk.settled<90)rk.settled=0;
+    if(rk.settled<0.8)allDone=false;
+  }
+  draw();
+  if(allDone||timer>10){win();return;}
+  requestAnimationFrame(loop);
+}
+function collideRect(rk,p){
+  const nx=Math.max(p[0],Math.min(rk.x,p[0]+p[2])),ny=Math.max(p[1],Math.min(rk.y,p[1]+p[3]));
+  const dx=rk.x-nx,dy=rk.y-ny,d2=dx*dx+dy*dy;
+  if(d2>=rk.r*rk.r)return;
+  if(d2<0.01){rk.y=p[1]-rk.r;rk.vy=0;rk.vx*=0.92;return;}
+  const d=Math.sqrt(d2),ux=dx/d,uy=dy/d;
+  rk.x=nx+ux*rk.r;rk.y=ny+uy*rk.r;
+  const vn=rk.vx*ux+rk.vy*uy;
+  if(vn<0){rk.vx-=1.45*vn*ux;rk.vy-=1.45*vn*uy;rk.vx*=0.94;rk.vy*=0.94;
+    if(Math.abs(rk.vy)<40&&uy<-0.7)rk.vy=0;}
+}
+function collideSeg(rk,a,b){
+  const abx=b[0]-a[0],aby=b[1]-a[1];
+  const t=Math.max(0,Math.min(1,((rk.x-a[0])*abx+(rk.y-a[1])*aby)/((abx*abx+aby*aby)||1)));
+  const px=a[0]+abx*t,py=a[1]+aby*t;
+  let dx=rk.x-px,dy=rk.y-py;const rr=rk.r+5,d2=dx*dx+dy*dy;
+  if(d2>=rr*rr)return;
+  let d=Math.sqrt(d2);if(d<0.01){dx=0;dy=-1;d=1;}
+  const ux=dx/d,uy=dy/d;
+  rk.x=px+ux*rr;rk.y=py+uy*rr;
+  const vn=rk.vx*ux+rk.vy*uy;
+  if(vn<0){rk.vx-=1.5*vn*ux;rk.vy-=1.5*vn*uy;rk.vx*=0.96;rk.vy*=0.96;
+    if(Math.abs(rk.vy)<35&&uy<-0.6)rk.vy=0;}
+}
+function win(){
+  state='win';
+  const remain=1-inkUsed/L().ink;
+  const stars=remain>0.45?3:remain>0.2?2:1;
+  const gain=100+Math.round(remain*100);
+  score+=gain;$('score').textContent=score;
+  if(score>best){best=score;localStorage.setItem('yby_best',best);$('best').textContent=best;}
+  $('win-stars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
+  $('win-text').textContent='小猫得救啦！本关 +'+gain+' 分（墨水剩余 '+Math.round(remain*100)+'%）';
+  show('screen-win');draw();
+}
+function fail(){state='fail';catShake=1;show('screen-fail');draw();}
+// ---- 绘制 ----
+function draw(){
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#7ec8f7');g.addColorStop(0.6,'#cdeffd');g.addColorStop(1,'#fef3c7');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // 云
+  ctx.fillStyle='rgba(255,255,255,.85)';
+  [[70,70,34],[330,50,28],[210,110,22]].forEach(c=>{ctx.beginPath();ctx.arc(c[0],c[1],c[2],0,7);ctx.arc(c[0]+c[2],c[1]+6,c[2]*0.7,0,7);ctx.arc(c[0]-c[2],c[1]+8,c[2]*0.65,0,7);ctx.fill();});
+  // 平台/悬崖
+  for(const p of L().platforms){
+    ctx.fillStyle='#8a5a33';roundRect(p[0],p[1],p[2],p[3]+30,8);ctx.fill();
+    ctx.fillStyle='#58b368';roundRect(p[0]-2,p[1]-6,p[2]+4,16,8);ctx.fill();
+  }
+  // 危险预警（画线阶段显示落石虚影）
+  if(state==='draw'){
+    for(const rk of rocks){
+      ctx.save();ctx.setLineDash([5,6]);ctx.strokeStyle='rgba(220,60,60,.8)';ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(rk.x,rk.y,rk.r,0,7);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(rk.x,rk.y+rk.r+4);ctx.lineTo(rk.x,rk.y+rk.r+34);ctx.stroke();ctx.restore();
+      ctx.fillStyle='#d33c3c';ctx.font='bold 18px sans-serif';ctx.textAlign='center';
+      ctx.fillText('!',rk.x,rk.y+6);
+    }
+    ctx.fillStyle='rgba(20,50,80,.85)';ctx.font='bold 19px sans-serif';ctx.textAlign='center';
+    ctx.fillText('只画一笔，救救小猫！',W/2,34);
+    // 墨水条
+    const remain=1-inkUsed/L().ink;
+    ctx.fillStyle='rgba(255,255,255,.6)';roundRect(110,46,200,10,5);ctx.fill();
+    ctx.fillStyle=remain>0.25?'#ff8c42':'#e63946';roundRect(110,46,200*Math.max(0,remain),10,5);ctx.fill();
+  }
+  // 线条
+  if(line.length>1){
+    ctx.strokeStyle='#2743c7';ctx.lineWidth=10;ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.beginPath();ctx.moveTo(line[0][0],line[0][1]);
+    for(const p of line)ctx.lineTo(p[0],p[1]);
+    ctx.stroke();
+    ctx.strokeStyle='#6f8dff';ctx.lineWidth=4;ctx.stroke();
+  }
+  // 猫
+  drawCat(L().cat[0],L().cat[1]);
+  // 石头
+  for(const rk of rocks){
+    if(state==='draw'||!rk.active)continue;
+    ctx.save();ctx.translate(rk.x,rk.y);ctx.rotate(rk.spin);
+    ctx.fillStyle='#7d8590';ctx.beginPath();
+    for(let i=0;i<7;i++){const a=i/7*Math.PI*2,rr=rk.r*(0.85+((i*37)%10)/40);
+      i?ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):ctx.moveTo(Math.cos(a)*rr,Math.sin(a)*rr);}
+    ctx.closePath();ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(-rk.r*0.3,-rk.r*0.35,rk.r*0.28,0,7);ctx.fill();
+    ctx.restore();
+  }
+}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function drawCat(x,y){
+  const shake=catShake?Math.sin(Date.now()/30)*2:0;x+=shake;
+  ctx.fillStyle='#ffb703';
+  // 耳朵
+  ctx.beginPath();ctx.moveTo(x-20,y-26);ctx.lineTo(x-14,y-46);ctx.lineTo(x-2,y-32);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(x+20,y-26);ctx.lineTo(x+14,y-46);ctx.lineTo(x+2,y-32);ctx.closePath();ctx.fill();
+  // 身体+头
+  ctx.beginPath();ctx.ellipse(x,y+8,24,20,0,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(x,y-16,24,0,7);ctx.fill();
+  ctx.fillStyle='#fff3d6';ctx.beginPath();ctx.ellipse(x,y-6,13,10,0,0,7);ctx.fill();
+  // 眼睛（紧张时瞪大）
+  const scared=state==='physics'||state==='draw';
+  ctx.fillStyle='#222';
+  ctx.beginPath();ctx.arc(x-9,y-20,scared?4.5:3.5,0,7);ctx.arc(x+9,y-20,scared?4.5:3.5,0,7);ctx.fill();
+  ctx.fillStyle='#fff';
+  ctx.beginPath();ctx.arc(x-10,y-22,1.6,0,7);ctx.arc(x+8,y-22,1.6,0,7);ctx.fill();
+  // 鼻子嘴巴
+  ctx.fillStyle='#e63946';ctx.beginPath();ctx.moveTo(x-3,y-12);ctx.lineTo(x+3,y-12);ctx.lineTo(x,y-8);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#8a5a33';ctx.lineWidth=2;ctx.beginPath();
+  if(state==='win'){ctx.arc(x,y-8,7,0.15*Math.PI,0.85*Math.PI);}
+  else{ctx.arc(x,y-2,5,1.15*Math.PI,1.85*Math.PI);}
+  ctx.stroke();
+  // 腮红
+  ctx.fillStyle='rgba(255,120,140,.55)';
+  ctx.beginPath();ctx.arc(x-17,y-10,5,0,7);ctx.arc(x+17,y-10,5,0,7);ctx.fill();
+}
+show('screen-start');state='ready';
+rocks=L().rocks.map(r=>({x:r[0],y:r[1],r:r[2],delay:r[3],vx:r[4],vy:0,active:false,settled:0,spin:0}));
+draw();
+</script>
+</body>
+</html>
