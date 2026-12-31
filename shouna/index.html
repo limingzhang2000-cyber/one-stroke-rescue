@@ -130,7 +130,7 @@
 
   <div class="tray-label" id="trayLabel">— 把物品拖到它该在的位置 —</div>
   <div id="tray"></div>
-  <div id="bin">🗑 杂物箱 · 没有卡槽的假物品拖到这里</div>
+  <div id="bin">🗑 杂物箱 · 细节不对的假货拖到这里</div>
 
   <div class="bar">
     <button class="act" id="hintBtn">💡 提示 · 看广告</button>
@@ -225,96 +225,145 @@ mirror:(c,d,l)=>`<ellipse cx="24" cy="44" rx="11" ry="2.4" fill="rgba(0,0,0,.14)
 wallet:(c,d,l)=>`<ellipse cx="24" cy="42" rx="15" ry="2.8" fill="rgba(0,0,0,.15)"/><rect x="5" y="12" width="38" height="27" rx="6" fill="${c}" stroke="${d}" stroke-width="2.4"/><path d="M5 20h38" stroke="rgba(255,255,255,.45)" stroke-width="3"/><rect x="29" y="24" width="14" height="10" rx="4" fill="${l}" stroke="${d}" stroke-width="2"/><circle cx="34" cy="29" r="2.2" fill="#ffd66b" stroke="${d}" stroke-width="1.6"/>`,
 ticket:(c,d,l)=>`<ellipse cx="24" cy="41" rx="16" ry="2.8" fill="rgba(0,0,0,.14)"/><path d="M5 14h38v8a5 5 0 0 0 0 10v2H5v-2a5 5 0 0 0 0-10z" fill="${l}" stroke="${d}" stroke-width="2.4"/><path d="M31 15v18" stroke="${d}" stroke-width="2.2" stroke-dasharray="3 3"/><path d="M11 27l9-7-2 6 5 1-7 4-1-4z" fill="${c}"/><path d="M35 21h5M35 27h5" stroke="${d}" stroke-width="2.2" stroke-linecap="round"/>`,
 map:(c,d,l)=>`<ellipse cx="24" cy="42" rx="15" ry="2.8" fill="rgba(0,0,0,.14)"/><path d="M16 7L6 11v30l10-4 12 4 14-4V7l-14 4z" fill="#f2e4c4" stroke="${d}" stroke-width="2.4"/><path d="M16 7v30M28 11v30" stroke="#d9c39a" stroke-width="2.4"/><path d="M10 31c6-8 12-4 16-11" fill="none" stroke="#c24e4e" stroke-width="2.8" stroke-dasharray="4 3" stroke-linecap="round"/><path d="M33 15a5 5 0 1 1-10 0c0 4 5 8 5 8s5-4 5-8z" fill="#c24e4e" stroke="#9c3535" stroke-width="2"/><circle cx="28" cy="15" r="2" fill="#fff"/>`,
-star:(c,d,l)=>`<ellipse cx="24" cy="43" rx="12" ry="2.6" fill="rgba(0,0,0,.14)"/><path d="M24 4l5.6 11.4L42 17l-9 8.8 2.2 12.4L24 32.4 12.8 38.2 15 25.8 6 17l12.4-1.6z" fill="${c}" stroke="${d}" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 10l3 6-3 12-3-12z" fill="rgba(255,255,255,.45)"/><circle cx="20" cy="23" r="1.7" fill="${d}"/><circle cx="28" cy="23" r="1.7" fill="${d}"/><path d="M20.5 27.5c2.2 2 4.8 2 7 0" fill="none" stroke="${d}" stroke-width="2" stroke-linecap="round"/>`
+star:(c,d,l)=>`<ellipse cx="24" cy="43" rx="12" ry="2.6" fill="rgba(0,0,0,.14)"/><path d="M24 4l5.6 11.4L42 17l-9 8.8 2.2 12.4L24 32.4 12.8 38.2 15 25.8 6 17l12.4-1.6z" fill="${c}" stroke="${d}" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 10l3 6-3 12-3-12z" fill="rgba(255,255,255,.45)"/><circle cx="20" cy="23" r="1.7" fill="${d}"/><circle cx="28" cy="23" r="1.7" fill="${d}"/><path d="M20.5 27.5c2.2 2 4.8 2 7 0" fill="none" stroke="${d}" stroke-width="2" stroke-linecap="round"/>`,
+banana:(c,d,l)=>`<ellipse cx="24" cy="43" rx="14" ry="2.8" fill="rgba(0,0,0,.14)"/><path d="M8 10c2 18 14 28 30 30-4 3-9 4-14 3C13 40 6 27 6 13z" fill="${c}" stroke="${d}" stroke-width="2.4"/><path d="M11 14c3 13 11 21 22 24" fill="none" stroke="${l}" stroke-width="3" stroke-linecap="round"/><path d="M7 12l-2-5 6 1z" fill="#7a9c4a" stroke="#55702f" stroke-width="2"/>`,
+strawberry:(c,d,l)=>`<ellipse cx="24" cy="43" rx="11" ry="2.6" fill="rgba(0,0,0,.14)"/><path d="M24 42C14 34 10 26 12 19c2-6 8-8 12-8s10 2 12 8c2 7-2 15-12 23z" fill="${c}" stroke="${d}" stroke-width="2.4"/><path d="M14 13c3-4 7-5 10-2 3-3 7-2 10 2-3 1-6 0-10-1-4 1-7 2-10 1z" fill="#6d9c59" stroke="#4c7038" stroke-width="2"/><path d="M24 11V5" stroke="#4c7038" stroke-width="2.6" stroke-linecap="round"/><circle cx="19" cy="22" r="1.6" fill="#ffe3c4"/><circle cx="28" cy="25" r="1.6" fill="#ffe3c4"/><circle cx="23" cy="31" r="1.6" fill="#ffe3c4"/>`,
+carrot:(c,d,l)=>`<ellipse cx="24" cy="44" rx="10" ry="2.4" fill="rgba(0,0,0,.14)"/><path d="M17 16h14l-7 27z" fill="${c}" stroke="${d}" stroke-width="2.4"/><path d="M20 24h7M21.5 31h5" stroke="${d}" stroke-width="2.2" stroke-linecap="round"/><path d="M24 16c-1-6-5-9-10-10 1 6 4 9 10 10zm0 0c1-7 5-11 11-12-1 7-4 11-11 12zm0 0V4" fill="#6d9c59" stroke="#4c7038" stroke-width="2"/>`,
+bread:(c,d,l)=>`<ellipse cx="24" cy="42" rx="16" ry="3" fill="rgba(0,0,0,.14)"/><path d="M8 22a9 9 0 0 1 4-17h24a9 9 0 0 1 4 17v16H8z" fill="${c}" stroke="${d}" stroke-width="2.4"/><path d="M14 15l5 5M23 13l5 5M32 15l4 4" stroke="${l}" stroke-width="3" stroke-linecap="round"/><path d="M8 30h32" stroke="rgba(0,0,0,.12)" stroke-width="3"/>`,
+milk:(c,d,l)=>`<ellipse cx="24" cy="43" rx="11" ry="2.6" fill="rgba(0,0,0,.14)"/><path d="M15 14l9-9 9 9v27H15z" fill="#fff8ea" stroke="${d}" stroke-width="2.4"/><path d="M15 14h18M24 5v9" stroke="${d}" stroke-width="2.2"/><path d="M15 24h18v10H15z" fill="${c}"/><circle cx="24" cy="29" r="3.4" fill="#fff"/><path d="M19 38h10" stroke="${d}" stroke-width="2.2" stroke-linecap="round"/>`,
+cookie:(c,d,l)=>`<ellipse cx="24" cy="42" rx="14" ry="2.8" fill="rgba(0,0,0,.14)"/><circle cx="24" cy="24" r="18" fill="${c}" stroke="${d}" stroke-width="2.4"/><circle cx="17" cy="18" r="3" fill="#6b4429"/><circle cx="29" cy="15" r="2.6" fill="#6b4429"/><circle cx="31" cy="27" r="3.2" fill="#6b4429"/><circle cx="19" cy="31" r="2.6" fill="#6b4429"/><circle cx="24" cy="23" r="2.2" fill="#6b4429"/>`,
+donut:(c,d,l)=>`<ellipse cx="24" cy="42" rx="15" ry="2.8" fill="rgba(0,0,0,.14)"/><circle cx="24" cy="24" r="18" fill="#e0aa6e" stroke="#b57f45" stroke-width="2.4"/><path d="M8 20c3-8 10-12 16-12s13 4 16 12c-4 2-6-2-10 0s-5 4-9 2-6-3-9-1-3 1-4-1z" fill="${c}" stroke="${d}" stroke-width="2"/><circle cx="24" cy="24" r="6.4" fill="#fff6e8" stroke="#b57f45" stroke-width="2.2"/><path d="M15 15l3 2M31 13l3 2M36 20l3 1" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>`,
+icecream:(c,d,l)=>`<ellipse cx="24" cy="44" rx="10" ry="2.4" fill="rgba(0,0,0,.14)"/><path d="M15 22h18l-9 21z" fill="#d9a86b" stroke="#a97a45" stroke-width="2.4"/><path d="M18 28l9 6M30 28l-8 7" stroke="#a97a45" stroke-width="2"/><circle cx="24" cy="15" r="11" fill="${c}" stroke="${d}" stroke-width="2.4"/><path d="M14 19c3 3 6-1 10 1s7 2 10-1" fill="none" stroke="${l}" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="5" r="3.4" fill="#c24e4e" stroke="#9c3535" stroke-width="2"/>`,
+teapot:(c,d,l)=>`<ellipse cx="24" cy="42" rx="15" ry="2.8" fill="rgba(0,0,0,.14)"/><path d="M12 20h24a10 10 0 0 1-10 18h-4A10 10 0 0 1 12 20z" fill="${c}" stroke="${d}" stroke-width="2.4"/><path d="M36 24l8-6-2 10z" fill="${c}" stroke="${d}" stroke-width="2.2"/><path d="M12 24a7 7 0 1 0 4 10" fill="none" stroke="${d}" stroke-width="3.4"/><path d="M18 20a6 6 0 0 1 12 0z" fill="${l}" stroke="${d}" stroke-width="2.2"/><circle cx="24" cy="13" r="2.8" fill="${d}"/>`,
+fork:(c,d,l)=>`<ellipse cx="24" cy="43" rx="9" ry="2.4" fill="rgba(0,0,0,.14)"/><path d="M17 4v13M24 4v13M31 4v13M17 13a7 7 0 0 0 14 0M24 20v21" fill="none" stroke="${c}" stroke-width="4.4" stroke-linecap="round"/><path d="M24 26v12" stroke="${l}" stroke-width="2" stroke-linecap="round"/>`,
+bowl:(c,d,l)=>`<ellipse cx="24" cy="42" rx="15" ry="2.8" fill="rgba(0,0,0,.14)"/><path d="M6 18h36a18 14 0 0 1-36 0z" fill="${c}" stroke="${d}" stroke-width="2.4"/><ellipse cx="24" cy="18" rx="18" ry="4.4" fill="${l}" stroke="${d}" stroke-width="2.2"/><path d="M17 11c0-3 3-3 3-6M27 11c0-3 3-3 3-6" fill="none" stroke="#b9c4b4" stroke-width="2.4" stroke-linecap="round"/><path d="M17 39h14" stroke="${d}" stroke-width="3.4" stroke-linecap="round"/>`,
+pot:(c,d,l)=>`<ellipse cx="24" cy="42" rx="15" ry="2.8" fill="rgba(0,0,0,.15)"/><rect x="10" y="17" width="28" height="22" rx="4" fill="${c}" stroke="${d}" stroke-width="2.4"/><path d="M8 17h32" stroke="${d}" stroke-width="4" stroke-linecap="round"/><path d="M10 23H4M38 23h6" stroke="${d}" stroke-width="4" stroke-linecap="round"/><path d="M17 12a7 5 0 0 1 14 0z" fill="${l}" stroke="${d}" stroke-width="2.2"/><circle cx="24" cy="8" r="2.8" fill="${d}"/><path d="M16 24v10" stroke="rgba(255,255,255,.5)" stroke-width="3.2" stroke-linecap="round"/>`,
+pencil:(c,d,l)=>`<ellipse cx="24" cy="43" rx="14" ry="2.6" fill="rgba(0,0,0,.14)"/><path d="M10 38L34 8l6 6L16 40l-8 2z" fill="${c}" stroke="${d}" stroke-width="2.4"/><path d="M34 8l6 6-4 4-6-6z" fill="#f2c4ce" stroke="${d}" stroke-width="2"/><path d="M10 38l-2 4 6-2z" fill="#3a3428"/><path d="M16 32L34 14" stroke="rgba(255,255,255,.55)" stroke-width="2.6"/>`,
+ruler:(c,d,l)=>`<ellipse cx="24" cy="42" rx="16" ry="2.8" fill="rgba(0,0,0,.14)"/><rect x="4" y="18" width="40" height="13" rx="2.6" fill="${c}" stroke="${d}" stroke-width="2.4"/><path d="M11 18v6M18 18v8M25 18v6M32 18v8M39 18v6" stroke="${d}" stroke-width="2.2"/>`,
+backpack:(c,d,l)=>`<ellipse cx="24" cy="43" rx="14" ry="2.8" fill="rgba(0,0,0,.15)"/><path d="M13 14a11 9 0 0 1 22 0v24a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4z" fill="${c}" stroke="${d}" stroke-width="2.4"/><path d="M19 8a5 5 0 0 1 10 0" fill="none" stroke="${d}" stroke-width="3.2"/><rect x="17" y="26" width="14" height="11" rx="3.4" fill="${l}" stroke="${d}" stroke-width="2.2"/><path d="M13 20h22" stroke="rgba(255,255,255,.5)" stroke-width="3"/>`,
+suitcase:(c,d,l)=>`<ellipse cx="24" cy="43" rx="16" ry="2.8" fill="rgba(0,0,0,.15)"/><rect x="7" y="15" width="34" height="25" rx="5" fill="${c}" stroke="${d}" stroke-width="2.4"/><path d="M18 15v-4a6 6 0 0 1 12 0v4" fill="none" stroke="${d}" stroke-width="3.4"/><path d="M16 15v25M32 15v25" stroke="rgba(255,255,255,.5)" stroke-width="3.4"/><rect x="20" y="24" width="8" height="7" rx="2" fill="#ffd66b" stroke="#d9a441" stroke-width="2"/>`,
+headphones:(c,d,l)=>`<ellipse cx="24" cy="43" rx="15" ry="2.8" fill="rgba(0,0,0,.14)"/><path d="M10 34V24a14 14 0 0 1 28 0v10" fill="none" stroke="${d}" stroke-width="5"/><rect x="5" y="26" width="11" height="16" rx="5" fill="${c}" stroke="${d}" stroke-width="2.4"/><rect x="32" y="26" width="11" height="16" rx="5" fill="${c}" stroke="${d}" stroke-width="2.4"/><path d="M38 42c0 3-4 4-8 4" fill="none" stroke="${d}" stroke-width="2.8" stroke-linecap="round"/><circle cx="30" cy="46" r="2" fill="${d}"/>`,
+watch:(c,d,l)=>`<ellipse cx="24" cy="44" rx="11" ry="2.4" fill="rgba(0,0,0,.14)"/><path d="M19 3h10l1.6 12H17.4zM17.4 33h13.2L29 45H19z" fill="${c}" stroke="${d}" stroke-width="2.2"/><circle cx="24" cy="24" r="12" fill="#fff8ea" stroke="${d}" stroke-width="3.4"/><path d="M24 24v-7M24 24l5 3" stroke="${d}" stroke-width="2.8" stroke-linecap="round"/><circle cx="24" cy="24" r="2" fill="${c}"/>`,
+necklace:(c,d,l)=>`<ellipse cx="24" cy="44" rx="12" ry="2.4" fill="rgba(0,0,0,.13)"/><path d="M10 6c1 14 7 22 14 22s13-8 14-22" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="0.1 5" stroke-linecap="round"/><path d="M24 28l6 7-6 8-6-8z" fill="${l}" stroke="${d}" stroke-width="2.2"/><path d="M18 35h12M24 28v15" stroke="rgba(255,255,255,.7)" stroke-width="1.8"/>`,
+sock:(c,d,l)=>`<ellipse cx="24" cy="43" rx="13" ry="2.6" fill="rgba(0,0,0,.14)"/><path d="M17 5h13v17l9 8a7 7 0 0 1-5 12H22a7 7 0 0 1-5-12z" fill="${c}" stroke="${d}" stroke-width="2.4"/><path d="M17 11h13M17 16h13" stroke="#fff" stroke-width="3"/><path d="M30 33a7 7 0 0 0 9 3" fill="none" stroke="${l}" stroke-width="4"/>`,
+glove:(c,d,l)=>`<ellipse cx="24" cy="43" rx="12" ry="2.6" fill="rgba(0,0,0,.14)"/><path d="M16 42V16a4 4 0 0 1 8 0V10a4 4 0 0 1 8 0v14l5-5a4 4 0 0 1 6 5l-7 10a10 10 0 0 1-8 8z" fill="${c}" stroke="${d}" stroke-width="2.4"/><path d="M15 36h17" stroke="${l}" stroke-width="4"/>`,
+scarf:(c,d,l)=>`<ellipse cx="24" cy="44" rx="13" ry="2.4" fill="rgba(0,0,0,.13)"/><path d="M11 12a13 8 0 0 1 26 0 13 8 0 0 1-26 0z" fill="${c}" stroke="${d}" stroke-width="2.4"/><path d="M27 17l3 22h-11l-2-19z" fill="${c}" stroke="${d}" stroke-width="2.4"/><path d="M18 30h11M19 36h10" stroke="#fff" stroke-width="3"/><path d="M20 39v4M25 39v4M29 39v4" stroke="${d}" stroke-width="2.2" stroke-linecap="round"/>`,
+toothpaste:(c,d,l)=>`<ellipse cx="24" cy="43" rx="12" ry="2.6" fill="rgba(0,0,0,.14)"/><path d="M17 12h14l3 26H14z" fill="${c}" stroke="${d}" stroke-width="2.4"/><rect x="19" y="4" width="10" height="8" rx="2" fill="${l}" stroke="${d}" stroke-width="2.2"/><path d="M15 24h18" stroke="#fff" stroke-width="4"/><circle cx="24" cy="31" r="3.4" fill="#fff"/>`,
+hairdryer:(c,d,l)=>`<ellipse cx="24" cy="44" rx="13" ry="2.4" fill="rgba(0,0,0,.14)"/><path d="M8 12h22a8 8 0 0 1 0 16H18l-3 14h-8l3-14H8z" fill="${c}" stroke="${d}" stroke-width="2.4"/><circle cx="31" cy="20" r="5" fill="${l}" stroke="${d}" stroke-width="2.2"/><path d="M8 16H3M8 24H3" stroke="#9fc9d4" stroke-width="2.6" stroke-linecap="round"/>`,
+teddy:(c,d,l)=>`<ellipse cx="24" cy="44" rx="13" ry="2.6" fill="rgba(0,0,0,.14)"/><circle cx="13" cy="11" r="6" fill="${c}" stroke="${d}" stroke-width="2.2"/><circle cx="35" cy="11" r="6" fill="${c}" stroke="${d}" stroke-width="2.2"/><circle cx="24" cy="19" r="12" fill="${c}" stroke="${d}" stroke-width="2.4"/><ellipse cx="24" cy="36" rx="11" ry="9" fill="${c}" stroke="${d}" stroke-width="2.4"/><ellipse cx="24" cy="37" rx="6" ry="5" fill="${l}"/><circle cx="20" cy="18" r="1.8" fill="#3a2a1c"/><circle cx="28" cy="18" r="1.8" fill="#3a2a1c"/><ellipse cx="24" cy="23" rx="4" ry="3" fill="${l}"/><circle cx="24" cy="22" r="1.6" fill="#3a2a1c"/>`,
+balloon:(c,d,l)=>`<ellipse cx="24" cy="44" rx="10" ry="2.2" fill="rgba(0,0,0,.12)"/><path d="M24 4a13 15 0 0 1 0 30 13 15 0 0 1 0-30z" fill="${c}" stroke="${d}" stroke-width="2.4"/><ellipse cx="18" cy="14" rx="3.6" ry="6" fill="rgba(255,255,255,.55)" transform="rotate(-14 18 14)"/><path d="M21 34h6l-3 4z" fill="${d}"/><path d="M24 38c-3 3 3 4 0 7" fill="none" stroke="${d}" stroke-width="2"/>`,
+guitar:(c,d,l)=>`<ellipse cx="24" cy="43" rx="14" ry="2.8" fill="rgba(0,0,0,.15)"/><path d="M31 5l9 3-3 7-8-3z" fill="#8a6b4a" stroke="#63492c" stroke-width="2.2"/><path d="M30 12L17 27" stroke="#8a6b4a" stroke-width="6" stroke-linecap="round"/><circle cx="17" cy="33" r="12" fill="${c}" stroke="${d}" stroke-width="2.4"/><circle cx="20" cy="30" r="8" fill="${l}" stroke="${d}" stroke-width="2"/><circle cx="19" cy="31" r="4" fill="#4a3421"/>`,
+dumbbell:(c,d,l)=>`<ellipse cx="24" cy="42" rx="16" ry="2.8" fill="rgba(0,0,0,.15)"/><path d="M14 24h20" stroke="${d}" stroke-width="6" stroke-linecap="round"/><rect x="4" y="13" width="9" height="22" rx="3.4" fill="${c}" stroke="${d}" stroke-width="2.4"/><rect x="35" y="13" width="9" height="22" rx="3.4" fill="${c}" stroke="${d}" stroke-width="2.4"/><rect x="12" y="17" width="6" height="14" rx="2.6" fill="${l}" stroke="${d}" stroke-width="2"/><rect x="30" y="17" width="6" height="14" rx="2.6" fill="${l}" stroke="${d}" stroke-width="2"/>`,
+lantern:(c,d,l)=>`<ellipse cx="24" cy="44" rx="12" ry="2.4" fill="rgba(0,0,0,.14)"/><path d="M18 8a6 5 0 0 1 12 0" fill="none" stroke="${d}" stroke-width="3"/><rect x="15" y="8" width="18" height="5" rx="2" fill="${d}"/><path d="M14 13h20l3 24H11z" fill="${l}" stroke="${d}" stroke-width="2.4"/><path d="M24 19c4 4 4 9 0 13-4-4-4-9 0-13z" fill="#ffb84d" stroke="#e08a2d" stroke-width="2"/><rect x="12" y="37" width="24" height="5" rx="2" fill="${c}" stroke="${d}" stroke-width="2"/>`,
+compass:(c,d,l)=>`<ellipse cx="24" cy="43" rx="13" ry="2.6" fill="rgba(0,0,0,.14)"/><circle cx="24" cy="25" r="17" fill="#fff8ea" stroke="${c}" stroke-width="4.4"/><path d="M31 18l-4 11-11 4 4-11z" fill="${c}" stroke="${d}" stroke-width="2"/><path d="M31 18l-7 7-4 4 7-7z" fill="#c24e4e"/><circle cx="24" cy="25" r="2.4" fill="${d}"/><circle cx="24" cy="6" r="3.4" fill="none" stroke="${d}" stroke-width="2.4"/>`,
+dice:(c,d,l)=>`<ellipse cx="24" cy="43" rx="14" ry="2.8" fill="rgba(0,0,0,.14)"/><rect x="8" y="8" width="32" height="32" rx="8" fill="#fff8ea" stroke="${d}" stroke-width="2.6"/><circle cx="17" cy="17" r="3.6" fill="${c}"/><circle cx="31" cy="17" r="3.6" fill="${c}"/><circle cx="24" cy="24" r="3.6" fill="#c24e4e"/><circle cx="17" cy="31" r="3.6" fill="${c}"/><circle cx="31" cy="31" r="3.6" fill="${c}"/>`,
+gem:(c,d,l)=>`<ellipse cx="24" cy="43" rx="13" ry="2.6" fill="rgba(0,0,0,.13)"/><path d="M14 8h20l8 12-18 22L6 20z" fill="${c}" stroke="${d}" stroke-width="2.4"/><path d="M6 20h36M14 8l10 12L34 8M24 20v22" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2.2"/><path d="M14 8l-4 12 14 22z" fill="rgba(255,255,255,.3)"/>`,
+flower:(c,d,l)=>`<ellipse cx="24" cy="44" rx="11" ry="2.4" fill="rgba(0,0,0,.13)"/><path d="M24 26v16" stroke="#4c7038" stroke-width="3.4" stroke-linecap="round"/><path d="M24 35c-6 0-9-3-10-8 6 0 9 3 10 8zm0-3c6 0 9-3 10-8-6 0-9 3-10 8z" fill="#6d9c59" stroke="#4c7038" stroke-width="2"/><circle cx="24" cy="10" r="6" fill="${c}" stroke="${d}" stroke-width="2"/><circle cx="14" cy="17" r="6" fill="${c}" stroke="${d}" stroke-width="2"/><circle cx="34" cy="17" r="6" fill="${c}" stroke="${d}" stroke-width="2"/><circle cx="24" cy="17" r="5.4" fill="#ffd66b" stroke="#d9a441" stroke-width="2"/>`,
+mushroom:(c,d,l)=>`<ellipse cx="24" cy="43" rx="13" ry="2.6" fill="rgba(0,0,0,.14)"/><path d="M6 24a18 14 0 0 1 36 0z" fill="${c}" stroke="${d}" stroke-width="2.4"/><circle cx="17" cy="16" r="3.4" fill="#fff"/><circle cx="30" cy="13" r="2.8" fill="#fff"/><circle cx="33" cy="20" r="2.2" fill="#fff"/><path d="M17 24h14l2 15H15z" fill="#fff0d8" stroke="#d9c39a" stroke-width="2.2"/>`,
+lemon:(c,d,l)=>`<ellipse cx="24" cy="42" rx="14" ry="2.8" fill="rgba(0,0,0,.13)"/><path d="M10 30a14 11 0 0 1 20-14l8-4-3 9a14 11 0 0 1-17 15l-9 3 3-8z" fill="${c}" stroke="${d}" stroke-width="2.4"/><path d="M30 12c2-5 6-7 11-7-1 5-4 8-9 9" fill="#6d9c59" stroke="#4c7038" stroke-width="2"/><ellipse cx="19" cy="25" rx="5" ry="3" fill="rgba(255,255,255,.55)" transform="rotate(-24 19 25)"/>`,
+grapes:(c,d,l)=>`<ellipse cx="24" cy="44" rx="12" ry="2.4" fill="rgba(0,0,0,.13)"/><path d="M24 12c0-4 2-7 6-8" fill="none" stroke="#7a4a2b" stroke-width="2.8" stroke-linecap="round"/><path d="M24 12c-6-4-12-3-16 1 4 4 10 4 16-1z" fill="#6d9c59" stroke="#4c7038" stroke-width="2"/><circle cx="17" cy="19" r="6" fill="${c}" stroke="${d}" stroke-width="2"/><circle cx="31" cy="19" r="6" fill="${c}" stroke="${d}" stroke-width="2"/><circle cx="24" cy="26" r="6.4" fill="${l}" stroke="${d}" stroke-width="2"/><circle cx="17" cy="32" r="5.6" fill="${l}" stroke="${d}" stroke-width="2"/><circle cx="31" cy="32" r="5.6" fill="${c}" stroke="${d}" stroke-width="2"/><circle cx="24" cy="39" r="5" fill="${c}" stroke="${d}" stroke-width="2"/>`,
+pineapple:(c,d,l)=>`<ellipse cx="24" cy="44" rx="12" ry="2.4" fill="rgba(0,0,0,.14)"/><path d="M24 14c-2-6-6-9-11-10 1 6 4 9 11 10zm0 0c2-6 6-9 11-10-1 6-4 9-11 10zm0 0V3" fill="#6d9c59" stroke="#4c7038" stroke-width="2"/><ellipse cx="24" cy="29" rx="13" ry="15" fill="${c}" stroke="${d}" stroke-width="2.4"/><path d="M14 21l20 16M34 21L14 37M24 15v29" stroke="${d}" stroke-width="1.8" opacity=".55"/>`,
+corn:(c,d,l)=>`<ellipse cx="24" cy="44" rx="11" ry="2.4" fill="rgba(0,0,0,.13)"/><path d="M18 6h12l2 26a8 8 0 0 1-16 0z" fill="${c}" stroke="${d}" stroke-width="2.4"/><path d="M21 8v30M27 8v30M17 16h14M17 25h15" stroke="${d}" stroke-width="1.8" opacity=".5"/><path d="M16 30c-6 2-9 7-9 13 6-1 10-5 12-11zm16 0c6 2 9 7 9 13-6-1-10-5-12-11z" fill="#6d9c59" stroke="#4c7038" stroke-width="2"/>`,
 };
-function icon(name, color){
+/* 假货细微差异（ming 要求：不明显、仔细看能分辨、不仔细容易点错）：
+   pattern=多了小圆点图案 stripe=多了条纹 flip=方向反了
+   patch=少了个小配件(右上角被抹掉) dot=正中多了个小圆点。
+   真货卡槽图标是参照，仔细对照能看出。 */
+const FLAWS = ['pattern','stripe','flip','patch','dot'];
+function icon(name, color, flaw){
   const c = color || '#c98a2d';
   const d = mix(c,'#2c2118',.38), l = mix(c,'#ffffff',.55);
-  return '<svg viewBox="0 0 48 48" aria-hidden="true">'+(ART[name]||ART.star)(c,d,l)+'</svg>';
+  let inner = (ART[name]||ART.star)(c,d,l);
+  if (flaw === 'flip') inner = '<g transform="translate(48 0) scale(-1 1)">' + inner + '</g>';
+  else if (flaw === 'pattern') inner += '<circle cx="18" cy="34" r="2" fill="'+d+'" opacity=".5"/><circle cx="24" cy="37" r="2" fill="'+d+'" opacity=".5"/><circle cx="30" cy="34" r="2" fill="'+d+'" opacity=".5"/>';
+  else if (flaw === 'stripe') inner += '<path d="M14 35h20M16 39.5h16" stroke="'+d+'" stroke-width="2.4" opacity=".42" stroke-linecap="round"/>';
+  else if (flaw === 'patch') inner += '<circle cx="37" cy="11" r="4.6" fill="#fff6e8"/>';
+  else if (flaw === 'dot') inner += '<circle cx="24" cy="28" r="2.7" fill="'+d+'" opacity=".55"/>';
+  return '<svg viewBox="0 0 48 48" aria-hidden="true">'+inner+'</svg>';
 }
 /* 卡槽提示强度：L1强同色 L2中 L3弱 L4+取消颜色提示(中性灰剪影) */
 function hintLevel(idx){ return idx<=0?0 : idx===1?1 : idx===2?2 : 3; }
 function slotStyle(color, idx){
   const h=hintLevel(idx);
-  if (h===3) return {bg:'#efe9da', border:'rgba(140,125,95,.4)', iconOpacity:.38, gray:true};
+  if (h===3) return {bg:'#efe9da', border:'rgba(140,125,95,.4)', iconOpacity:.55, gray:true};
   const bgT=[.82,.88,.94][h], bdT=[.05,.3,.55][h];
   return {bg:mix(color,'#ffffff',bgT), border:mix(color,'#ffffff',bdT), iconOpacity:[1,.92,.78][h], gray:false};
 }
 
 
-/* ============ 物品目录（含相似干扰变体：同图标不同颜色/名称） ============ */
+/* ============ 物品目录（全部不同物品，无同物异色双胞胎） ============
+   ming 反馈：不要不同颜色相同物品，多选不同物品种类。
+   每种物品图标唯一（validateLevels 校验），共 70+ 种。 */
 const CATALOG = {
-  mug:['红马克杯','mug','#c24e4e'], mug2:['蓝马克杯','mug','#4a6fa5'], mug3:['黄马克杯','mug','#d9a441'],
-  book:['蓝皮书','book','#5b7fa6'], book2:['红皮书','book','#a65b5b'], book3:['绿皮书','book','#6d9c59'],
-  plant:['绿植','plant','#6d9c59'], plant2:['多肉','plant','#8fb573'],
-  lamp:['台灯','lamp','#d9a441'], lamp2:['落地灯','lamp','#b57f22'],
-  apple:['红苹果','apple','#c24e4e'], apple2:['青苹果','apple','#8fb573'],
-  bottle:['蓝水瓶','bottle','#4a90a4'], bottle2:['粉水瓶','bottle','#c98aa6'],
-  key:['金钥匙','key','#b58a2d'], key2:['银钥匙','key','#9aa3ad'],
-  glasses:['黑框眼镜','glasses','#4c4f6b'], glasses2:['金框眼镜','glasses','#b58a2d'],
-  phone:['黑手机','phone','#4c5b6b'], phone2:['白手机','phone','#a8b2ba'],
-  clock:['粉闹钟','clock','#a65b7f'], clock2:['蓝闹钟','clock','#5b7fa6'],
-  camera:['相机','camera','#555f6e'], bag:['棕包包','bag','#9c6b4f'], bag2:['黑包包','bag','#4c4a4a'],
-  hat:['草帽','hat','#c9a86b'], hat2:['棒球帽','hat','#5b7fa6'],
-  spoon:['勺子','spoon','#8e9aab'], pan:['平底锅','pan','#5d6d7e'],
-  soap:['蓝香皂','soap','#7fb3b0'], soap2:['粉香皂','soap','#d9a3b5'],
-  towel:['蓝毛巾','towel','#86a8c8'], towel2:['白毛巾','towel','#b8b2a4'],
-  brush:['牙刷','brush','#5aa9a0'], scissors:['剪刀','scissors','#a65b5b'],
-  candle:['黄蜡烛','candle','#c98a4b'], candle2:['红蜡烛','candle','#b04a4a'],
-  umbrella:['蓝雨伞','umbrella','#6b7fa6'], umbrella2:['红雨伞','umbrella','#b04a5b'],
-  ball:['红皮球','ball','#c26b4a'], ball2:['蓝皮球','ball','#5b7fa6'],
-  gift:['粉礼物','gift','#b04a6b'], gift2:['金礼物','gift','#c9a441'],
-  shoe:['紫鞋子','shoe','#7d6ba6'], shoe2:['白鞋子','shoe','#a8a29a'],
-  shirt:['蓝衬衫','shirt','#5b8ca6'], shirt2:['白衬衫','shirt','#b0aca0'],
-  lipstick:['红口红','lipstick','#c24e6e'], lipstick2:['粉口红','lipstick','#d98aa6'],
-  perfume:['紫香水','perfume','#a67fb5'], perfume2:['金香水','perfume','#c9a441'],
-  wrench:['扳手','wrench','#707a88'], hammer:['锤子','hammer','#96785a'],
-  egg:['鸡蛋','egg','#d9b26a'], cheese:['奶酪','cheese','#d9a83c'], fish:['鱼','fish','#5b9ca6'],
-  leaf:['茶叶','leaf','#6d9c59'],
-  cup:['青水杯','cup','#6ba6b5'], cup2:['粉水杯','cup','#c98aa6'], cup3:['白水杯','cup','#b0aca0'],
-  plate:['盘子','plate','#a68a6b'], comb:['梳子','comb','#b58a6b'], mirror:['镜子','mirror','#8e7fb5'],
-  wallet:['钱包','wallet','#8c6b4f'], ticket:['机票','ticket','#5b7fa6'], map:['地图','map','#7a9c6b'],
-  star:['金星星灯','star','#d9a441'], star2:['银星星灯','star','#9aa3ad']
+  mug:['马克杯','mug','#c24e4e'], book:['书','book','#5b7fa6'], plant:['绿植','plant','#6d9c59'],
+  lamp:['台灯','lamp','#d9a441'], apple:['苹果','apple','#c24e4e'], bottle:['水瓶','bottle','#4a90a4'],
+  key:['钥匙','key','#b58a2d'], glasses:['眼镜','glasses','#4c4f6b'], phone:['手机','phone','#4c5b6b'],
+  clock:['闹钟','clock','#a65b7f'], camera:['相机','camera','#555f6e'], bag:['包包','bag','#9c6b4f'],
+  hat:['帽子','hat','#c9a86b'], spoon:['勺子','spoon','#8e9aab'], pan:['平底锅','pan','#5d6d7e'],
+  soap:['香皂','soap','#7fb3b0'], towel:['毛巾','towel','#86a8c8'], brush:['牙刷','brush','#5aa9a0'],
+  scissors:['剪刀','scissors','#a65b5b'], candle:['蜡烛','candle','#c98a4b'], umbrella:['雨伞','umbrella','#6b7fa6'],
+  ball:['皮球','ball','#c26b4a'], gift:['礼物','gift','#b04a6b'], shoe:['鞋子','shoe','#7d6ba6'],
+  shirt:['衬衫','shirt','#5b8ca6'], lipstick:['口红','lipstick','#c24e6e'], perfume:['香水','perfume','#a67fb5'],
+  wrench:['扳手','wrench','#707a88'], hammer:['锤子','hammer','#96785a'], egg:['鸡蛋','egg','#d9b26a'],
+  cheese:['奶酪','cheese','#d9a83c'], fish:['鱼','fish','#5b9ca6'], leaf:['茶叶','leaf','#6d9c59'],
+  cup:['水杯','cup','#6ba6b5'], plate:['盘子','plate','#a68a6b'], comb:['梳子','comb','#b58a6b'],
+  mirror:['镜子','mirror','#8e7fb5'], wallet:['钱包','wallet','#8c6b4f'], ticket:['机票','ticket','#5b7fa6'],
+  map:['地图','map','#7a9c6b'], star:['星星灯','star','#d9a441'],
+  banana:['香蕉','banana','#e3c84f'], strawberry:['草莓','strawberry','#d94f5f'], carrot:['胡萝卜','carrot','#e07f3c'],
+  bread:['面包','bread','#d9a86b'], milk:['牛奶','milk','#5b8ca6'], cookie:['饼干','cookie','#c98f5a'],
+  donut:['甜甜圈','donut','#d98aa6'], icecream:['冰淇淋','icecream','#f2a7bb'], teapot:['茶壶','teapot','#7fa6a0'],
+  fork:['叉子','fork','#8e9aab'], bowl:['碗','bowl','#b04a6b'], pot:['汤锅','pot','#707a88'],
+  pencil:['铅笔','pencil','#e3b84f'], ruler:['尺子','ruler','#a8c8d8'], backpack:['书包','backpack','#c26b4a'],
+  suitcase:['行李箱','suitcase','#5b7fa6'], headphones:['耳机','headphones','#4c5b6b'], watch:['手表','watch','#8c6b4f'],
+  necklace:['项链','necklace','#c9a441'], sock:['袜子','sock','#7fb3b0'], glove:['手套','glove','#b04a5b'],
+  scarf:['围巾','scarf','#a65b5b'], toothpaste:['牙膏','toothpaste','#5aa9a0'], hairdryer:['吹风机','hairdryer','#c98aa6'],
+  teddy:['小熊','teddy','#b58a6b'], balloon:['气球','balloon','#d94f5f'], guitar:['吉他','guitar','#c98a4b'],
+  dumbbell:['哑铃','dumbbell','#5d6d7e'], lantern:['灯笼','lantern','#c24e4e'], compass:['指南针','compass','#b58a2d'],
+  dice:['骰子','dice','#4c5b6b'], gem:['宝石','gem','#5bb5a6'], flower:['花','flower','#e08ab0'],
+  mushroom:['蘑菇','mushroom','#c24e4e'], lemon:['柠檬','lemon','#e3d84f'], grapes:['葡萄','grapes','#8a6bb5'],
+  pineapple:['菠萝','pineapple','#e3b84f'], corn:['玉米','corn','#e8c84f']
 };
-/* 关卡设计（地狱陡增，ming 反馈太简单后大幅加难）：
-   L1-3 教学：少量物品、有标签、无限制
-   L4 起陡增：物品数跳升、隐藏标签、堆叠遮挡（pileSize>1 只有堆顶可拖）、
-   相似干扰变体、限时（timeLimit 秒）、错误上限（maxMistakes，超限失败可看广告续命）
-   无死局保证：每件物品有且仅有一个对应槽位，堆叠只决定取出顺序，
-   任意顺序逐件归位都能通关；限时/错误失败可重试或广告续命，不锁死进度。 */
+/* 关卡设计（难度有道理版，ming 反馈后重做）：
+   - 物品全部不同种类，无同物异色双胞胎；
+   - 布局经 BFS 穷举所有可达状态验收：每一步可行配对 >=1，
+     不会出现「突然都对不上」的卡死感，难度来自规划/限时/识别；
+   - 假货 = 本关某真物品的近似复制品，只差一处细微细节
+     （圆点图案/条纹/方向/缺小配件/小圆点），对照卡槽仔细看能分辨，
+     不仔细看容易点错。假货单独成堆不挡路，但清完假货才算通关。
+   L1-2 热身；L3 起堆叠+假货+限时+错误上限，逐关陡增。 */
 const LEVELS = [
-  {title:'晨间桌面', tip:'热身关，放心玩', items:['mug','book','plant','clock']},
-  {title:'厨房台面', tip:'还是简单，找找手感', items:['pan','spoon','plate','cup','apple','bottle']},
-  {title:'浴室小架', tip:'有假物品混进来了', hideLabel:true, pileSize:3, slotPileSize:3, timeLimit:75, maxMistakes:3,
-   items:['brush','soap','soap2','towel','towel2','comb','mirror','perfume','cup2','bottle','bottle2','candle'],
-   decoys:['perfume2']},
-  {title:'书桌大作战', tip:'没标签没颜色提示，靠眼睛', hideLabel:true, hideItemLabel:true, pileSize:4, slotPileSize:3, timeLimit:70, maxMistakes:3,
-   items:['lamp','lamp2','book','book2','glasses','glasses2','phone','phone2','camera','key','key2','mug','mug2','clock'],
-   decoys:['mug3','clock2']},
-  {title:'双胞胎衣帽间', tip:'全是双胞胎，假货也在', hideLabel:true, hideItemLabel:true, pileSize:4, slotPileSize:4, timeLimit:72, maxMistakes:3,
-   items:['hat','hat2','shirt','shirt2','shoe','shoe2','bag','bag2','umbrella','umbrella2','wallet','glasses','glasses2','key','key2','star'],
-   decoys:['star2','perfume']},
-  {title:'冰箱大整理', tip:'错两次就结束', hideLabel:true, hideItemLabel:true, pileSize:5, slotPileSize:4, timeLimit:76, maxMistakes:2,
-   items:['egg','cheese','fish','apple','apple2','bottle','bottle2','leaf','cup','cup2','cup3','plate','mug','mug2','mug3','plant','plant2','spoon'],
-   decoys:['pan','candle','gift']},
-  {title:'化妆台风暴', tip:'口红香水假货大混战', hideLabel:true, hideItemLabel:true, pileSize:5, slotPileSize:5, timeLimit:72, maxMistakes:2,
-   items:['lipstick','lipstick2','perfume','perfume2','mirror','comb','candle','candle2','bag','bag2','star','star2','gift','gift2','soap','soap2','towel','towel2'],
-   decoys:['hat','key','cup']},
-  {title:'工具箱迷宫', tip:'五层深挖，手别抖', hideLabel:true, hideItemLabel:true, pileSize:5, slotPileSize:5, timeLimit:80, maxMistakes:2,
-   items:['wrench','hammer','scissors','key','key2','lamp','lamp2','clock','clock2','bottle','bottle2','phone','phone2','map','ticket','glasses','glasses2','mug','mug2','camera'],
-   decoys:['mug3','wallet','star','leaf']},
-  {title:'客厅大扫除', tip:'可行配对很少，规划好顺序', hideLabel:true, hideItemLabel:true, pileSize:6, slotPileSize:5, timeLimit:76, maxMistakes:2,
-   items:['plant','plant2','candle','candle2','book','book2','book3','mug','mug2','mug3','ball','ball2','gift','gift2','star','star2','camera','cup','cup2','cup3'],
-   decoys:['lamp','key','apple','hat']},
-  {title:'旅行箱地狱', tip:'登机前最后一分钟', hideLabel:true, hideItemLabel:true, pileSize:6, slotPileSize:6, timeLimit:84, maxMistakes:2,
-   items:['ticket','map','camera','hat','hat2','shirt','shirt2','shoe','shoe2','wallet','glasses','glasses2','umbrella','umbrella2','phone','phone2','bag','bag2','key','key2','perfume','star'],
-   decoys:['lipstick','mug','clock','gift','ball']},
-  {title:'花园小屋决战', tip:'24件+5假货，活着出去', hideLabel:true, hideItemLabel:true, pileSize:6, slotPileSize:6, timeLimit:88, maxMistakes:2,
-   items:['plant','plant2','leaf','umbrella','umbrella2','ball','ball2','apple','apple2','candle','candle2','gift','gift2','star','star2','bag','bag2','book','book2','book3','cup','cup2','cup3','key'],
-   decoys:['key2','mug','hat','phone','soap']},
-  {title:'终极大整理', tip:'通关率挑战：别想一次过', hideLabel:true, hideItemLabel:true, pileSize:7, slotPileSize:6, timeLimit:84, maxMistakes:2,
-   items:['mug','mug2','mug3','lamp','lamp2','camera','perfume','perfume2','wrench','hammer','ticket','map','cheese','lipstick','lipstick2','mirror','comb','gift','gift2','star','star2','key','key2','shoe'],
-   decoys:['shoe2','clock','book','apple','wallet','ball']}
+  {title:'晨间桌面', tip:'热身关，放心玩', piles:2, items:['mug','book','plant','clock']},
+  {title:'厨房台面', tip:'还是简单，找找手感', piles:3, items:['pan','spoon','plate','cup','apple','bottle']},
+  {title:'浴室小架', tip:'有假货混进来了，细节不对', hideLabel:true, piles:4, timeLimit:80, maxMistakes:3,
+   items:['brush','toothpaste','soap','towel','comb','mirror','perfume','hairdryer','cup','bottle','candle','flower'],
+   decoys:[{of:'perfume',flaw:'pattern'}]},
+  {title:'书桌大作战', tip:'没标签，靠眼睛和规划', hideLabel:true, hideItemLabel:true, piles:4, timeLimit:75, maxMistakes:3,
+   items:['lamp','book','glasses','phone','camera','key','mug','clock','pencil','ruler','headphones','watch','wallet','backpack'],
+   decoys:[{of:'camera',flaw:'flip'},{of:'mug',flaw:'stripe'}]},
+  {title:'衣帽间整理', tip:'假货细节越来越隐蔽', hideLabel:true, hideItemLabel:true, piles:4, timeLimit:78, maxMistakes:3,
+   items:['hat','shirt','shoe','bag','umbrella','wallet','glasses','key','scarf','glove','sock','necklace','watch','suitcase','backpack','teddy'],
+   decoys:[{of:'shoe',flaw:'dot'},{of:'bag',flaw:'pattern'}]},
+  {title:'冰箱大整理', tip:'错两次就结束', hideLabel:true, hideItemLabel:true, piles:5, timeLimit:82, maxMistakes:2,
+   items:['egg','cheese','fish','apple','banana','strawberry','carrot','bread','milk','cookie','lemon','grapes','pineapple','corn','mushroom','bottle','cup','plate'],
+   decoys:[{of:'apple',flaw:'patch'},{of:'milk',flaw:'stripe'},{of:'banana',flaw:'flip'}]},
+  {title:'化妆台风暴', tip:'对照卡槽，仔细看细节', hideLabel:true, hideItemLabel:true, piles:5, timeLimit:80, maxMistakes:2,
+   items:['lipstick','perfume','mirror','comb','candle','bag','star','gift','soap','towel','necklace','flower','hairdryer','glasses','watch','balloon','teddy','donut'],
+   decoys:[{of:'lipstick',flaw:'dot'},{of:'star',flaw:'pattern'},{of:'gift',flaw:'stripe'}]},
+  {title:'工具箱迷宫', tip:'规划好顺序，手别抖', hideLabel:true, hideItemLabel:true, piles:5, timeLimit:88, maxMistakes:2,
+   items:['wrench','hammer','scissors','key','lamp','clock','bottle','phone','map','ticket','glasses','mug','camera','ruler','pencil','compass','lantern','dumbbell','dice','gem'],
+   decoys:[{of:'key',flaw:'flip'},{of:'compass',flaw:'dot'},{of:'dice',flaw:'pattern'},{of:'gem',flaw:'patch'}]},
+  {title:'客厅大扫除', tip:'每步都有路，就看你找不找得到', hideLabel:true, hideItemLabel:true, piles:5, timeLimit:84, maxMistakes:2,
+   items:['plant','candle','book','mug','ball','gift','star','camera','cup','guitar','teddy','balloon','flower','lantern','headphones','watch','necklace','dice','gem','teapot'],
+   decoys:[{of:'guitar',flaw:'flip'},{of:'ball',flaw:'stripe'},{of:'teapot',flaw:'pattern'},{of:'teddy',flaw:'dot'}]},
+  {title:'旅行箱地狱', tip:'登机前最后一分钟', hideLabel:true, hideItemLabel:true, piles:5, timeLimit:92, maxMistakes:2,
+   items:['ticket','map','camera','hat','shirt','shoe','wallet','glasses','umbrella','phone','bag','key','perfume','star','suitcase','backpack','compass','headphones','watch','scarf','sock','glove'],
+   decoys:[{of:'suitcase',flaw:'stripe'},{of:'map',flaw:'patch'},{of:'ticket',flaw:'dot'},{of:'compass',flaw:'flip'},{of:'backpack',flaw:'pattern'}]},
+  {title:'花园小屋决战', tip:'24件+5假货，活着出去', hideLabel:true, hideItemLabel:true, piles:5, timeLimit:96, maxMistakes:2,
+   items:['plant','leaf','umbrella','ball','apple','candle','gift','star','bag','book','cup','key','flower','mushroom','banana','strawberry','carrot','lemon','grapes','pineapple','corn','lantern','teddy','guitar'],
+   decoys:[{of:'flower',flaw:'dot'},{of:'mushroom',flaw:'pattern'},{of:'pineapple',flaw:'stripe'},{of:'lantern',flaw:'patch'},{of:'grapes',flaw:'flip'}]},
+  {title:'终极大整理', tip:'通关率挑战：别想一次过', hideLabel:true, hideItemLabel:true, piles:5, timeLimit:92, maxMistakes:2,
+   items:['mug','lamp','camera','perfume','wrench','hammer','ticket','map','cheese','lipstick','mirror','comb','gift','star','key','shoe','headphones','suitcase','gem','dice','compass','guitar','necklace','dumbbell'],
+   decoys:[{of:'camera',flaw:'dot'},{of:'perfume',flaw:'stripe'},{of:'gem',flaw:'pattern'},{of:'shoe',flaw:'flip'},{of:'dice',flaw:'patch'},{of:'guitar',flaw:'dot'}]}
 ];
 /* 纯逻辑（供无头自检） */
 function judgePlace(itemId, slotId){ return itemId === slotId; }
@@ -331,24 +380,6 @@ function chunkPiles(items, pileSize){
   for (let i = 0; i < items.length; i += pileSize) piles.push(items.slice(i, i + pileSize));
   return piles;
 }
-/* 堆叠构造（无死局 + 规划压力）：
-   物品堆与卡槽堆顺序随机错位，假物品(decoys)混入物品堆；
-   搜索式构造：生成候选布局后用贪心模拟验证可解（放对/丢假货只解锁更多，
-   单调推进，任意可行操作都不会把局面堵死），在可解布局中挑
-   「平均同时可行配对最少」的，制造必须规划顺序的压力；
-   搜不到则回退同序构造（数学保证有解）。 */
-function assignStacks(order, pileSize, rng){
-  const n = order.length;
-  const pileCount = Math.max(1, Math.ceil(n / (pileSize || 1)));
-  const piles = Array.from({length: pileCount}, () => []);
-  const cap = pileSize || 1;
-  for (let i = n - 1; i >= 0; i--){
-    const avail = piles.filter(pl => pl.length < cap);
-    const pile = avail[Math.floor(rng() * avail.length)];
-    pile.push(order[i]); /* 数组末尾=堆顶 */
-  }
-  return piles;
-}
 function shuffleWith(a, rng){
   a = a.slice();
   for (let i = a.length - 1; i > 0; i--){
@@ -357,57 +388,110 @@ function shuffleWith(a, rng){
   }
   return a;
 }
-/* 贪心模拟：丢堆顶假货 + 放可行配对；返回 {ok, avgBranch} */
-function simulateStacks(level, trayPiles, slotPiles){
-  const decoySet = new Set(level.decoys || []);
-  const tray = trayPiles.map(p => p.slice()), slots = slotPiles.map(p => p.slice());
-  let placedCount = 0, branchSum = 0, steps = 0, guard = 0;
-  while (placedCount < level.items.length && guard++ < 2000){
-    let moved = false;
-    tray.forEach(p => { while (p.length && decoySet.has(p[p.length-1])){ p.pop(); moved = true; } });
-    const openIds = slots.filter(p => p.length).map(p => p[p.length-1]);
-    const topIds = tray.filter(p => p.length).map(p => p[p.length-1]);
-    const feasible = openIds.filter(x => topIds.indexOf(x) >= 0);
-    if (!feasible.length) return { ok:false, avgBranch: 99 };
-    branchSum += feasible.length; steps++;
-    const id = feasible[0];
-    tray.forEach(p => { if (p[p.length-1] === id) p.pop(); });
-    slots.forEach(p => { if (p[p.length-1] === id) p.pop(); });
-    placedCount++; moved = true;
-    if (!moved) return { ok:false, avgBranch: 99 };
+/* 布局构造（难度有道理：每步必有可行配对）：
+   物品堆与卡槽堆同为 P 堆；卡槽堆由物品堆扰动（堆序打乱+跨堆交换）
+   生成候选，再用 BFS 穷举全部可达状态验收——任一非终局状态
+   可行配对必须 >=1。只接受验收通过的布局，挑平均可行配对最少的
+   （规划压力最大但不卡死）；搜不到回退同堆布局（数学保证有路）。
+   假货单独成堆（编码 id~flaw），不挡真物品的路。
+   堆数组末尾 = 堆顶。 */
+function pilesTopFirst(piles){ return piles.map(p => p.slice().reverse()); }
+/* BFS 穷举可达状态（整数状态编码+位掩码，死局早退）：
+   状态=每堆已取走几件（3bit/堆）。返回死局/平均可行配对/最小可行配对 */
+function verifyLayout(trayPiles, slotPiles, total){
+  const tray = pilesTopFirst(trayPiles), slot = pilesTopFirst(slotPiles);
+  const bit = {}; let bi = 0;
+  tray.forEach(pile => pile.forEach(x => { bit[x] = 1 << (bi++); }));
+  const P = tray.length;
+  const seen = new Set([0]);
+  const stack = [[0, 0, 0]]; /* [stateInt, placedMask, placedCount] */
+  let feasSum = 0, states = 0, minFeas = 99;
+  while (stack.length){
+    const [st, placedMask, placedCount] = stack.pop();
+    if (placedCount >= total) continue;
+    let openMask = 0;
+    for (const pile of slot){
+      for (const x of pile){ if (!(placedMask & bit[x])){ openMask |= bit[x]; break; } }
+    }
+    let feasCount = 0;
+    const feas = [];
+    for (let pi = 0; pi < P; pi++){
+      const idx = (st >> (pi * 3)) & 7;
+      if (idx < tray[pi].length && (openMask & bit[tray[pi][idx]])){ feas.push(pi); feasCount++; }
+    }
+    states++; feasSum += feasCount; if (feasCount < minFeas) minFeas = feasCount;
+    if (!feasCount) return { ok:false, dead:1, states, minFeas:0, avgFeas:99 };
+    for (const pi of feas){
+      const ns = st + (1 << (pi * 3));
+      if (!seen.has(ns)){
+        seen.add(ns);
+        const idx = (st >> (pi * 3)) & 7;
+        stack.push([ns, placedMask | bit[tray[pi][idx]], placedCount + 1]);
+      }
+    }
   }
-  return { ok: placedCount === level.items.length, avgBranch: steps ? branchSum/steps : 99 };
+  return { ok:true, dead:0, states, minFeas: states ? minFeas : 0,
+           avgFeas: states ? feasSum / states : 0 };
 }
 function buildStacks(level, rng){
   rng = rng || Math.random;
-  const decoys = level.decoys || [];
-  if (!decoys.length && (level.pileSize || 1) <= 1){
-    const order = shuffleWith(level.items, rng);
-    return { trayPiles: assignStacks(order, 1, rng), slotPiles: assignStacks(order, 1, rng) };
-  }
+  const P = Math.min(level.piles || 3, level.items.length);
+  const order = shuffleWith(level.items, rng);
+  /* 物品堆：轮流发牌保证各堆均衡，数组末尾为堆顶（先发的在顶） */
+  const trayPiles = Array.from({length: P}, () => []);
+  order.forEach((id, i) => trayPiles[i % P].unshift(id));
   let best = null;
-  for (let attempt = 0; attempt < 2500; attempt++){
-    const traySeq = shuffleWith(level.items.concat(decoys), rng);
-    const slotSeq = shuffleWith(level.items, rng);
-    const trayPiles = assignStacks(traySeq, level.pileSize || 1, rng);
-    const slotPiles = assignStacks(slotSeq, level.slotPileSize || 1, rng);
-    const sim = simulateStacks(level, trayPiles, slotPiles);
-    if (sim.ok && (!best || sim.avgBranch < best.avgBranch)){
-      best = { trayPiles, slotPiles, avgBranch: sim.avgBranch };
-      if (best.avgBranch <= 1.12) break; /* 已足够卡，不再搜 */
+  const swaps = Math.max(3, Math.round(level.items.length / 5));
+  for (let attempt = 0; attempt < 90; attempt++){
+    const slotPiles = shuffleWith(trayPiles.map(p => p.slice()), rng);
+    for (let sIdx = 0; sIdx < swaps; sIdx++){
+      const a = Math.floor(rng() * P), b = Math.floor(rng() * P);
+      if (a === b) continue;
+      const ia = Math.floor(rng() * slotPiles[a].length);
+      const ib = Math.floor(rng() * slotPiles[b].length);
+      [slotPiles[a][ia], slotPiles[b][ib]] = [slotPiles[b][ib], slotPiles[a][ia]];
+    }
+    const v = verifyLayout(trayPiles, slotPiles, level.items.length);
+    if (v.ok && (!best || v.avgFeas < best.avgFeas)){
+      best = { trayPiles, slotPiles, avgFeas: v.avgFeas, minFeas: v.minFeas };
+      if (best.avgFeas <= 2.1) break;
     }
   }
-  if (best) return best;
-  /* 回退：同序构造保证有解，假货压在最底层最后才露出 */
-  const order = shuffleWith(level.items, rng);
-  return {
-    trayPiles: assignStacks(order.concat(decoys), level.pileSize || 1, rng),
-    slotPiles: assignStacks(order, level.slotPileSize || 1, rng)
-  };
+  if (!best){ /* 回退：卡槽堆=物品堆换序，堆顶集合相同，必然有路 */
+    const slotPiles = shuffleWith(trayPiles.map(p => p.slice()), rng);
+    const v = verifyLayout(trayPiles, slotPiles, level.items.length);
+    best = { trayPiles, slotPiles, avgFeas: v.avgFeas, minFeas: v.minFeas };
+  }
+  /* 假货单独成堆，编码 id~flaw */
+  const decoyPiles = (level.decoys || []).map(d => [d.of + '~' + d.flaw]);
+  return { trayPiles: best.trayPiles.concat(decoyPiles), slotPiles: best.slotPiles,
+           avgFeas: best.avgFeas, minFeas: best.minFeas };
+}
+/* 随机游玩模拟：随机选可行配对走到底，断言每步可行配对>=1 */
+function simulateRandomPlay(level, rng, trials){
+  let minFeas = 99, dead = 0;
+  for (let t = 0; t < (trials || 30); t++){
+    const st = buildStacks(level, rng);
+    const tray = pilesTopFirst(st.trayPiles.filter(p => p[0].indexOf('~') < 0));
+    const slot = pilesTopFirst(st.slotPiles);
+    const idx = tray.map(() => 0), placed = new Set();
+    while (placed.size < level.items.length){
+      const opens = new Set();
+      slot.forEach(pile => { for (const x of pile){ if (!placed.has(x)){ opens.add(x); break; } } });
+      const feas = [];
+      tray.forEach((pile, pi) => { if (idx[pi] < pile.length && opens.has(pile[idx[pi]])) feas.push(pi); });
+      if (!feas.length){ dead++; break; }
+      if (feas.length < minFeas) minFeas = feas.length;
+      const pi = feas[Math.floor(rng() * feas.length)];
+      placed.add(tray[pi][idx[pi]]); idx[pi]++;
+    }
+  }
+  return { dead, minFeas };
 }
 function simulateJoint(level, rng){
   const st = buildStacks(level, rng);
-  return simulateStacks(level, st.trayPiles, st.slotPiles).ok;
+  const realTray = st.trayPiles.filter(p => p[0].indexOf('~') < 0);
+  return verifyLayout(realTray, st.slotPiles, level.items.length).ok;
 }
 function simulateSolvable(level, rng){
   let seed = 42;
@@ -416,43 +500,46 @@ function simulateSolvable(level, rng){
 }
 function validateLevels(){
   const errs = [];
+  /* 物品库：图标唯一（无同物异色双胞胎） */
+  const icons = Object.values(CATALOG).map(v => v[1]);
+  if (new Set(icons).size !== icons.length) errs.push('物品库存在同图标双胞胎');
+  Object.entries(CATALOG).forEach(([id, v]) => { if (!ART[v[1]]) errs.push('物品缺图标 '+id); });
   LEVELS.forEach((lv, i) => {
     const decoys = lv.decoys || [];
     if (new Set(lv.items).size !== lv.items.length) errs.push('L'+(i+1)+' 重复物品');
     lv.items.forEach(id => { if (!CATALOG[id]) errs.push('L'+(i+1)+' 未知物品 '+id); });
-    decoys.forEach(id => {
-      if (!CATALOG[id]) errs.push('L'+(i+1)+' 未知假货 '+id);
-      if (lv.items.indexOf(id) >= 0) errs.push('L'+(i+1)+' 假货与真物品重叠 '+id);
+    const lvIcons = lv.items.map(id => CATALOG[id] && CATALOG[id][1]);
+    if (new Set(lvIcons).size !== lvIcons.length) errs.push('L'+(i+1)+' 同图标物品重复');
+    decoys.forEach(d => {
+      if (lv.items.indexOf(d.of) < 0) errs.push('L'+(i+1)+' 假货原型不在本关 '+d.of);
+      if (FLAWS.indexOf(d.flaw) < 0) errs.push('L'+(i+1)+' 假货差异类型无效 '+d.flaw);
     });
-    if (new Set(decoys).size !== decoys.length) errs.push('L'+(i+1)+' 重复假货');
     if (i >= 2){
-      if (!(lv.pileSize >= 3)) errs.push('L'+(i+1)+' 物品堆叠应>=3');
-      if (!(lv.slotPileSize >= 3)) errs.push('L'+(i+1)+' 卡槽堆叠应>=3');
-      if (!decoys.length) errs.push('L'+(i+1)+' 应有假物品');
+      if (!decoys.length) errs.push('L'+(i+1)+' 应有假货');
       if (!lv.hideLabel) errs.push('L'+(i+1)+' 应隐藏卡槽标签');
       if (lv.maxMistakes > 3) errs.push('L'+(i+1)+' 错误上限应<=3');
       if (lv.timeLimit / lv.items.length >= 7) errs.push('L'+(i+1)+' 单件限时应<7秒');
     }
-    if (i >= 3){
-      if (!lv.hideItemLabel) errs.push('L'+(i+1)+' 应隐藏物品标签');
-      if (hintLevel(i) !== 3) errs.push('L'+(i+1)+' 应取消颜色提示');
-      if (lv.items.length < 14) errs.push('L'+(i+1)+' 物品数应>=14');
-    }
+    if (i >= 3 && !lv.hideItemLabel) errs.push('L'+(i+1)+' 应隐藏物品标签');
     if (i >= 5 && lv.maxMistakes > 2) errs.push('L'+(i+1)+' 错误上限应<=2');
     if (i > 1 && lv.items.length < LEVELS[i-1].items.length) errs.push('L'+(i+1)+' 物品数应递增');
-    /* 多次随机建局都必须可通关（搜索式构造保证） */
-    for (let t = 0; t < 12; t++){
-      let seed = 1000 + t * 131 + i * 17;
-      const rng = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
-      if (!simulateJoint(lv, rng)){ errs.push('L'+(i+1)+' 联合死局'); break; }
+    /* 多次建局：BFS 穷举无死局 + 随机游玩每步可行配对>=1 */
+    let seed = 7000 + i * 977;
+    const rng = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    for (let t = 0; t < 8; t++){
+      const st = buildStacks(lv, rng);
+      const realTray = st.trayPiles.filter(p => p[0].indexOf('~') < 0);
+      const v = verifyLayout(realTray, st.slotPiles, lv.items.length);
+      if (!v.ok || v.minFeas < 1){ errs.push('L'+(i+1)+' 存在无可行配对状态'); break; }
     }
+    const rp = simulateRandomPlay(lv, rng, 20);
+    if (rp.dead || rp.minFeas < 1) errs.push('L'+(i+1)+' 随机游玩出现卡死');
   });
   return errs;
 }
 if (typeof module !== 'undefined' && module.exports){
-  module.exports = { LEVELS, CATALOG, ART, icon, hintLevel, slotStyle, judgePlace, isComplete, starRating, validateLevels, chunkPiles, simulateSolvable, buildStacks, simulateJoint, simulateStacks };
+  module.exports = { LEVELS, CATALOG, ART, FLAWS, icon, hintLevel, slotStyle, judgePlace, isComplete, starRating, validateLevels, chunkPiles, simulateSolvable, buildStacks, simulateJoint, verifyLayout, simulateRandomPlay };
 }
-
 /* ============ 游戏运行时 ============ */
 if (typeof document !== 'undefined'){
 const $ = id => document.getElementById(id);
@@ -607,13 +694,13 @@ function registerMistake(itemEl, slotEl){
   if (navigator.vibrate) navigator.vibrate(40);
   if (mistakeCap !== null && mistakes >= mistakeCap) onFail('mistakes');
 }
-/* 假物品丢杂物箱清除；真物品丢错扣命 */
+/* 假货丢杂物箱清除；真物品丢错扣命。假货清完+物品归位才通关 */
 function tryTrash(itemEl){
   if (failed || finished) return;
   if (itemEl.dataset.decoy){
     if (selected === itemEl) clearSelection();
     itemEl.remove();
-    layoutPiles(); sfx.good(); updateStats();
+    layoutPiles(); sfx.good(); updateStats(); checkWin();
   } else {
     registerMistake(itemEl, $('bin'));
   }
@@ -645,6 +732,8 @@ function updateStats(){
   } else if (mistakes){
     html += ' · 失误 ' + mistakes;
   }
+  const decoysLeft = document.querySelectorAll('#tray .item[data-decoy]').length;
+  if (decoysLeft) html += ' · 假货剩 <b>' + decoysLeft + '</b>';
   $('stats').innerHTML = html;
   $('progBar').style.width = (placed.size / lv.items.length * 100) + '%';
 }
@@ -664,23 +753,22 @@ function startLevel(){
   rules.push([['卡槽同色提示','颜色提示减弱','弱颜色提示','无颜色提示'][hintLevel(cur)], hintLevel(cur)>=2?1:0]);
   if (lv.hideLabel && lv.hideItemLabel) rules.push(['无标签 · 纯靠辨认', 1]);
   else if (lv.hideLabel) rules.push(['凭轮廓归位', 0]);
-  if ((lv.decoys||[]).length) rules.push(['假物品 ×' + lv.decoys.length + ' · 丢杂物箱', 1]);
-  if ((lv.pileSize||1) > 1) rules.push(['物品堆叠 · 只取堆顶', 1]);
-  if ((lv.slotPileSize||1) > 1) rules.push(['卡槽堆叠 · 只放最上层', 1]);
+  if ((lv.decoys||[]).length) rules.push(['假货 ×' + lv.decoys.length + ' · 细节不同，对照卡槽看', 1]);
+  if ((lv.piles||1) > 1) rules.push(['双堆叠 · 只取堆顶/只放最上层', 1]);
   if (lv.timeLimit) rules.push(['限时 ' + fmtTime(lv.timeLimit), 1]);
   if (lv.maxMistakes) rules.push(['最多错 ' + lv.maxMistakes + ' 次', 1]);
   if (!rules.length) rules.push(['教学关 · 放心玩', 0]);
   $('rules').innerHTML = rules.map(r =>
     '<span class="rule' + (r[1] ? ' hot' : '') + '">' + r[0] + '</span>').join('');
-  $('trayLabel').textContent = (lv.pileSize||1) > 1
-    ? '— 堆顶 → 最上层卡槽 · 假货丢杂物箱 · 放错扣命 —' : '— 把物品拖到它该在的位置 —';
+  $('trayLabel').textContent = (lv.piles||1) > 1
+    ? '— 堆顶 → 最上层卡槽 · 假货看细节丢杂物箱 · 放错扣命 —' : '— 把物品拖到它该在的位置 —';
   $('bin').classList.toggle('show', (lv.decoys||[]).length > 0);
 
-  /* 搜索式构造：顺序错位+假货混入，可解但可行配对很少 */
+  /* 扰动构造+BFS验收：每步必有可行配对，假货单独成堆 */
   const stacks = buildStacks(lv, Math.random);
   const shelf = $('shelf');
   const slotPileCount = stacks.slotPiles.length;
-  const cols = slotPileCount <= 3 ? slotPileCount : (slotPileCount <= 8 ? 4 : 5);
+  const cols = Math.min(slotPileCount, 6);
   shelf.style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,1fr))';
   shelf.innerHTML = '';
   stacks.slotPiles.forEach(pileIds => {
@@ -706,7 +794,11 @@ function startLevel(){
   stacks.trayPiles.forEach(pileIds => {
     const pile = document.createElement('div');
     pile.className = 'pile';
-    pileIds.forEach(id => pile.appendChild(makeItem(id, (lv.decoys||[]).indexOf(id) >= 0, lv.hideItemLabel)));
+    pileIds.forEach(entry => {
+      const tilde = entry.indexOf('~');
+      if (tilde >= 0) pile.appendChild(makeItem(entry.slice(0, tilde), true, lv.hideItemLabel, entry.slice(tilde + 1)));
+      else pile.appendChild(makeItem(entry, false, lv.hideItemLabel));
+    });
     tray.appendChild(pile);
   });
   layoutPiles();
@@ -779,14 +871,14 @@ function layoutPiles(){
   });
 }
 
-function makeItem(id, isDecoy, hideLabel){
+function makeItem(id, isDecoy, hideLabel, flaw){
   const [label, ic, color] = CATALOG[id];
   const d = document.createElement('div');
   d.className = 'item'; d.dataset.id = id;
   if (isDecoy) d.dataset.decoy = '1';
   d.style.background = 'linear-gradient(160deg,#fffdf6,' + mix(color,'#ffffff',.78) + ')';
   d.style.border = '2px solid ' + mix(color,'#ffffff',.35);
-  d.innerHTML = icon(ic, color) + (hideLabel ? '' : '<span class="ilabel" style="color:' + mix(color,'#2c2118',.4) + '">' + label + '</span>');
+  d.innerHTML = icon(ic, color, isDecoy ? flaw : null) + (hideLabel ? '' : '<span class="ilabel" style="color:' + mix(color,'#2c2118',.4) + '">' + label + '</span>');
   d.addEventListener('pointerdown', e => {
     if (drag || failed || finished) return;          /* 单指守卫 */
     if (d.classList.contains('covered')) return;      /* 被遮挡不可拖 */
@@ -807,6 +899,11 @@ function tryPlace(itemEl, slotEl){
     registerMistake(itemEl, slotEl);
     return;
   }
+  if (itemEl.dataset.decoy){
+    /* 假货往卡槽放 = 放错扣命（细节不对，仔细看能分辨） */
+    registerMistake(itemEl, slotEl);
+    return;
+  }
   if (judgePlace(itemId, slotId)){
     const [label, ic, color] = CATALOG[itemId];
     slotEl.classList.add('filled');
@@ -820,13 +917,19 @@ function tryPlace(itemEl, slotEl){
     /* 卡槽堆：放对后该层短暂展示再消失，下一层解锁 */
     setTimeout(() => { slotEl.remove(); layoutSlotPiles(true); }, 420);
     sfx.good(); updateStats();
-    if (isComplete(LEVELS[cur], [...placed])) onWin();
+    checkWin();
   } else {
     /* 放错（含把假物品往卡槽放）扣命 */
     registerMistake(itemEl, slotEl);
   }
 }
 
+function checkWin(){
+  if (finished || failed) return;
+  const decoysLeft = document.querySelectorAll('#tray .item[data-decoy]').length;
+  if (isComplete(LEVELS[cur], [...placed]) && decoysLeft === 0) onWin();
+  else updateStats();
+}
 function onWin(){
   finished = true;
   cleanupDrag(); clearSelection();
@@ -917,7 +1020,7 @@ $('hintBtn').onclick = () => {
   const rest = LEVELS[cur].items.filter(id => !placed.has(id));
   if (!rest.length) return;
   showAd(() => {
-    /* 优先提示当前真正可行的配对；无可行配对时提示堆顶假货丢杂物箱 */
+    /* 提示当前可行的配对（布局保证至少有一个）；或提示假货丢杂物箱 */
     const tops = [...document.querySelectorAll('#tray .item:not(.covered)')];
     const target = tops.find(el => !el.dataset.decoy &&
       document.querySelector('.slot.open[data-id="' + el.dataset.id + '"]'));
