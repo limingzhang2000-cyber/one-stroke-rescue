@@ -1,433 +1,126 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>脆皮捏捏研究所 · 原型v1</title>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>脆 · 捏碎研究所</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%;overflow:hidden;background:#2b1b3d;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
-  #wrap{position:relative;width:100%;height:100%;max-width:520px;margin:0 auto;background:linear-gradient(180deg,#ffe9f3 0%,#fff3e0 55%,#ffe3c2 100%)}
-  canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block}
-  .hud{position:absolute;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 14px 0;pointer-events:none;z-index:5}
-  .titlebar{display:flex;align-items:center;justify-content:space-between}
-  .title{font-size:20px;font-weight:900;color:#5b2a6e;letter-spacing:1px;text-shadow:0 2px 0 #fff}
-  .title small{display:block;font-size:11px;font-weight:600;color:#a06bb5;letter-spacing:2px}
-  .score{background:rgba(255,255,255,.85);border:2px solid #f3c6e3;border-radius:999px;padding:5px 12px;font-weight:800;color:#c2438f;font-size:14px;box-shadow:0 3px 0 rgba(194,67,143,.25)}
-  .dots{display:flex;gap:6px;justify-content:center;margin-top:8px}
-  .dot{width:26px;height:8px;border-radius:99px;background:rgba(255,255,255,.7);border:1.5px solid #e8b7d9}
-  .dot.on{background:#ff7ab8;border-color:#ff7ab8}
-  .dot.done{background:#7ed6a5;border-color:#7ed6a5}
-  #target{margin:10px auto 0;width:fit-content;max-width:92%;background:rgba(255,255,255,.92);border:2px solid #ffd166;border-radius:16px;padding:7px 16px;text-align:center;box-shadow:0 4px 0 rgba(230,160,40,.35)}
-  #target .lv{font-size:12px;font-weight:800;color:#e08a00;letter-spacing:2px}
-  #target .goal{font-size:17px;font-weight:900;color:#5b2a6e}
-  #target .hint{font-size:12px;color:#9a7bb0;font-weight:600}
-  #meter{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:34px;height:46%;z-index:5;pointer-events:none}
-  #meterTrack{position:relative;width:18px;height:100%;margin:0 auto;background:rgba(255,255,255,.75);border:2px solid #e8b7d9;border-radius:99px;overflow:hidden}
-  #zone{position:absolute;left:0;right:0;background:rgba(126,214,165,.75);border-top:2px dashed #2f9e63;border-bottom:2px dashed #2f9e63}
-  #fill{position:absolute;left:0;right:0;bottom:0;height:0%;background:linear-gradient(180deg,#ff5f8f,#ffb35c);border-radius:99px}
-  #meterNum{text-align:center;font-weight:900;color:#c2438f;font-size:15px;margin-top:5px;text-shadow:0 1px 0 #fff}
-  #meterLab{text-align:center;font-size:10px;font-weight:700;color:#a06bb5}
-  .btns{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;z-index:6;padding:0 14px}
-  button{pointer-events:auto;border:none;cursor:pointer;font-family:inherit;font-weight:900;border-radius:999px;padding:12px 20px;font-size:15px;transition:transform .08s}
-  button:active{transform:scale(.94)}
-  .b-main{background:linear-gradient(180deg,#ff8fbF,#ff5f8f);color:#fff;box-shadow:0 5px 0 #d63d72;font-size:17px;padding:13px 30px}
-  .b-sub{background:rgba(255,255,255,.92);color:#8a4fa3;box-shadow:0 4px 0 rgba(160,107,181,.4);border:2px solid #e8b7d9}
-  #toast{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%) scale(.8);z-index:8;text-align:center;opacity:0;pointer-events:none;transition:all .18s cubic-bezier(.2,1.6,.4,1);width:92%}
-  #toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
-  #toast .big{font-size:44px;font-weight:900;color:#ff5f8f;text-shadow:0 3px 0 #fff,0 6px 18px rgba(255,95,143,.45);letter-spacing:2px}
-  #toast .sub{margin-top:6px;font-size:16px;font-weight:800;color:#5b2a6e;background:rgba(255,255,255,.9);display:inline-block;padding:5px 16px;border-radius:999px}
-  #ver{position:absolute;left:10px;bottom:calc(6px + env(safe-area-inset-bottom));font-size:10px;color:rgba(122,79,150,.55);font-weight:700;z-index:4}
-</style>
-</head>
-<body>
-<div id="wrap">
-  <canvas id="game"></canvas>
-  <div class="hud">
-    <div class="titlebar">
-      <div class="title">脆皮捏捏研究所<small>背手负鼠店长 · 试营业</small></div>
-      <div class="score">🪙 <span id="coins">0</span> · 最高 <span id="best">0</span></div>
-    </div>
-    <div class="dots" id="dots"></div>
-    <div id="target"><div class="lv" id="lvName">第1关</div><div class="goal" id="goal">按住捏捏，捏到绿色区松手！</div><div class="hint" id="hint">按住不放力度会涨，松手判定</div></div>
-  </div>
-  <div id="meter"><div id="meterTrack"><div id="zone"></div><div id="fill"></div></div><div id="meterNum">0</div><div id="meterLab">力度</div></div>
-  <div id="toast"><div class="big" id="toastBig">夯爆了！</div><br><div class="sub" id="toastSub"></div></div>
-  <div class="btns">
-    <button class="b-sub" id="btnFree">自由捏</button>
-    <button class="b-main" id="btnNext" style="display:none">下一关 →</button>
-    <button class="b-sub" id="btnRetry">重捏这关</button>
-  </div>
-  <div id="ver">原型 v1 · 手感测试版</div>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:#14100d;color:#f3e9dc;min-height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+.bg{position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 0%,#3a2a1c 0%,#211810 45%,#120d09 100%)}
+.bg:after{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 62%,rgba(255,190,110,.14),transparent 70%)}
+.wrap{position:relative;z-index:1;max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:22px 22px 26px}
+header{display:flex;justify-content:space-between;align-items:flex-start}
+.logo{font-size:13px;letter-spacing:.55em;color:#c9a877;font-weight:600}
+.logo b{display:block;font-size:30px;letter-spacing:.18em;color:#f7ecd9;margin-top:6px;font-weight:800}
+.ver{font-size:11px;color:#8d7a63;border:1px solid #4a3826;padding:4px 9px;border-radius:99px;letter-spacing:.1em}
+.meta{display:flex;gap:8px;margin-top:18px}
+.chip{flex:1;background:rgba(255,240,220,.05);border:1px solid rgba(230,200,160,.14);border-radius:14px;padding:9px 12px}
+.chip span{display:block;font-size:10px;letter-spacing:.25em;color:#a68d6c}
+.chip strong{font-size:16px;color:#f7ecd9}
+.stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center}
+canvas{display:block}
+.hint{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:13px;letter-spacing:.3em;color:#b89b74;transition:opacity .4s}
+.bar{height:5px;background:rgba(255,240,220,.1);border-radius:99px;overflow:hidden;margin:4px 2px 16px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e8a34c,#f6d08a);border-radius:99px;transition:width .15s}
+.row{display:flex;gap:10px}
+button{flex:1;padding:15px;border-radius:16px;border:1px solid rgba(230,200,160,.25);background:rgba(255,240,220,.06);color:#f3e9dc;font-size:15px;font-weight:700;letter-spacing:.15em;cursor:pointer}
+button:active{transform:scale(.98)}
+button.main{background:linear-gradient(135deg,#e8a34c,#c97b2d);border:none;color:#2a1a0c;box-shadow:0 10px 30px rgba(232,163,76,.35)}
+.toast{position:fixed;top:18%;left:50%;transform:translate(-50%,-8px);background:rgba(30,20,12,.92);border:1px solid rgba(230,200,160,.35);color:#f7ecd9;padding:12px 22px;border-radius:99px;font-size:15px;letter-spacing:.12em;opacity:0;pointer-events:none;transition:.35s;z-index:9;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style></head><body>
+<div class="bg"></div>
+<div class="wrap">
+<header><div class="logo">CRUSH LAB<b>脆 · 捏碎研究所</b></div><div class="ver">v2</div></header>
+<div class="meta">
+<div class="chip"><span>本 关</span><strong id="lvName">焦糖脆壳</strong></div>
+<div class="chip"><span>碎 裂 度</span><strong id="pct">0%</strong></div>
+<div class="chip"><span>已 捏 碎</span><strong id="total">0</strong></div>
 </div>
+<div class="stage"><canvas id="c"></canvas><div class="hint" id="hint">按 住 它 · 慢 慢 捏 碎</div></div>
+<div class="bar"><i id="bar"></i></div>
+<div class="row"><button id="again">换一个</button><button class="main" id="next">下一关 →</button></div>
+</div>
+<div class="toast" id="toast"></div>
 <script>
-"use strict";
-/* ===== 脆皮捏捏研究所 原型v1 =====
-   核心：按住蓄力(DeepSeek曲线 力度=100*(1-e^-1.2t)) + Verlet软体环形变 + 松手判定
-   3种捏捏：脆皮鸭蛋/果冻草莓/奶油面包，5个力度目标关卡 + 自由捏模式 */
-const cv=document.getElementById('game'),ctx=cv.getContext('2d');
-let W=0,H=0,DPR=1;
-function resize(){const r=cv.parentElement.getBoundingClientRect();DPR=Math.min(devicePixelRatio||1,2.5);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);layout();}
-addEventListener('resize',resize);
-
-/* ---------- 关卡与材质（数值对齐DeepSeek规范v1） ---------- */
-const MAT={
-  egg:  {name:'脆皮鸭蛋',stiff:.75,damp:.90,press:1.5,minArea:.55,burst:88,rx:1.0, ry:1.12},
-  berry:{name:'果冻草莓',stiff:.45,damp:.94,press:1.1,minArea:.45,burst:95,rx:.95, ry:1.08},
-  bread:{name:'奶油面包',stiff:.60,damp:.88,press:1.3,minArea:.50,burst:92,rx:1.18,ry:.88},
-};
 const LEVELS=[
-  {mat:'egg',  lo:40,hi:55,tol:8, over:70,goal:'轻轻捏鸭蛋，停在绿色区松手',hint:'按住蓄力 · 别捏爆它'},
-  {mat:'berry',lo:55,hi:70,tol:7, over:82,goal:'把草莓果冻捏到绿色区',hint:'它很软，松手看它弹回来'},
-  {mat:'bread',lo:65,hi:78,tol:6, over:86,goal:'压面包，奶油挤出来但别压扁',hint:'力度再大一点点'},
-  {mat:'egg',  lo:72,hi:84,tol:5, over:89,goal:'捏出裂纹流心，但千万别爆',hint:'接近爆浆线了，手稳住'},
-  {mat:'berry',lo:80,hi:90,tol:4, over:95,goal:'首席捏捏师：精准停在金色区',hint:'最后一关，容错最小'},
+{name:"焦糖脆壳",c1:"#f0b45c",c2:"#b96f24",c3:"#7a4413",core:"🍮",coreName:"布丁芯",hard:1,tex:"speck"},
+{name:"薄冰壳",c1:"#cfeef7",c2:"#7fc4dd",c3:"#3d7f9c",core:"🐧",coreName:"小企鹅",hard:1.15,tex:"ice"},
+{name:"黑巧松露",c1:"#8a5a38",c2:"#54331c",c3:"#2e1a0e",core:"🍓",coreName:"草莓芯",hard:1.3,tex:"cocoa"},
+{name:"蜂窝脆",c1:"#f6c453",c2:"#d99a26",c3:"#96650f",core:"🐝",coreName:"小蜜蜂",hard:1.45,tex:"honey"},
+{name:"陶土罐",c1:"#d98e6a",c2:"#a85a38",c3:"#66331c",core:"💎",coreName:"宝石",hard:1.65,tex:"clay"},
+{name:"星球壳",c1:"#9a8ce8",c2:"#5f4fb8",c3:"#2c2266",core:"⭐",coreName:"星星",hard:1.9,tex:"star"},
 ];
-let mode='level',levelIdx=0,coins=0,best=+(localStorage.getItem('nienie_best')||0);
-let state='idle'; // idle|pressing|judged|burst
-let force=0,pressT=0,pressing=false,pointer={x:0,y:0,down:false};
-let crack=0,burstDone=false,shake=0,slowmo=1,levelStart=performance.now(),freeMat='berry';
-document.getElementById('best').textContent=best;
-
-/* ---------- Verlet软体环 ---------- */
-const N=28;let pts=[],cx=0,cy=0,R=110,mat=MAT.egg;
-function layout(){cx=W*0.50;cy=H*0.60;R=Math.min(W,H)*0.30;if(!pts.length)resetBody();}
-function resetBody(){
-  pts=[];for(let i=0;i<N;i++){const a=i/N*Math.PI*2;const x=cx+Math.cos(a)*R*mat.rx,y=cy+Math.sin(a)*R*mat.ry;pts.push({x,y,px:x,py:y,a});}
-  crack=0;burstDone=false;force=0;
-}
-function areaRatio(){let s=0;for(let i=0;i<N;i++){const p=pts[i],q=pts[(i+1)%N];s+=p.x*q.y-q.x*p.y;}return Math.abs(s/2)/(Math.PI*R*R*mat.rx*mat.ry);}
-function stepBody(dt){
-  const f=force/100;
-  const squashY=1-(1-mat.minArea)*Math.pow(f,0.85)*0.92;      // 纵向压扁
-  const squashX=1+(1-squashY)*0.72;                            // 横向鼓出(体积守恒感)
-  const tilt=pointer.down?Math.max(-.14,Math.min(.14,(pointer.x-cx)/900)):0;
-  for(const p of pts){
-    const ax=cx+Math.cos(p.a)*R*mat.rx*squashX+Math.sin(p.a)*R*tilt;
-    const ay=cy+R*mat.ry*(1-squashY)*0.55+Math.sin(p.a)*R*mat.ry*squashY;
-    const vx=(p.x-p.px)*mat.damp,vy=(p.y-p.py)*mat.damp;
-    p.px=p.x;p.py=p.y;
-    p.x+=vx+(ax-p.x)*0.10*mat.stiff*2.2;
-    p.y+=vy+(ay-p.y)*0.10*mat.stiff*2.2+Math.sin(performance.now()/420+p.a*3)*0.05; // 呼吸微颤
-    // 手指凹陷：触点附近的轮廓被按进去
-    if(pointer.down){const dx=p.x-pointer.x,dy=p.y-pointer.y,d=Math.hypot(dx,dy),rad=R*1.05;
-      if(d<rad){const k=(1-d/rad)*f*9;p.x-=dx/(d+1)*k*0.22;p.y-=dy/(d+1)*k*0.22;}}
-  }
-  // 邻居距离约束 + 内部压力（面积不足向外推）
-  const rest=2*Math.PI*R/N;
-  for(let it=0;it<3;it++){
-    for(let i=0;i<N;i++){const p=pts[i],q=pts[(i+1)%N];let dx=q.x-p.x,dy=q.y-p.y;const d=Math.hypot(dx,dy)||1,diff=(d-rest)/d*0.22*mat.stiff;
-      p.x+=dx*diff/2;p.y+=dy*diff/2;q.x-=dx*diff/2;q.y-=dy*diff/2;}
-    const ar=areaRatio(),target=1-(1-mat.minArea)*f;
-    if(ar<target){const push=(target-ar)*mat.press*3.2;for(const p of pts){const dx=p.x-cx,dy=p.y-cy,d=Math.hypot(dx,dy)||1;p.x+=dx/d*push;p.y+=dy/d*push;}}
-  }
-  for(const p of pts){const dx=p.x-cx,dy=p.y-cy,d=Math.hypot(dx,dy),max=R*1.5;
-    if(d>max){p.x=cx+dx/d*max;p.y=cy+dy/d*max;}
-    if(!isFinite(p.x)||!isFinite(p.y)){p.x=cx+Math.cos(p.a)*R;p.y=cy+Math.sin(p.a)*R;p.px=p.x;p.py=p.y;}}
-}
-
-/* ---------- 粒子 ---------- */
-let parts=[];
-function spawnParts(x,y,colors,n,pow){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=(0.4+Math.random())*pow;
-  parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2.2,r:3+Math.random()*8,c:colors[i%colors.length],life:1,rot:Math.random()*6});}}
-function stepParts(){for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=0.22;p.vx*=0.985;p.life-=0.016;p.rot+=0.1;}parts=parts.filter(p=>p.life>0);}
-
-/* ---------- 音效（WebAudio合成，首次触摸启动） ---------- */
+let lv=+(localStorage.getItem("crush_lv")||0)%LEVELS.length;
+let total=+(localStorage.getItem("crush_total")||0);
+const cv=document.getElementById("c"),ctx=cv.getContext("2d");
+let W,H,cx,cy,R;
+function resize(){const s=Math.min(innerWidth-44,420);W=H=s;const d=devicePixelRatio||1;cv.width=s*d;cv.height=s*d;cv.style.width=s+"px";cv.style.height=s+"px";ctx.setTransform(d,0,0,d,0,0);cx=cy=s/2;R=s*0.34}
+addEventListener("resize",resize);resize();
+let press=0,holding=false,cracks=[],shards=[],sparks=[],done=false,shake=0,squash=0,seed=[],reveal=0;
+function reset(){press=0;lastStage=0;cracks=[];shards=[];sparks=[];done=false;reveal=0;squash=0;seed=[];for(let i=0;i<140;i++){const a=Math.random()*6.283,r=Math.sqrt(Math.random())*0.92;seed.push({x:Math.cos(a)*r,y:Math.sin(a)*r,s:Math.random()})}sync()}
+function sync(){const L=LEVELS[lv];document.getElementById("lvName").textContent=(lv+1)+" · "+L.name;document.getElementById("pct").textContent=Math.min(100,Math.round(press*100))+"%";document.getElementById("total").textContent=total;document.getElementById("bar").style.width=Math.min(100,press*100)+"%"}
 let AC=null;
-function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
-function tone(f0,f1,dur,type,vol){const ac=audio();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';
-  o.frequency.setValueAtTime(f0,ac.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(f1,1),ac.currentTime+dur);
-  g.gain.setValueAtTime(vol||.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);
-  o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+dur+.02);}
-function noiseBurst(dur,vol,freq){const ac=audio();if(!ac)return;const len=ac.sampleRate*dur,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
-  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);const s=ac.createBufferSource();s.buffer=buf;
-  const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=freq||900;const g=ac.createGain();g.gain.value=vol;
-  s.connect(f).connect(g).connect(ac.destination);s.start();}
-const sfx={
-  squish(f){tone(300-f*1.6,120,0.16,'sine',0.10+f/600);},
-  crack(){noiseBurst(0.09,0.25,2400);tone(900,300,0.07,'triangle',0.08);},
-  burst(){noiseBurst(0.28,0.4,650);tone(420,60,0.35,'sine',0.3);},
-  pop(){tone(520,980,0.12,'sine',0.16);},
-  ding(){tone(1180,1180,0.14,'sine',0.12);tone(1760,1760,0.18,'sine',0.08);},
-  win(){[660,880,1180].forEach((f,i)=>setTimeout(()=>tone(f,f,0.16,'triangle',0.16),i*95));},
-  fail(){tone(320,170,0.28,'triangle',0.14);},
-};
-function buzz(p){try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}}
-
-/* ---------- 负鼠店长台词 ---------- */
-let bossSay='本局长看着呢，轻点捏。',bossMood='idle',sayTimer=0;
-function say(t,mood){bossSay=t;bossMood=mood||'idle';sayTimer=performance.now();}
-
-/* ---------- 游戏流程 ---------- */
-const $=id=>document.getElementById(id);
-function curLevel(){return LEVELS[levelIdx];}
-function startLevel(i){
-  levelIdx=i;mode='level';state='idle';mat=MAT[curLevel().mat];levelStart=performance.now();
-  resetBody();updateHUD();$('btnNext').style.display='none';$('btnFree').textContent='自由捏';
-  say(['试营业第一单，别紧张。','这颗草莓，弹得很。','面包要压出奶油香。','裂纹可以，爆浆不行。','最后一单，首席之位等你。'][i],'idle');
-}
-function startFree(){
-  mode='free';state='idle';mat=MAT[freeMat];resetBody();updateHUD();$('btnNext').style.display='none';$('btnFree').textContent='换一种捏';
-  say('自由捏，随便造，造完换新的。','idle');
-}
-function updateHUD(){
-  $('coins').textContent=coins;$('best').textContent=best;
-  const dots=$('dots');dots.innerHTML='';
-  LEVELS.forEach((_,i)=>{const d=document.createElement('div');d.className='dot'+(mode==='level'&&i===levelIdx?' on':i<levelIdx?' done':'');dots.appendChild(d);});
-  if(mode==='free'){$('lvName').textContent='自由捏模式';$('goal').textContent='随便捏！捏爆了自动换新的';$('hint').textContent='点「换一种捏」切换鸭蛋/草莓/面包';
-    $('zone').style.bottom='88%';$('zone').style.height='12%';}
-  else{const L=curLevel();$('lvName').textContent='第'+(levelIdx+1)+'关 · '+mat.name;$('goal').textContent=L.goal;$('hint').textContent=L.hint+'（目标 '+L.lo+'–'+L.hi+'）';
-    $('zone').style.bottom=L.lo+'%';$('zone').style.height=(L.hi-L.lo)+'%';}
-}
-let toastTimer=null;
-function toast(big,sub){$('toastBig').textContent=big;$('toastSub').textContent=sub;$('toast').classList.add('show');
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1900);}
-function judge(){
-  if(mode==='free'){sfx.pop();say(force>85?'下手也太实在了！':'这手感，绝了。','happy');return;}
-  const L=curLevel(),f=Math.round(force);
-  const inZone=f>=L.lo&&f<=L.hi, near=!inZone&&f>=L.lo-L.tol&&f<=L.hi+L.tol;
-  if(burstDone||f>L.over){state='judged';sfx.fail();buzz([60,40,60]);
-    toast('捏过头啦！','力度 '+f+' · 上限 '+L.over+'，再捏一次');say('等等！它不是压力测试机！','shock');return;}
-  if(inZone||near){
-    const center=(L.lo+L.hi)/2,dist=Math.abs(f-center),half=(L.hi-L.lo)/2;
-    const stars=inZone?(dist<=half*0.45?3:2):1;
-    const secs=(performance.now()-levelStart)/1000;
-    const gain=Math.round(100*[0,0.4,0.7,1][stars]+(secs<=6?20:secs<=12?10:0));
-    coins+=gain;if(coins>best){best=coins;localStorage.setItem('nienie_best',best);}
-    state='judged';sfx.win();buzz(40);
-    spawnParts(cx,cy-R*0.6,['#ffd166','#ff8fbf','#7ed6a5','#8ecbff'],stars*14,5);
-    toast(stars===3?'夯爆了！':'过关！','★'.repeat(stars)+'☆'.repeat(3-stars)+' 力度 '+f+' · +'+gain+'金币');
-    say(stars===3?'这手感！偷偷练过吧？':'不错不错，继续。','happy');
-    updateHUD();
-    if(levelIdx<LEVELS.length-1)$('btnNext').style.display='';
-    else{toast('首席捏捏师！','5关全过 · 总金币 '+coins);say('首席之位，非你莫属。','happy');}
-  }else{
-    state='judged';sfx.fail();buzz(50);
-    toast(f<L.lo?'太轻啦':'差一点点','力度 '+f+' · 目标 '+L.lo+'–'+L.hi+'，再捏一次');
-    say(f<L.lo?'你是在给它挠痒痒吗？':'哎！就差那么一丢丢！','idle');
-  }
-}
-function doBurst(){
-  burstDone=true;shake=9;sfx.burst();buzz([80,30,80]);
-  const cols=mat===MAT.egg?['#ffb703','#ffd166','#fff3d6']:mat===MAT.berry?['#ff5f8f','#ff9ec4','#c9184a']:['#fff1d6','#f4c57c','#e09f4e'];
-  spawnParts(cx,cy,cols,46,8.5);
-  if(mode==='free'){say('爆浆了！爽！换个新的。','shock');setTimeout(()=>{if(mode==='free'){state='idle';resetBody();}},650);}
-}
-
-/* ---------- 输入 ---------- */
-let inZonePrev=false,crackPrev=0;
-function pressStart(x,y){
-  audio();if(state==='judged'&&mode==='level'){/* 判定后先回弹再允许重捏 */state='idle';resetBody();updateHUD();}
-  pointer={x,y,down:true};pressing=true;pressT=0;inZonePrev=false;
-  if(state==='idle')state='pressing';
-}
-function pressEnd(){
-  if(!pressing)return;pressing=false;pointer.down=false;
-  if(state==='pressing'){judge();}
-}
-cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();pressStart(e.clientX-r.left,e.clientY-r.top);cv.setPointerCapture(e.pointerId);});
-cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();pointer.x=e.clientX-r.left;pointer.y=e.clientY-r.top;});
-cv.addEventListener('pointerup',pressEnd);cv.addEventListener('pointercancel',pressEnd);
-addEventListener('keydown',e=>{if(e.code==='Space'&&!pressing){e.preventDefault();pressStart(cx,cy-R*0.5);}});
-addEventListener('keyup',e=>{if(e.code==='Space')pressEnd();});
-$('btnRetry').onclick=()=>{audio();sfx.pop();mode==='free'?startFree():startLevel(levelIdx);};
-$('btnNext').onclick=()=>{audio();sfx.pop();startLevel(Math.min(levelIdx+1,LEVELS.length-1));};
-$('btnFree').onclick=()=>{audio();sfx.pop();
-  if(mode==='free'){const order=['berry','egg','bread'];freeMat=order[(order.indexOf(freeMat)+1)%3];}
-  startFree();};
-
-/* ---------- 绘制 ---------- */
-function pathBody(){
-  ctx.beginPath();
-  for(let i=0;i<N;i++){const p=pts[i],q=pts[(i+1)%N],mx=(p.x+q.x)/2,my=(p.y+q.y)/2;
-    if(i===0)ctx.moveTo(mx,my);else{const pr=pts[i];ctx.quadraticCurveTo(pr.x,pr.y,mx,my);}}
-  const p0=pts[0],q0=pts[1];ctx.quadraticCurveTo(p0.x,p0.y,(p0.x+q0.x)/2,(p0.y+q0.y)/2);ctx.closePath();
-}
-function bodyPoint(a,rad){ // 沿角度取轮廓点插值（细节贴合形变）
-  let t=((a%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI*2)*N;const i=Math.floor(t)%N,j=(i+1)%N,fr=t-Math.floor(t);
-  const x=pts[i].x+(pts[j].x-pts[i].x)*fr,y=pts[i].y+(pts[j].y-pts[i].y)*fr;
-  return{x:cx+(x-cx)*rad,y:cy+(y-cy)*rad};
-}
-function drawFace(f){
-  const e=bodyPoint(-Math.PI/2,0.18),ex=R*0.34,ey=e.y+R*0.10;
-  ctx.strokeStyle='#5b2a3d';ctx.fillStyle='#5b2a3d';ctx.lineWidth=4;ctx.lineCap='round';
-  for(const s of[-1,1]){const x=cx+s*ex;
-    if(f>62){ctx.beginPath();ctx.moveTo(x-11,ey-6);ctx.lineTo(x+11,ey+6);ctx.moveTo(x+11,ey-6);ctx.lineTo(x-11,ey+6);ctx.stroke();}
-    else if(f>30){ctx.beginPath();ctx.arc(x,ey,10,Math.PI*1.08,Math.PI*1.92);ctx.stroke();}
-    else{ctx.beginPath();ctx.ellipse(x,ey,6.5,9,0,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x+2,ey-3,2.4,0,7);ctx.fill();ctx.fillStyle='#5b2a3d';}}
-  // 腮红
-  ctx.fillStyle='rgba(255,110,160,.5)';
-  for(const s of[-1,1]){ctx.beginPath();ctx.ellipse(cx+s*R*0.55,ey+R*0.17,R*0.13,R*0.07,0,0,7);ctx.fill();}
-  // 嘴
-  ctx.strokeStyle='#5b2a3d';ctx.lineWidth=4;ctx.beginPath();
-  if(f>55)ctx.ellipse(cx,ey+R*0.24,9+f*0.06,11+f*0.09,0,0,7);
-  else ctx.arc(cx,ey+R*0.13,R*0.13,Math.PI*0.15,Math.PI*0.85);
-  ctx.stroke();
-}
-function drawNienie(){
-  const f=force;
-  // 影子
-  ctx.fillStyle='rgba(120,60,90,.20)';ctx.beginPath();ctx.ellipse(cx,H*0.60+R*1.16,R*1.02*(1+f/260),R*0.17,0,0,7);ctx.fill();
-  pathBody();
-  let g=ctx.createRadialGradient(cx-R*0.35,cy-R*0.55,R*0.15,cx,cy,R*1.35);
-  if(mat===MAT.egg){g.addColorStop(0,'#fffaf0');g.addColorStop(.55,'#ffe9c4');g.addColorStop(1,'#f2c078');}
-  else if(mat===MAT.berry){g.addColorStop(0,'#ffd3e4');g.addColorStop(.5,'#ff7dab');g.addColorStop(1,'#e83e7e');}
-  else{g.addColorStop(0,'#ffe9c2');g.addColorStop(.55,'#f4bc72');g.addColorStop(1,'#d98e3f');}
-  ctx.fillStyle=g;ctx.fill();
-  ctx.strokeStyle=mat===MAT.berry?'rgba(160,20,80,.35)':'rgba(150,90,30,.35)';ctx.lineWidth=3;ctx.stroke();
-  ctx.save();pathBody();ctx.clip();
-  // 材质细节
-  if(mat===MAT.berry){ctx.fillStyle='rgba(255,240,180,.9)';
-    for(let i=0;i<26;i++){const a=i*2.399,rad=0.25+((i*37)%60)/95;const p=bodyPoint(a,rad);
-      ctx.beginPath();ctx.ellipse(p.x,p.y,3.4,5.2,a,0,7);ctx.fill();}}
-  if(mat===MAT.egg){ctx.fillStyle='rgba(210,150,80,.35)';
-    for(let i=0;i<20;i++){const a=i*2.7,rad=0.3+((i*53)%55)/90;const p=bodyPoint(a,rad);
-      ctx.beginPath();ctx.arc(p.x,p.y,2.6,0,7);ctx.fill();}}
-  if(mat===MAT.bread){ctx.strokeStyle='rgba(170,100,40,.4)';ctx.lineWidth=5;
-    for(let i=-1;i<=1;i++){const p1=bodyPoint(-Math.PI/2+i*0.55,0.86),p2=bodyPoint(-Math.PI/2+i*0.55+0.3,0.62);
-      ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.quadraticCurveTo((p1.x+p2.x)/2,(p1.y+p2.y)/2-8,p2.x,p2.y);ctx.stroke();}}
-  // 高光（微拟物）
-  const hg=ctx.createRadialGradient(cx-R*0.42,cy-R*0.62,4,cx-R*0.42,cy-R*0.62,R*0.75);
-  hg.addColorStop(0,'rgba(255,255,255,.85)');hg.addColorStop(1,'rgba(255,255,255,0)');
-  ctx.fillStyle=hg;ctx.beginPath();ctx.ellipse(cx-R*0.38,cy-R*0.58,R*0.5,R*0.3,-0.6,0,7);ctx.fill();
-  // 裂纹（鸭蛋/面包受力）
-  if(crack>0.03&&mat!==MAT.berry){
-    ctx.strokeStyle='rgba(120,70,25,.75)';ctx.lineWidth=2.4;ctx.lineCap='round';
-    const lines=[[0.2,0.9],[2.4,0.75],[4.2,0.85],[5.5,0.7]];
-    for(const[a0,len]of lines){let p=bodyPoint(a0,0.97);ctx.beginPath();ctx.moveTo(p.x,p.y);
-      const seg=4;for(let s=1;s<=seg;s++){const pp=bodyPoint(a0+Math.sin(s*2.3+a0)*0.14,0.97-len*crack*s/seg);ctx.lineTo(pp.x,pp.y);}ctx.stroke();}
-    if(crack>0.55){ // 流心/奶油溢出
-      ctx.fillStyle=mat===MAT.egg?'#ffb703':'#fff6e3';
-      const p=bodyPoint(0.2,0.9);ctx.beginPath();ctx.ellipse(p.x,p.y+8*crack,10*crack,20*crack,0.2,0,7);ctx.fill();}
-  }
+function audio(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}
+function crunch(big){try{const ac=audio(),t=ac.currentTime,n=big?7:3;for(let i=0;i<n;i++){const dur=0.03+Math.random()*0.07,buf=ac.createBuffer(1,ac.sampleRate*dur,ac.sampleRate),d=buf.getChannelData(0);for(let j=0;j<d.length;j++)d[j]=(Math.random()*2-1)*Math.pow(1-j/d.length,1.6);const src=ac.createBufferSource();src.buffer=buf;const f=ac.createBiquadFilter();f.type="bandpass";f.frequency.value=900+Math.random()*2600;f.Q.value=1.1;const g=ac.createGain();g.gain.setValueAtTime((big?0.5:0.28)*(0.5+Math.random()*0.7),t+i*0.035);g.gain.exponentialRampToValueAtTime(0.001,t+i*0.035+dur);src.connect(f).connect(g).connect(ac.destination);src.start(t+i*0.035)}}catch(e){}}
+function addCrack(px,py){let x=px,y=py,a=Math.random()*6.283;const pts=[{x,y}];const steps=4+Math.random()*5|0;for(let i=0;i<steps;i++){a+=(Math.random()-0.5)*1.1;const len=R*(0.09+Math.random()*0.13);x+=Math.cos(a)*len;y+=Math.sin(a)*len;pts.push({x,y})}cracks.push({pts,w:0.8+press*2.2,born:performance.now()})}
+function burst(n,power){for(let i=0;i<n;i++){const a=Math.random()*6.283,r=R*(0.3+Math.random()*0.7);shards.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,vx:Math.cos(a)*(1+Math.random()*power),vy:Math.sin(a)*(1+Math.random()*power)-1.6,rot:Math.random()*6.283,vr:(Math.random()-0.5)*0.35,s:4+Math.random()*13,life:1})}}
+function shatter(){done=true;total++;localStorage.setItem("crush_total",total);burst(46,4.5);crunch(true);shake=9;if(navigator.vibrate)navigator.vibrate([40,30,90]);toast("咔嚓！捏碎了 · 露出"+LEVELS[lv].coreName+" "+LEVELS[lv].core);sync()}
+let toastT;function toast(s){const t=document.getElementById("toast");t.textContent=s;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2400)}
+let lastCrunch=0,lastStage=0;
+function tick(now){
+ requestAnimationFrame(tick);
+ const L=LEVELS[lv];
+ if(holding&&!done){press=Math.min(1,press+0.0038/L.hard);squash=Math.min(1,squash+0.06);
+  const stage=Math.floor(press*8);
+  if(stage>lastStage){lastStage=stage;crunch(stage>5);shake=2+stage*0.7;if(navigator.vibrate)navigator.vibrate(18);
+   for(let i=0;i<2+stage;i++){const a=Math.random()*6.283,r=R*Math.random()*0.7;addCrack(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}
+   if(stage>=4)burst(3,1.6);
+   if(stage===3)toast("开始裂了…继续捏");if(stage===6)toast("快碎了！别松手")}
+  if(now-lastCrunch>170&&Math.random()<0.6){lastCrunch=now;crunch(false);const a=Math.random()*6.283;addCrack(cx+Math.cos(a)*R*0.5,cy+Math.sin(a)*R*0.5)}
+  if(press>=1)shatter();sync();
+ }else squash=Math.max(0,squash-0.05);
+ if(done)reveal=Math.min(1,reveal+0.03);
+ ctx.clearRect(0,0,W,H);
+ ctx.save();
+ if(shake>0.2){ctx.translate((Math.random()-0.5)*shake,(Math.random()-0.5)*shake);shake*=0.86}
+ // shadow / plate
+ ctx.beginPath();ctx.ellipse(cx,cy+R*1.18,R*1.05,R*0.16,0,0,6.283);ctx.fillStyle="rgba(0,0,0,.45)";ctx.fill();
+ ctx.beginPath();ctx.ellipse(cx,cy+R*1.14,R*1.12,R*0.17,0,0,6.283);ctx.strokeStyle="rgba(230,200,160,.28)";ctx.lineWidth=1.5;ctx.stroke();
+ if(!done||reveal<1){
+  const sq=1-squash*0.16*(0.4+press),sx=1+squash*0.11*(0.4+press);
+  ctx.save();ctx.translate(cx,cy+R*(1-sq)*0.9);ctx.scale(sx,sq);ctx.translate(-cx,-cy);
+  const g=ctx.createRadialGradient(cx-R*0.38,cy-R*0.42,R*0.1,cx,cy,R*1.05);
+  g.addColorStop(0,L.c1);g.addColorStop(0.55,L.c2);g.addColorStop(1,L.c3);
+  ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.fillStyle=g;ctx.fill();
+  ctx.save();ctx.clip();
+  // texture
+  seed.forEach(p=>{const x=cx+p.x*R,y=cy+p.y*R;
+   if(L.tex==="honey"){ctx.beginPath();ctx.arc(x,y,3+p.s*6,0,6.283);ctx.strokeStyle="rgba(120,70,5,.35)";ctx.lineWidth=1.4;ctx.stroke()}
+   else if(L.tex==="star"){ctx.fillStyle="rgba(255,255,255,"+(0.35+p.s*0.6)+")";ctx.fillRect(x,y,2,2)}
+   else if(L.tex==="ice"){ctx.strokeStyle="rgba(255,255,255,.35)";ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+14*(p.s-0.5),y+18*(p.s-0.3));ctx.stroke()}
+   else{ctx.beginPath();ctx.arc(x,y,1+p.s*3.2,0,6.283);ctx.fillStyle=p.s>0.5?"rgba(255,240,210,.20)":"rgba(40,18,4,.22)";ctx.fill()}});
+  // cracks
+  cracks.forEach(c=>{ctx.beginPath();c.pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle="rgba(255,246,230,.85)";ctx.lineWidth=c.w+1.1;ctx.lineJoin="round";ctx.stroke();ctx.strokeStyle="rgba(35,16,4,.9)";ctx.lineWidth=c.w;ctx.stroke()});
+  // highlight
+  const hg=ctx.createRadialGradient(cx-R*0.4,cy-R*0.45,0,cx-R*0.4,cy-R*0.45,R*0.75);
+  hg.addColorStop(0,"rgba(255,255,255,.5)");hg.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.fillStyle=hg;ctx.fillRect(cx-R,cy-R,R*2,R*2);
   ctx.restore();
-  // 顶部装饰：草莓叶 / 面包奶油 / 鸭蛋小草
-  const top=bodyPoint(-Math.PI/2,1.0);
-  if(mat===MAT.berry){ctx.fillStyle='#3fae6a';
-    for(let i=-2;i<=2;i++){ctx.save();ctx.translate(top.x,top.y+4);ctx.rotate(i*0.42);
-      ctx.beginPath();ctx.ellipse(0,-R*0.13,R*0.075,R*0.16,0,0,7);ctx.fill();ctx.restore();}}
-  else if(mat===MAT.bread){const sq=1+f/130;ctx.fillStyle='#fff8ec';ctx.strokeStyle='rgba(200,160,110,.5)';ctx.lineWidth=2;
-    for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(top.x,top.y+6-i*R*0.085,R*(0.30-i*0.07)*sq,R*0.10,0,0,7);ctx.fill();ctx.stroke();}
-    ctx.fillStyle='#e83e7e';ctx.beginPath();ctx.arc(top.x,top.y-R*0.20,8,0,7);ctx.fill();
-    ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.arc(top.x-2.5,top.y-R*0.20-2.5,2.6,0,7);ctx.fill();}
-  else{ctx.strokeStyle='#3fae6a';ctx.lineWidth=4;ctx.lineCap='round';
-    ctx.beginPath();ctx.moveTo(top.x,top.y+2);ctx.quadraticCurveTo(top.x+4,top.y-R*0.16,top.x+R*0.10,top.y-R*0.20);ctx.stroke();
-    ctx.fillStyle='#57c785';ctx.beginPath();ctx.ellipse(top.x+R*0.13,top.y-R*0.21,R*0.09,R*0.05,-0.5,0,7);ctx.fill();}
-  drawFace(f);
-  // 手指按压圈
-  if(pointer.down){ctx.strokeStyle='rgba(255,95,143,.55)';ctx.lineWidth=3;
-    ctx.beginPath();ctx.arc(pointer.x,pointer.y,26+Math.sin(performance.now()/90)*3,0,7);ctx.stroke();
-    ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(pointer.x,pointer.y,24,0,7);ctx.fill();}
-}
-function drawBoss(){
-  const bx=W*0.145,by=H*0.60+R*0.55,s=Math.min(W,H)/390,bob=Math.sin(performance.now()/520)*3;
-  ctx.save();ctx.translate(bx,by+bob);ctx.scale(s,s);
-  // 尾巴（粉色卷尾）
-  ctx.strokeStyle='#f2a7bb';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();
-  ctx.moveTo(-34,38);ctx.quadraticCurveTo(-72,44,-66,14);ctx.quadraticCurveTo(-62,-4,-48,2);ctx.stroke();
-  // 身体
-  let g=ctx.createRadialGradient(-12,-28,8,0,0,86);g.addColorStop(0,'#f4f1ea');g.addColorStop(1,'#b9b3c4');
-  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,8,44,54,0,0,7);ctx.fill();
-  ctx.strokeStyle='rgba(90,80,110,.35)';ctx.lineWidth=2.5;ctx.stroke();
-  // 肚皮
-  ctx.fillStyle='#fdf6ec';ctx.beginPath();ctx.ellipse(4,26,27,34,0,0,7);ctx.fill();
-  // 背在身后的小手
-  ctx.fillStyle='#a79fb5';ctx.beginPath();ctx.ellipse(-40,20,9,14,0.5,0,7);ctx.fill();
-  // 耳朵
-  for(const sd of[-1,1]){ctx.fillStyle='#8f87a0';ctx.beginPath();ctx.ellipse(sd*30,-46,14,17,sd*0.4,0,7);ctx.fill();
-    ctx.fillStyle='#f7b8c9';ctx.beginPath();ctx.ellipse(sd*30,-46,8,11,sd*0.4,0,7);ctx.fill();}
-  // 脸
-  ctx.fillStyle='#fdf6ec';ctx.beginPath();ctx.ellipse(6,-24,32,28,0,0,7);ctx.fill();
-  ctx.fillStyle='#3c3348';
-  if(bossMood==='shock'){for(const sd of[-1,1]){ctx.beginPath();ctx.arc(6+sd*13,-30,5.5,0,7);ctx.fill();}}
-  else if(bossMood==='happy'){ctx.strokeStyle='#3c3348';ctx.lineWidth=3.4;ctx.lineCap='round';
-    for(const sd of[-1,1]){ctx.beginPath();ctx.arc(6+sd*13,-27,7,Math.PI*1.1,Math.PI*1.9);ctx.stroke();}}
-  else{for(const sd of[-1,1]){ctx.beginPath();ctx.ellipse(6+sd*13,-30,4,5.4,0,0,7);ctx.fill();}}
-  // 尖鼻子+粉鼻头
-  ctx.fillStyle='#efe3d2';ctx.beginPath();ctx.moveTo(-8,-18);ctx.lineTo(22,-18);ctx.lineTo(7,-4);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#f28bab';ctx.beginPath();ctx.ellipse(7,-7,6,4.6,0,0,7);ctx.fill();
-  ctx.strokeStyle='#3c3348';ctx.lineWidth=2.6;ctx.beginPath();
-  if(bossMood==='shock')ctx.ellipse(7,3,5,6.5,0,0,7);else ctx.arc(7,-1,7,Math.PI*0.2,Math.PI*0.8);ctx.stroke();
-  // 店长小帽
-  ctx.fillStyle='#ff5f8f';ctx.beginPath();ctx.ellipse(2,-56,26,9,-0.08,Math.PI,0);ctx.fill();
-  ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(2,-66,6,0,7);ctx.fill();
-  // 脚
-  ctx.fillStyle='#f2a7bb';for(const sd of[-1,1]){ctx.beginPath();ctx.ellipse(sd*22,60,14,7,0,0,7);ctx.fill();}
+  ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.strokeStyle="rgba(255,235,200,.35)";ctx.lineWidth=1.5;ctx.stroke();
   ctx.restore();
-  // 气泡
-  if(bossSay){ctx.font='700 13.5px "PingFang SC","Microsoft YaHei",sans-serif';
-    const tw=Math.min(ctx.measureText(bossSay).width+22,W*0.52);
-    const x=Math.max(8,Math.min(bx-tw/2+16,W-tw-8)),y=by-118*s;
-    ctx.fillStyle='rgba(255,255,255,.95)';ctx.strokeStyle='#f3c6e3';ctx.lineWidth=2;
-    ctx.beginPath();ctx.roundRect(x,y,tw,30,15);ctx.fill();ctx.stroke();
-    ctx.beginPath();ctx.moveTo(bx+6,y+29);ctx.lineTo(bx+16,y+29);ctx.lineTo(bx+9,y+40);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#5b2a6e';ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.fillText(bossSay,x+tw/2,y+16,tw-14);}
+ }
+ if(done){const bounce=1+Math.sin(reveal*Math.PI)*0.25;ctx.save();ctx.translate(cx,cy);ctx.scale(reveal*bounce,reveal*bounce);ctx.font=(R*0.95)+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(L.core,0,4);ctx.restore()}
+ shards=shards.filter(s=>s.life>0);
+ shards.forEach(s=>{s.x+=s.vx;s.y+=s.vy;s.vy+=0.22;s.rot+=s.vr;s.life-=0.012;
+  ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.rot);ctx.globalAlpha=Math.max(0,s.life);
+  ctx.beginPath();ctx.moveTo(-s.s,0);ctx.lineTo(0,-s.s*0.7);ctx.lineTo(s.s,s.s*0.4);ctx.lineTo(s.s*0.2,s.s);ctx.closePath();
+  ctx.fillStyle=L.c2;ctx.fill();ctx.strokeStyle=L.c3;ctx.stroke();ctx.restore()});
+ ctx.restore();
 }
-function drawBG(){
-  const t=performance.now()/1000;
-  // 货架
-  ctx.fillStyle='rgba(255,255,255,.45)';
-  for(const yy of[0.30,0.42]){ctx.beginPath();ctx.roundRect(W*0.05,H*yy,W*0.9,7,4);ctx.fill();}
-  const jarCols=['#ffb3d1','#a8e6c3','#ffe29a','#b3d9ff','#e3c6ff'];
-  for(let i=0;i<9;i++){const x=W*(0.09+i*0.10),yy=i%2?H*0.42:H*0.30;
-    ctx.fillStyle=jarCols[i%5]+'aa';ctx.beginPath();ctx.roundRect(x,yy-30,26,30,8);ctx.fill();
-    ctx.fillStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.roundRect(x+3,yy-34,20,7,3);ctx.fill();}
-  // 漂浮泡泡
-  for(let i=0;i<14;i++){const x=(i*97+t*12*(1+i%3))%(W+40)-20,y=H*0.25+((i*61)%Math.floor(H*0.5))+Math.sin(t+i)*8;
-    ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(x,y,3+(i%4)*2,0,7);ctx.fill();}
-  // 桌面
-  const dg=ctx.createLinearGradient(0,H*0.76,0,H);dg.addColorStop(0,'#f7cfa0');dg.addColorStop(1,'#e8a96f');
-  ctx.fillStyle=dg;ctx.beginPath();ctx.ellipse(W/2,H*0.86,W*0.72,H*0.17,0,0,7);ctx.fill();
-  ctx.fillStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.ellipse(W/2,H*0.795,W*0.6,H*0.045,0,0,7);ctx.fill();
-  // 盘子
-  ctx.fillStyle='#fff';ctx.strokeStyle='#f3c6e3';ctx.lineWidth=3;
-  ctx.beginPath();ctx.ellipse(cx,H*0.60+R*1.18,R*1.22,R*0.24,0,0,7);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#fff0f7';ctx.beginPath();ctx.ellipse(cx,H*0.60+R*1.16,R*0.95,R*0.16,0,0,7);ctx.fill();
-}
-
-/* ---------- 主循环 ---------- */
-let last=performance.now(),squishTick=0;
-function frame(now){
-  requestAnimationFrame(frame);
-  let dt=Math.max(0,Math.min((now-last)/1000,0.05));last=now;
-  // 力度模型：DeepSeek曲线
-  if(pressing&&state==='pressing'){
-    pressT+=dt;force=100*(1-Math.exp(-1.2*pressT));
-    if(now-squishTick>170){squishTick=now;sfx.squish(force);if(force>70)buzz(8);}
-    const L=mode==='level'?curLevel():null;
-    const inZ=L&&force>=L.lo&&force<=L.hi;
-    if(inZ&&!inZonePrev){sfx.ding();buzz(25);say('就是这个感觉！','happy');}
-    inZonePrev=!!inZ;
-    // 裂纹随力度
-    const crackStart=mat.burst-26;
-    crack=Math.max(0,Math.min(1,(force-crackStart)/26));
-    if(crack>0.25&&crackPrev<=0.25){sfx.crack();buzz(30);}
-    if(crack>0.65&&crackPrev<=0.65){sfx.crack();buzz(40);}
-    crackPrev=crack;
-    if(force>=mat.burst&&!burstDone){doBurst();if(mode==='level'){/* 爆了等松手判定 */}}
-    if(force>88&&mode==='level'&&!burstDone)say('要爆了要爆了！','shock');
-  }else if(!pressing){
-    force*=Math.exp(-4*dt);if(force<0.4)force=0;
-    crack*=Math.exp(-2.2*dt);
-  }
-  stepBody(dt);stepParts();
-  shake*=0.86;if(shake<0.2)shake=0;
-  ctx.clearRect(0,0,W,H);
-  ctx.save();
-  if(shake)ctx.translate(Math.sin(now/28)*shake,Math.cos(now/34)*shake*0.7);
-  drawBG();drawNienie();drawBoss();
-  for(const p of parts){ctx.save();ctx.globalAlpha=Math.max(p.life,0);ctx.translate(p.x,p.y);ctx.rotate(p.rot);
-    ctx.fillStyle=p.c;ctx.beginPath();ctx.ellipse(0,0,p.r,p.r*0.72,0,0,7);ctx.fill();ctx.restore();}
-  ctx.restore();
-  // 力度条
-  $('fill').style.height=force+'%';$('meterNum').textContent=Math.round(force);
-  $('meterNum').style.color=(mode==='level'&&force>=curLevel().lo&&force<=curLevel().hi)?'#2f9e63':'#c2438f';
-}
-resize();startLevel(0);requestAnimationFrame(frame);
-/* 自测钩子（无头测试用） */
-window.__nienie={LEVELS,MAT,get force(){return force},setForce(v){force=v;},judge,startLevel,startFree,
-  get state(){return state},get coins(){return coins},pressStart,pressEnd,areaRatio};
-</script>
-</body>
-</html>
+requestAnimationFrame(tick);
+function down(e){e.preventDefault();audio();if(done)return;holding=true;document.getElementById("hint").style.opacity=0;crunch(false);const r=cv.getBoundingClientRect(),x=(e.touches?e.touches[0].clientX:e.clientX)-r.left,y=(e.touches?e.touches[0].clientY:e.clientY)-r.top;addCrack(x,y)}
+function up(){holding=false}
+cv.addEventListener("touchstart",down,{passive:false});cv.addEventListener("touchend",up);cv.addEventListener("touchcancel",up);
+cv.addEventListener("mousedown",down);addEventListener("mouseup",up);
+document.getElementById("again").onclick=()=>{reset();document.getElementById("hint").style.opacity=1};
+document.getElementById("next").onclick=()=>{lv=(lv+1)%LEVELS.length;localStorage.setItem("crush_lv",lv);lastStage=0;reset();document.getElementById("hint").style.opacity=1;toast("第 "+(lv+1)+" 关 · "+LEVELS[lv].name)};
+reset();
+</script></body></html>
