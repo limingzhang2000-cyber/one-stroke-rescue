@@ -37,11 +37,20 @@
   .rules{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
   .rule{font-size:10px;letter-spacing:.05em;padding:3px 8px;border-radius:99px;background:rgba(140,125,95,.14);color:#7a6c4e;border:1px solid rgba(140,125,95,.25)}
   .rule.hot{background:rgba(217,83,79,.12);color:#b23a36;border-color:rgba(217,83,79,.35);font-weight:700}
-  #shelf{display:grid;gap:8px}
+  #shelf{display:grid;gap:10px 8px}
+  .slotpile{position:relative;min-width:0}
+  .slotpile .slot{position:absolute;left:0;right:0;top:0}
+  .slotpile .count{position:absolute;right:-4px;top:-7px;z-index:30;background:#8a6d3b;color:#fff;font-size:10px;font-weight:800;min-width:18px;height:18px;border-radius:99px;display:grid;place-items:center;padding:0 4px;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+  .slot.locked{filter:brightness(.82) saturate(.55);opacity:.75}
+  .slot.locked::after{content:"🔒";position:absolute;right:3px;bottom:2px;font-size:11px;opacity:.85}
+  .slot.open{box-shadow:0 6px 14px rgba(60,45,20,.18)}
+  .slot.lock-hover{border-color:#d9534f!important;background:rgba(217,83,79,.22)!important;transform:scale(1.04)}
+  .slot.unlocking{animation:unlock .45s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes unlock{0%{transform:translateY(10px) scale(.92)}100%{transform:translateY(0) scale(1)}}
   .slot{
     aspect-ratio:1/1.04;border-radius:14px;border:2px dashed rgba(140,125,95,.45);
     background:rgba(255,255,255,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-    color:rgba(120,105,80,.55);transition:border-color .15s,background .15s,transform .15s;min-width:0;padding:2px;
+    color:rgba(120,105,80,.55);position:relative;transition:border-color .15s,background .15s,transform .15s;min-width:0;padding:2px;
   }
   .slot svg{width:42px;height:42px;opacity:.92;filter:drop-shadow(0 3px 3px rgba(0,0,0,.18))}
   .slot .slabel{font-size:10px;letter-spacing:.04em;text-align:center;line-height:1.15}
@@ -271,25 +280,25 @@ const CATALOG = {
 const LEVELS = [
   {title:'晨间桌面', tip:'热身关，放心玩', items:['mug','book','plant','clock']},
   {title:'厨房台面', tip:'还是简单，找找手感', items:['pan','spoon','plate','cup','apple','bottle']},
-  {title:'浴室小架', tip:'难度上来啦，小心堆叠', pileSize:2, timeLimit:120, maxMistakes:6,
+  {title:'浴室小架', tip:'难度上来啦，小心堆叠', pileSize:2, slotPileSize:2, timeLimit:120, maxMistakes:6,
    items:['brush','soap','soap2','towel','towel2','comb','mirror','perfume','cup2']},
-  {title:'书桌大作战', tip:'双胞胎出没，别放错', hideLabel:true, pileSize:3, timeLimit:95, maxMistakes:5,
+  {title:'书桌大作战', tip:'双胞胎出没，别放错', hideLabel:true, pileSize:3, slotPileSize:3, timeLimit:95, maxMistakes:5,
    items:['lamp','book','book2','glasses','phone','camera','key','mug','mug2','clock','plant']},
-  {title:'双胞胎衣帽间', tip:'长得像的别放错', hideLabel:true, pileSize:3, timeLimit:90, maxMistakes:4,
+  {title:'双胞胎衣帽间', tip:'长得像的别放错', hideLabel:true, pileSize:3, slotPileSize:3, timeLimit:90, maxMistakes:4,
    items:['hat','hat2','shirt','shirt2','shoe','shoe2','bag','bag2','umbrella','umbrella2','wallet','glasses2']},
-  {title:'冰箱大整理', tip:'手慢无', hideLabel:true, pileSize:3, timeLimit:90, maxMistakes:4,
+  {title:'冰箱大整理', tip:'手慢无', hideLabel:true, pileSize:3, slotPileSize:3, timeLimit:90, maxMistakes:4,
    items:['egg','cheese','fish','apple','apple2','bottle','bottle2','leaf','cup','cup2','cup3','plate','mug3','plant2']},
-  {title:'化妆台风暴', tip:'口红香水全是双胞胎', hideLabel:true, pileSize:4, timeLimit:85, maxMistakes:3,
+  {title:'化妆台风暴', tip:'口红香水全是双胞胎', hideLabel:true, pileSize:4, slotPileSize:3, timeLimit:85, maxMistakes:3,
    items:['lipstick','lipstick2','perfume','perfume2','mirror','comb','candle','candle2','bag2','star','gift','soap','soap2','towel']},
-  {title:'工具箱迷宫', tip:'堆叠四层，慢慢挖', hideLabel:true, pileSize:4, timeLimit:95, maxMistakes:3,
+  {title:'工具箱迷宫', tip:'堆叠四层，慢慢挖', hideLabel:true, pileSize:4, slotPileSize:4, timeLimit:95, maxMistakes:3,
    items:['wrench','hammer','scissors','key','key2','lamp','lamp2','clock','clock2','bottle','phone','phone2','map','glasses','glasses2','mug2']},
-  {title:'客厅大扫除', tip:'错三次就重来', hideLabel:true, pileSize:4, timeLimit:90, maxMistakes:3,
+  {title:'客厅大扫除', tip:'错三次就重来', hideLabel:true, pileSize:4, slotPileSize:4, timeLimit:90, maxMistakes:3,
    items:['plant','plant2','candle','candle2','book','book2','book3','mug','mug2','mug3','ball','ball2','gift','gift2','star','camera','cup']},
-  {title:'旅行箱地狱', tip:'登机前最后一分钟', hideLabel:true, pileSize:4, timeLimit:85, maxMistakes:3,
+  {title:'旅行箱地狱', tip:'登机前最后一分钟', hideLabel:true, pileSize:4, slotPileSize:4, timeLimit:85, maxMistakes:3,
    items:['ticket','map','camera','hat','hat2','shirt','shirt2','shoe','shoe2','wallet','glasses','glasses2','umbrella','umbrella2','phone','phone2','bag','key']},
-  {title:'花园小屋决战', tip:'相似物品大混战', hideLabel:true, pileSize:5, timeLimit:95, maxMistakes:2,
+  {title:'花园小屋决战', tip:'相似物品大混战', hideLabel:true, pileSize:5, slotPileSize:4, timeLimit:95, maxMistakes:2,
    items:['plant','plant2','leaf','umbrella','umbrella2','ball','ball2','apple','apple2','candle','candle2','gift','gift2','star','star2','bag','bag2','book3','cup2']},
-  {title:'终极大整理', tip:'通关率挑战：活着出去', hideLabel:true, pileSize:5, timeLimit:100, maxMistakes:2,
+  {title:'终极大整理', tip:'通关率挑战：活着出去', hideLabel:true, pileSize:5, slotPileSize:4, timeLimit:100, maxMistakes:2,
    items:['mug','mug2','mug3','lamp','lamp2','camera','perfume','perfume2','wrench','ticket','cheese','lipstick','lipstick2','hammer','mirror','gift','star','key','key2','shoe']}
 ];
 /* 纯逻辑（供无头自检） */
@@ -307,23 +316,51 @@ function chunkPiles(items, pileSize){
   for (let i = 0; i < items.length; i += pileSize) piles.push(items.slice(i, i + pileSize));
   return piles;
 }
-/* 无死局验证：模拟任意堆叠顺序下逐件取堆顶归位，必须能全部放完 */
-function simulateSolvable(level, shuffledItems){
-  const piles = chunkPiles(shuffledItems, level.pileSize || 1).map(p => p.slice());
+/* 卡槽堆叠+物品堆叠联合构造（无死局保证）：
+   先定一条解题顺序 order，再把物品/卡槽按 order 逆序压入各自的堆，
+   则按 order 逐件操作时，每件物品必是其物品堆堆顶、对应卡槽必是其卡槽堆最上层，
+   因此任意随机 order 都存在可行解；贪心放置只会解锁更多，永不堵死。 */
+function assignStacks(order, pileSize, rng){
+  const n = order.length;
+  const pileCount = Math.max(1, Math.ceil(n / (pileSize || 1)));
+  const piles = Array.from({length: pileCount}, () => []);
+  const cap = pileSize || 1;
+  for (let i = n - 1; i >= 0; i--){
+    const avail = piles.filter(pl => pl.length < cap);
+    const pile = avail[Math.floor(rng() * avail.length)];
+    pile.push(order[i]); /* 数组末尾=堆顶 */
+  }
+  return piles;
+}
+function buildStacks(level, order, rng){
+  rng = rng || Math.random;
+  return {
+    trayPiles: assignStacks(order, level.pileSize || 1, rng),
+    slotPiles: assignStacks(order, level.slotPileSize || 1, rng)
+  };
+}
+/* 联合无死局验证：贪心模拟——任选一个「卡槽最上层开放 且 物品在堆顶」的配对放置，
+   直到全部放完；中途无可放配对即死局。 */
+function simulateJoint(level, order, rng){
+  const { trayPiles, slotPiles } = buildStacks(level, order, rng);
+  const tray = trayPiles.map(p => p.slice()), slots = slotPiles.map(p => p.slice());
   const placed = [];
   let guard = 0;
   while (placed.length < level.items.length && guard++ < 1000){
-    let progressed = false;
-    for (const pile of piles){
-      if (!pile.length) continue;
-      const top = pile[pile.length - 1];
-      if (level.items.indexOf(top) >= 0 && placed.indexOf(top) < 0){
-        pile.pop(); placed.push(top); progressed = true;
-      }
-    }
-    if (!progressed) return false;
+    const openIds = slots.filter(p => p.length).map(p => p[p.length-1]);
+    const topIds = tray.filter(p => p.length).map(p => p[p.length-1]);
+    const id = openIds.find(x => topIds.indexOf(x) >= 0);
+    if (!id) return false;
+    tray.forEach(p => { if (p[p.length-1] === id) p.pop(); });
+    slots.forEach(p => { if (p[p.length-1] === id) p.pop(); });
+    placed.push(id);
   }
   return isComplete(level, placed);
+}
+function simulateSolvable(level, shuffledItems){
+  let seed = 42;
+  const rng = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  return simulateJoint(level, shuffledItems, rng);
 }
 function validateLevels(){
   const errs = [];
@@ -333,6 +370,7 @@ function validateLevels(){
     if (lv.items.length < 4) errs.push('L'+(i+1)+' 物品太少');
     if (i >= 2){
       if (!(lv.pileSize >= 2)) errs.push('L'+(i+1)+' 应有堆叠');
+      if (!(lv.slotPileSize >= 2)) errs.push('L'+(i+1)+' 卡槽应堆叠');
       if (!lv.timeLimit) errs.push('L'+(i+1)+' 应限时');
       if (!lv.maxMistakes) errs.push('L'+(i+1)+' 应有错误上限');
       if (lv.items.length < 9) errs.push('L'+(i+1)+' 物品数未陡增');
@@ -347,13 +385,15 @@ function validateLevels(){
         const j = (k * 7 + t * 13) % (k + 1);
         [shuffled[k], shuffled[j]] = [shuffled[j], shuffled[k]];
       }
-      if (!simulateSolvable(lv, shuffled)){ errs.push('L'+(i+1)+' 存在死局顺序'); break; }
+      let seed = 1000 + t * 77 + i;
+      const rng = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+      if (!simulateJoint(lv, shuffled, rng)){ errs.push('L'+(i+1)+' 卡槽/物品堆叠联合死局'); break; }
     }
   });
   return errs;
 }
 if (typeof module !== 'undefined' && module.exports){
-  module.exports = { LEVELS, CATALOG, ART, icon, hintLevel, slotStyle, judgePlace, isComplete, starRating, validateLevels, chunkPiles, simulateSolvable };
+  module.exports = { LEVELS, CATALOG, ART, icon, hintLevel, slotStyle, judgePlace, isComplete, starRating, validateLevels, chunkPiles, simulateSolvable, buildStacks, simulateJoint };
 }
 
 /* ============ 游戏运行时 ============ */
@@ -419,7 +459,7 @@ function cleanupDrag(){
   }
   document.querySelectorAll('.drag-ghost').forEach(g => g.remove());
   document.querySelectorAll('body > .item').forEach(g => g.remove()); /* 兜底清历史残留 */
-  document.querySelectorAll('.slot.hover').forEach(s => s.classList.remove('hover'));
+  document.querySelectorAll('.slot.hover,.slot.lock-hover').forEach(s => s.classList.remove('hover','lock-hover'));
 }
 function endDrag(e, cancelled){
   if (!drag) return;
@@ -429,7 +469,7 @@ function endDrag(e, cancelled){
   cleanupDrag();
   if (cancelled || failed || finished) return;
   if (moved){
-    const slot = slotAt(x, y);
+    const slot = slotAtAny(x, y);
     if (slot) tryPlace(el, slot);
   } else {
     document.querySelectorAll('.item.selected').forEach(x2 => x2.classList.remove('selected'));
@@ -469,15 +509,28 @@ function clearSelection(){
 }
 function slotAt(x, y){
   let found = null;
-  document.querySelectorAll('.slot:not(.filled)').forEach(s => {
+  document.querySelectorAll('.slot.open:not(.filled)').forEach(s => {
     const r = s.getBoundingClientRect();
     if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) found = s;
   });
   return found;
 }
+/* 任意卡槽（含锁定层）：拖到锁定卡槽上要扣命，不能无脑乱点 */
+function slotAtAny(x, y){
+  let found = null, bestZ = -1;
+  document.querySelectorAll('.slot:not(.filled)').forEach(s => {
+    const r = s.getBoundingClientRect();
+    const z = parseInt(s.style.zIndex || '0', 10);
+    if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom && z >= bestZ){ found = s; bestZ = z; }
+  });
+  return found;
+}
 function highlightSlot(x, y){
-  const s = slotAt(x, y);
-  document.querySelectorAll('.slot').forEach(el => el.classList.toggle('hover', el === s));
+  const s = slotAtAny(x, y);
+  document.querySelectorAll('.slot').forEach(el => {
+    el.classList.toggle('hover', el === s && el.classList.contains('open'));
+    el.classList.toggle('lock-hover', el === s && el.classList.contains('locked'));
+  });
 }
 
 function renderLevels(){
@@ -525,35 +578,45 @@ function startLevel(){
   const rules = [];
   rules.push([['卡槽同色提示','颜色提示减弱','弱颜色提示','相近色干扰'][hintLevel(cur)], hintLevel(cur)>=2?1:0]);
   if (lv.hideLabel) rules.push(['凭轮廓归位', 0]);
-  if ((lv.pileSize||1) > 1) rules.push(['堆叠遮挡 · 只取堆顶', 1]);
+  if ((lv.pileSize||1) > 1) rules.push(['物品堆叠 · 只取堆顶', 1]);
+  if ((lv.slotPileSize||1) > 1) rules.push(['卡槽堆叠 · 只放最上层', 1]);
   if (lv.timeLimit) rules.push(['限时 ' + fmtTime(lv.timeLimit), 1]);
   if (lv.maxMistakes) rules.push(['最多错 ' + lv.maxMistakes + ' 次', 1]);
   if (!rules.length) rules.push(['教学关 · 放心玩', 0]);
   $('rules').innerHTML = rules.map(r =>
     '<span class="rule' + (r[1] ? ' hot' : '') + '">' + r[0] + '</span>').join('');
   $('trayLabel').textContent = (lv.pileSize||1) > 1
-    ? '— 堆顶的才能拖，先把上面的收走 —' : '— 把物品拖到它该在的位置 —';
+    ? '— 堆顶物品 → 最上层卡槽，放错扣命 —' : '— 把物品拖到它该在的位置 —';
 
+  /* 联合构造：同一条解题顺序生成物品堆与卡槽堆，保证无死局 */
+  const order = shuffle(lv.items);
+  const stacks = buildStacks(lv, order, Math.random);
   const shelf = $('shelf');
-  const cols = lv.items.length <= 9 ? 3 : 4;
+  const slotPileCount = stacks.slotPiles.length;
+  const cols = slotPileCount <= 3 ? slotPileCount : (slotPileCount <= 8 ? 4 : 5);
   shelf.style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,1fr))';
   shelf.innerHTML = '';
-  lv.items.forEach(id => {
-    const [label, ic, color] = CATALOG[id];
-    const d = document.createElement('div');
-    d.className = 'slot'; d.dataset.id = id;
-    const ss = slotStyle(color, cur);
-    d.style.background = 'linear-gradient(160deg,' + ss.bg + ',#fffdf6)';
-    d.style.borderColor = ss.border;
-    d.innerHTML = '<span style="opacity:' + ss.iconOpacity + ';display:grid;place-items:center">' + icon(ic, color) + '</span>' +
-      (lv.hideLabel ? '' : '<span class="slabel" style="color:' + mix(color,'#2c2118',.35) + '">' + label + '</span>');
-    d.onclick = () => { if (selected && !failed && !finished) tryPlace(selected, d); };
-    shelf.appendChild(d);
+  stacks.slotPiles.forEach(pileIds => {
+    const pile = document.createElement('div');
+    pile.className = 'slotpile';
+    pileIds.forEach(id => {
+      const [label, ic, color] = CATALOG[id];
+      const d = document.createElement('div');
+      d.className = 'slot'; d.dataset.id = id;
+      const ss = slotStyle(color, cur);
+      d.style.background = 'linear-gradient(160deg,' + ss.bg + ',#fffdf6)';
+      d.style.borderColor = ss.border;
+      d.innerHTML = '<span style="opacity:' + ss.iconOpacity + ';display:grid;place-items:center">' + icon(ic, color) + '</span>' +
+        (lv.hideLabel ? '' : '<span class="slabel" style="color:' + mix(color,'#2c2118',.35) + '">' + label + '</span>');
+      d.onclick = () => { if (selected && !failed && !finished) tryPlace(selected, d); };
+      pile.appendChild(d);
+    });
+    shelf.appendChild(pile);
   });
+  layoutSlotPiles();
 
   const tray = $('tray'); tray.innerHTML = '';
-  const piles = chunkPiles(shuffle(lv.items), lv.pileSize || 1);
-  piles.forEach(pileIds => {
+  stacks.trayPiles.forEach(pileIds => {
     const pile = document.createElement('div');
     pile.className = 'pile';
     pileIds.forEach(id => pile.appendChild(makeItem(id)));
@@ -572,6 +635,40 @@ function startLevel(){
     updateStats();
   }, 1000);
 }
+
+/* 卡槽堆叠布局：每堆只有最上层（最后一张）开放可放，下层锁定遮挡；
+   放对最上层后它消失，下一层解锁上浮。 */
+function layoutSlotPiles(justUnlocked){
+  document.querySelectorAll('#shelf .slotpile').forEach(pile => {
+    const slots = [...pile.querySelectorAll('.slot')];
+    const n = slots.length;
+    if (!n){ pile.style.display = 'none'; return; }
+    pile.style.display = '';
+    /* 堆高 = 卡槽高（按宽度估算）+ 下层露出偏移 */
+    const w = pile.clientWidth || 80;
+    pile.style.height = (w * 1.04 + (n - 1) * 11 + 4) + 'px';
+    slots.forEach((el, i) => {
+      const depth = n - 1 - i; /* 0=最上层 */
+      el.style.top = (depth * 11) + 'px';
+      el.style.left = (depth * 3) + 'px';
+      el.style.right = (-depth * 3) + 'px';
+      el.style.zIndex = i + 1;
+      el.style.aspectRatio = '1/1.04';
+      const wasLocked = el.classList.contains('locked');
+      el.classList.toggle('locked', depth > 0);
+      el.classList.toggle('open', depth === 0);
+      if (justUnlocked && depth === 0 && wasLocked){
+        el.classList.remove('unlocking'); void el.offsetWidth; el.classList.add('unlocking');
+      }
+    });
+    let badge = pile.querySelector('.count');
+    if (n > 1){
+      if (!badge){ badge = document.createElement('span'); badge.className = 'count'; pile.appendChild(badge); }
+      badge.textContent = n;
+    } else if (badge) badge.remove();
+  });
+}
+window.addEventListener('resize', () => layoutSlotPiles());
 
 /* 堆叠布局：每堆只有最后一张（堆顶）可操作，其余被遮挡 */
 function layoutPiles(){
@@ -617,6 +714,15 @@ function tryPlace(itemEl, slotEl){
   if (failed || finished) return;
   const itemId = itemEl.dataset.id, slotId = slotEl.dataset.id;
   if (slotEl.classList.contains('filled')) return;
+  if (slotEl.classList.contains('locked')){
+    /* 往锁定卡槽乱放 = 放错扣命，杜绝无脑点 */
+    mistakes++; sfx.bad(); updateStats();
+    slotEl.classList.remove('shake'); void slotEl.offsetWidth; slotEl.classList.add('shake');
+    itemEl.classList.remove('shake'); void itemEl.offsetWidth; itemEl.classList.add('shake');
+    if (navigator.vibrate) navigator.vibrate(40);
+    if (mistakeCap !== null && mistakes >= mistakeCap) onFail('mistakes');
+    return;
+  }
   if (judgePlace(itemId, slotId)){
     const [label, ic, color] = CATALOG[itemId];
     slotEl.classList.add('filled');
@@ -627,6 +733,8 @@ function tryPlace(itemEl, slotEl){
     itemEl.remove();
     placed.add(itemId);
     layoutPiles();
+    /* 卡槽堆：放对后该层短暂展示再消失，下一层解锁 */
+    setTimeout(() => { slotEl.remove(); layoutSlotPiles(true); }, 420);
     sfx.good(); updateStats();
     if (isComplete(LEVELS[cur], [...placed])) onWin();
   } else {
@@ -729,7 +837,10 @@ $('hintBtn').onclick = () => {
   showAd(() => {
     /* 优先提示堆顶可操作的物品，避免提示被遮挡的 */
     const tops = [...document.querySelectorAll('#tray .item:not(.covered)')];
-    const target = tops[0];
+    const target = tops.find(el => {
+      const sl = document.querySelector('.slot.open[data-id="' + el.dataset.id + '"]');
+      return !!sl;
+    }) || tops[0];
     if (!target) return;
     const id = target.dataset.id;
     const slotEl = document.querySelector('.slot[data-id="' + id + '"]');
