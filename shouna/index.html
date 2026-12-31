@@ -26,41 +26,51 @@
   .lv.cur{background:linear-gradient(145deg,#e8b34b,#c98a2d);color:#241a08;border-color:transparent}
   .lv.done::after{content:"";position:absolute;right:4px;top:4px;width:6px;height:6px;border-radius:50%;background:#7fc97f}
   .lv.locked{opacity:.38}
+  .lv.hard{border-color:rgba(217,83,79,.55)}
   .card{background:linear-gradient(165deg,rgba(255,251,240,.97),rgba(243,234,216,.94));border-radius:22px;padding:14px;color:#2c2a24;box-shadow:0 18px 40px rgba(0,0,0,.4),inset 0 1px 0 #fff}
-  .scene-head{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+  .scene-head{display:flex;align-items:baseline;gap:8px;margin-bottom:6px;flex-wrap:wrap}
   .scene-title{font-size:16px;font-weight:700;letter-spacing:.04em}
   .scene-tip{font-size:11px;color:#8a8271}
   .stats{margin-left:auto;font-size:11px;color:#8a8271;white-space:nowrap}
   .stats b{color:#b57f22}
-  #shelf{display:grid;gap:9px}
+  .stats .danger{color:#d9534f;font-weight:800}
+  .rules{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .rule{font-size:10px;letter-spacing:.05em;padding:3px 8px;border-radius:99px;background:rgba(140,125,95,.14);color:#7a6c4e;border:1px solid rgba(140,125,95,.25)}
+  .rule.hot{background:rgba(217,83,79,.12);color:#b23a36;border-color:rgba(217,83,79,.35);font-weight:700}
+  #shelf{display:grid;gap:8px}
   .slot{
-    aspect-ratio:1/1.04;border-radius:16px;border:2px dashed rgba(140,125,95,.45);
-    background:rgba(255,255,255,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-    color:rgba(120,105,80,.55);transition:border-color .15s,background .15s,transform .15s;min-width:0;
+    aspect-ratio:1/1.04;border-radius:14px;border:2px dashed rgba(140,125,95,.45);
+    background:rgba(255,255,255,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    color:rgba(120,105,80,.55);transition:border-color .15s,background .15s,transform .15s;min-width:0;padding:2px;
   }
-  .slot svg{width:34px;height:34px;opacity:.5}
-  .slot .slabel{font-size:11px;letter-spacing:.08em}
-  .slot.hover{border-color:#c98a2d;background:rgba(232,179,75,.18);transform:scale(1.04)}
-  .slot.filled{border-style:solid;border-color:rgba(127,160,110,.0);background:transparent}
-  .slot.hint-pulse{animation:pulse 0.7s ease-in-out 4;border-color:#d9534f}
+  .slot svg{width:30px;height:30px;opacity:.55}
+  .slot .slabel{font-size:10px;letter-spacing:.04em;text-align:center;line-height:1.15}
+  .slot.hover{border-color:#c98a2d;background:rgba(232,179,75,.2);transform:scale(1.05)}
+  .slot.filled{border-style:solid;border-color:transparent;background:transparent}
+  .slot.hint-pulse{animation:pulse .7s ease-in-out 4;border-color:#d9534f}
   @keyframes pulse{50%{background:rgba(217,83,79,.22);transform:scale(1.06)}}
-  .placed{width:100%;height:100%;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#fff;box-shadow:0 8px 18px rgba(60,45,20,.28),inset 0 1px 0 rgba(255,255,255,.45);animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
-  .placed svg{width:34px;height:34px}
-  .placed .slabel{font-size:11px;letter-spacing:.08em;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .placed{width:100%;height:100%;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;box-shadow:0 8px 18px rgba(60,45,20,.28),inset 0 1px 0 rgba(255,255,255,.45);animation:pop .35s cubic-bezier(.2,1.6,.4,1);padding:2px}
+  .placed svg{width:30px;height:30px}
+  .placed .slabel{font-size:10px;letter-spacing:.04em;text-align:center;line-height:1.15;text-shadow:0 1px 2px rgba(0,0,0,.25)}
   @keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
   .tray-label{font-size:11px;letter-spacing:.22em;color:#93a894;text-align:center}
-  #tray{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;min-height:86px;padding:12px;border-radius:22px;background:rgba(255,255,255,.06);border:1px solid rgba(243,234,216,.12)}
+  #tray{display:flex;flex-wrap:wrap;gap:14px 12px;justify-content:center;align-items:flex-start;min-height:96px;padding:16px 12px;border-radius:22px;background:rgba(255,255,255,.06);border:1px solid rgba(243,234,216,.12)}
+  .pile{position:relative;width:68px;flex:none}
+  .pile .count{position:absolute;right:-6px;top:-8px;z-index:30;background:#d9534f;color:#fff;font-size:10px;font-weight:800;min-width:18px;height:18px;border-radius:99px;display:grid;place-items:center;padding:0 4px;box-shadow:0 4px 10px rgba(0,0,0,.35)}
   .item{
     width:68px;height:78px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
     color:#fff;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
     box-shadow:0 10px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.45);
-    transition:transform .15s,box-shadow .15s;
+    transition:transform .15s,box-shadow .15s,opacity .15s;padding:2px;
   }
-  .item svg{width:34px;height:34px;pointer-events:none}
-  .item .ilabel{font-size:11px;letter-spacing:.08em;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.25)}
-  .item.selected{transform:translateY(-6px) scale(1.06);box-shadow:0 16px 28px rgba(0,0,0,.45),0 0 0 2px #e8b34b}
-  .item.hint-pulse{animation:pulse 0.7s ease-in-out 4}
-  .item.dragging{position:fixed;z-index:60;pointer-events:none;transform:scale(1.1) rotate(-3deg);box-shadow:0 22px 36px rgba(0,0,0,.5)}
+  .pile .item{position:absolute;left:0}
+  .item svg{width:32px;height:32px;pointer-events:none}
+  .item .ilabel{font-size:10px;letter-spacing:.03em;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.25);text-align:center;line-height:1.15}
+  .item.covered{pointer-events:none;filter:brightness(.72) saturate(.8)}
+  .item.selected{box-shadow:0 16px 28px rgba(0,0,0,.45),0 0 0 2px #e8b34b}
+  .item.hint-pulse{animation:pulse .7s ease-in-out 4}
+  .item.drag-src{opacity:.32}
+  .drag-ghost{position:fixed;z-index:60;pointer-events:none;transform:scale(1.1) rotate(-3deg);box-shadow:0 22px 36px rgba(0,0,0,.5);margin:0}
   .item.shake{animation:shake .35s}
   @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
   .bar{display:flex;gap:9px}
@@ -82,7 +92,7 @@
   .big-stars .off{color:#d8cfb8;text-shadow:none}
   .ad-box{border:2px dashed #c9b98f;border-radius:16px;padding:20px 10px;margin:12px 0;color:#8a7a55;font-size:13px;background:rgba(232,179,75,.08)}
   #confetti{position:fixed;inset:0;pointer-events:none;z-index:70;display:none}
-  @media (max-width:360px){.item{width:60px;height:70px}.slot svg,.placed svg,.item svg{width:28px;height:28px}}
+  @media (max-width:360px){.item,.pile{width:60px}.item{height:70px}.slot svg,.placed svg,.item svg{width:26px;height:26px}}
 </style>
 </head>
 <body>
@@ -102,10 +112,11 @@
       <span class="scene-tip" id="sceneTip"></span>
       <span class="stats" id="stats"></span>
     </div>
+    <div class="rules" id="rules"></div>
     <div id="shelf"></div>
   </section>
 
-  <div class="tray-label">— 把物品拖到它该在的位置 —</div>
+  <div class="tray-label" id="trayLabel">— 把物品拖到它该在的位置 —</div>
   <div id="tray"></div>
 
   <div class="bar">
@@ -129,10 +140,21 @@
   </div>
 </div>
 
+<div class="overlay" id="failOverlay">
+  <div class="modal">
+    <h2 id="failTitle">差一点点</h2>
+    <p id="failText"></p>
+    <div class="bar">
+      <button class="act" id="failRestartBtn" style="background:#efe6d2;color:#5a5138;border-color:#ddd2b8">重新开始</button>
+      <button class="act primary" id="reviveBtn">看广告续命</button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay" id="adOverlay">
   <div class="modal">
     <h2>激励广告</h2>
-    <div class="ad-box">广告位占位<br><span id="adCount" style="font-size:22px;font-weight:700;color:#b57f22">3</span> 秒后发放提示</div>
+    <div class="ad-box">广告位占位<br><span id="adCount" style="font-size:22px;font-weight:700;color:#b57f22">3</span> 秒后发放奖励</div>
     <p>正式版接入 TapTap / 微信激励视频广告 SDK</p>
     <button class="act" id="adClose" disabled style="background:#efe6d2;color:#5a5138;border-color:#ddd2b8;width:100%">等待广告结束…</button>
   </div>
@@ -186,47 +208,101 @@ const I = {
 };
 function icon(name){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(I[name]||I.star)+'</svg>';}
 
-/* ============ 物品目录与关卡（数据化，可批量生成） ============ */
+/* ============ 物品目录（含相似干扰变体：同图标不同颜色/名称） ============ */
 const CATALOG = {
-  mug:['马克杯','mug','#c96f4a'], book:['书','book','#5b7fa6'], plant:['绿植','plant','#6d9c59'],
-  lamp:['台灯','lamp','#d9a441'], apple:['苹果','apple','#c24e4e'], bottle:['水瓶','bottle','#4a90a4'],
-  key:['钥匙','key','#b58a2d'], glasses:['眼镜','glasses','#6b6f8e'], phone:['手机','phone','#4c5b6b'],
-  clock:['闹钟','clock','#a65b7f'], camera:['相机','camera','#555f6e'], bag:['包包','bag','#9c6b4f'],
-  hat:['帽子','hat','#7a8c5c'], spoon:['勺子','spoon','#8e9aab'], pan:['平底锅','pan','#5d6d7e'],
-  soap:['香皂','soap','#7fb3b0'], towel:['毛巾','towel','#86a8c8'], brush:['牙刷','brush','#5aa9a0'],
-  scissors:['剪刀','scissors','#a65b5b'], candle:['蜡烛','candle','#c98a4b'], umbrella:['雨伞','umbrella','#6b7fa6'],
-  ball:['皮球','ball','#c26b4a'], gift:['礼物','gift','#b04a6b'], shoe:['鞋子','shoe','#7d6ba6'],
-  shirt:['衬衫','shirt','#5b8ca6'], lipstick:['口红','lipstick','#c24e6e'], perfume:['香水','perfume','#a67fb5'],
-  wrench:['扳手','wrench','#707a88'], hammer:['锤子','hammer','#96785a'], egg:['鸡蛋','egg','#d9b26a'],
-  cheese:['奶酪','cheese','#d9a83c'], fish:['鱼','fish','#5b9ca6'], leaf:['茶叶','leaf','#6d9c59'],
-  cup:['水杯','cup','#6ba6b5'], plate:['盘子','plate','#a68a6b'], comb:['梳子','comb','#b58a6b'],
-  mirror:['镜子','mirror','#8e7fb5'], wallet:['钱包','wallet','#8c6b4f'], ticket:['机票','ticket','#5b7fa6'],
-  map:['地图','map','#7a9c6b'], star:['星星灯','star','#d9a441']
+  mug:['红马克杯','mug','#c24e4e'], mug2:['蓝马克杯','mug','#4a6fa5'], mug3:['黄马克杯','mug','#d9a441'],
+  book:['蓝皮书','book','#5b7fa6'], book2:['红皮书','book','#a65b5b'], book3:['绿皮书','book','#6d9c59'],
+  plant:['绿植','plant','#6d9c59'], plant2:['多肉','plant','#8fb573'],
+  lamp:['台灯','lamp','#d9a441'], lamp2:['落地灯','lamp','#b57f22'],
+  apple:['红苹果','apple','#c24e4e'], apple2:['青苹果','apple','#8fb573'],
+  bottle:['蓝水瓶','bottle','#4a90a4'], bottle2:['粉水瓶','bottle','#c98aa6'],
+  key:['金钥匙','key','#b58a2d'], key2:['银钥匙','key','#9aa3ad'],
+  glasses:['黑框眼镜','glasses','#4c4f6b'], glasses2:['金框眼镜','glasses','#b58a2d'],
+  phone:['黑手机','phone','#4c5b6b'], phone2:['白手机','phone','#a8b2ba'],
+  clock:['粉闹钟','clock','#a65b7f'], clock2:['蓝闹钟','clock','#5b7fa6'],
+  camera:['相机','camera','#555f6e'], bag:['棕包包','bag','#9c6b4f'], bag2:['黑包包','bag','#4c4a4a'],
+  hat:['草帽','hat','#c9a86b'], hat2:['棒球帽','hat','#5b7fa6'],
+  spoon:['勺子','spoon','#8e9aab'], pan:['平底锅','pan','#5d6d7e'],
+  soap:['蓝香皂','soap','#7fb3b0'], soap2:['粉香皂','soap','#d9a3b5'],
+  towel:['蓝毛巾','towel','#86a8c8'], towel2:['白毛巾','towel','#b8b2a4'],
+  brush:['牙刷','brush','#5aa9a0'], scissors:['剪刀','scissors','#a65b5b'],
+  candle:['黄蜡烛','candle','#c98a4b'], candle2:['红蜡烛','candle','#b04a4a'],
+  umbrella:['蓝雨伞','umbrella','#6b7fa6'], umbrella2:['红雨伞','umbrella','#b04a5b'],
+  ball:['红皮球','ball','#c26b4a'], ball2:['蓝皮球','ball','#5b7fa6'],
+  gift:['粉礼物','gift','#b04a6b'], gift2:['金礼物','gift','#c9a441'],
+  shoe:['紫鞋子','shoe','#7d6ba6'], shoe2:['白鞋子','shoe','#a8a29a'],
+  shirt:['蓝衬衫','shirt','#5b8ca6'], shirt2:['白衬衫','shirt','#b0aca0'],
+  lipstick:['红口红','lipstick','#c24e6e'], lipstick2:['粉口红','lipstick','#d98aa6'],
+  perfume:['紫香水','perfume','#a67fb5'], perfume2:['金香水','perfume','#c9a441'],
+  wrench:['扳手','wrench','#707a88'], hammer:['锤子','hammer','#96785a'],
+  egg:['鸡蛋','egg','#d9b26a'], cheese:['奶酪','cheese','#d9a83c'], fish:['鱼','fish','#5b9ca6'],
+  leaf:['茶叶','leaf','#6d9c59'],
+  cup:['青水杯','cup','#6ba6b5'], cup2:['粉水杯','cup','#c98aa6'], cup3:['白水杯','cup','#b0aca0'],
+  plate:['盘子','plate','#a68a6b'], comb:['梳子','comb','#b58a6b'], mirror:['镜子','mirror','#8e7fb5'],
+  wallet:['钱包','wallet','#8c6b4f'], ticket:['机票','ticket','#5b7fa6'], map:['地图','map','#7a9c6b'],
+  star:['金星星灯','star','#d9a441'], star2:['银星星灯','star','#9aa3ad']
 };
-/* 每关：主题、提示、物品 id 列表（顺序即货架顺序，托盘随机打乱） */
+/* 关卡设计（羊了个羊式陡增）：
+   L1-3 教学：少量物品、有标签、无限制
+   L4 起陡增：物品数跳升、隐藏标签、堆叠遮挡（pileSize>1 只有堆顶可拖）、
+   相似干扰变体、限时（timeLimit 秒）、错误上限（maxMistakes，超限失败可看广告续命）
+   无死局保证：每件物品有且仅有一个对应槽位，堆叠只决定取出顺序，
+   任意顺序逐件归位都能通关；限时/错误失败可重试或广告续命，不锁死进度。 */
 const LEVELS = [
   {title:'晨间桌面', tip:'新的一天，从整齐开始', items:['mug','book','plant','clock']},
   {title:'厨房台面', tip:'锅碗瓢盆各就各位', items:['pan','spoon','plate','cup','apple']},
   {title:'浴室小架', tip:'清清爽爽', items:['brush','soap','towel','comb','mirror','perfume']},
-  {title:'书桌一角', tip:'专注模式开启', items:['lamp','book','glasses','phone','camera','key']},
-  {title:'衣帽间', tip:'出门前整理一下', items:['hat','shirt','shoe','bag','umbrella','wallet','glasses']},
-  {title:'冰箱保鲜层', tip:'食材归位不浪费', items:['egg','cheese','fish','apple','bottle','leaf','cup','plate']},
-  {title:'化妆台', tip:'精致生活', items:['lipstick','perfume','mirror','comb','candle','bag','star','gift'], hideLabel:true},
-  {title:'工具箱', tip:'修修补补又三年', items:['wrench','hammer','scissors','key','lamp','clock','bottle','phone','map'], hideLabel:true},
-  {title:'客厅角落', tip:'放松的空间', items:['plant','candle','book','mug','ball','gift','star','camera','clock','bag'], hideLabel:true},
-  {title:'旅行箱', tip:'说走就走', items:['ticket','map','camera','hat','shirt','shoe','wallet','glasses','umbrella','phone'], hideLabel:true},
-  {title:'花园小屋', tip:'绿意盎然', items:['plant','leaf','umbrella','ball','apple','candle','gift','star','bag','book','mug'], hideLabel:true},
-  {title:'终极大整理', tip:'全部归位，治愈拉满', items:['mug','lamp','camera','perfume','wrench','ticket','cheese','lipstick','hammer','mirror','gift','star'], hideLabel:true}
+  {title:'书桌大作战', tip:'难度陡增，小心堆叠', hideLabel:true, pileSize:3, timeLimit:90, maxMistakes:5,
+   items:['lamp','book','glasses','phone','camera','key','mug2','clock2','plant2']},
+  {title:'双胞胎衣帽间', tip:'长得像的别放错', hideLabel:true, pileSize:3, timeLimit:90, maxMistakes:5,
+   items:['hat','hat2','shirt','shirt2','shoe','shoe2','bag','bag2','umbrella','wallet']},
+  {title:'冰箱大整理', tip:'手慢无', hideLabel:true, pileSize:3, timeLimit:100, maxMistakes:4,
+   items:['egg','cheese','fish','apple','apple2','bottle','bottle2','leaf','cup','cup2','plate','mug3']},
+  {title:'化妆台风暴', tip:'口红香水全是双胞胎', hideLabel:true, pileSize:3, timeLimit:90, maxMistakes:4,
+   items:['lipstick','lipstick2','perfume','perfume2','mirror','comb','candle','candle2','bag2','star','gift','soap2']},
+  {title:'工具箱迷宫', tip:'堆叠三层，慢慢挖', hideLabel:true, pileSize:4, timeLimit:110, maxMistakes:4,
+   items:['wrench','hammer','scissors','key','key2','lamp','lamp2','clock','clock2','bottle','phone','phone2','map','glasses2']},
+  {title:'客厅大扫除', tip:'错三次就重来', hideLabel:true, pileSize:4, timeLimit:110, maxMistakes:3,
+   items:['plant','plant2','candle','candle2','book','book2','mug','mug2','ball','ball2','gift','gift2','star','camera']},
+  {title:'旅行箱地狱', tip:'登机前最后一分钟', hideLabel:true, pileSize:4, timeLimit:100, maxMistakes:3,
+   items:['ticket','map','camera','hat','hat2','shirt','shirt2','shoe','shoe2','wallet','glasses','glasses2','umbrella','umbrella2','phone']},
+  {title:'花园小屋决战', tip:'相似物品大混战', hideLabel:true, pileSize:4, timeLimit:120, maxMistakes:3,
+   items:['plant','plant2','leaf','umbrella','umbrella2','ball','ball2','apple','apple2','candle','gift','gift2','star','star2','bag','book3']},
+  {title:'终极大整理', tip:'通关率挑战：活着出去', hideLabel:true, pileSize:4, timeLimit:130, maxMistakes:3,
+   items:['mug','mug2','mug3','lamp','camera','perfume','perfume2','wrench','ticket','cheese','lipstick','lipstick2','hammer','mirror','gift','star','key','key2']}
 ];
-/* 纯逻辑（供无头自检）：判定一次放置、判定通关、星级 */
+/* 纯逻辑（供无头自检） */
 function judgePlace(itemId, slotId){ return itemId === slotId; }
 function isComplete(level, placedIds){ return level.items.every(id => placedIds.indexOf(id) >= 0); }
 function starRating(mistakes, seconds, count){
   let s = 3;
   if (mistakes > 0) s--;
   if (mistakes > Math.max(2, count/2)) s--;
-  if (seconds > count * 18) s = Math.min(s, 2);
+  if (seconds > count * 14) s = Math.min(s, 2);
   return Math.max(1, s);
+}
+function chunkPiles(items, pileSize){
+  const piles = [];
+  for (let i = 0; i < items.length; i += pileSize) piles.push(items.slice(i, i + pileSize));
+  return piles;
+}
+/* 无死局验证：模拟任意堆叠顺序下逐件取堆顶归位，必须能全部放完 */
+function simulateSolvable(level, shuffledItems){
+  const piles = chunkPiles(shuffledItems, level.pileSize || 1).map(p => p.slice());
+  const placed = [];
+  let guard = 0;
+  while (placed.length < level.items.length && guard++ < 1000){
+    let progressed = false;
+    for (const pile of piles){
+      if (!pile.length) continue;
+      const top = pile[pile.length - 1];
+      if (level.items.indexOf(top) >= 0 && placed.indexOf(top) < 0){
+        pile.pop(); placed.push(top); progressed = true;
+      }
+    }
+    if (!progressed) return false;
+  }
+  return isComplete(level, placed);
 }
 function validateLevels(){
   const errs = [];
@@ -234,25 +310,53 @@ function validateLevels(){
     if (new Set(lv.items).size !== lv.items.length) errs.push('L'+(i+1)+' 重复物品');
     lv.items.forEach(id => { if (!CATALOG[id]) errs.push('L'+(i+1)+' 未知物品 '+id); });
     if (lv.items.length < 4) errs.push('L'+(i+1)+' 物品太少');
+    if (i >= 3){
+      if (!lv.hideLabel) errs.push('L'+(i+1)+' 应隐藏标签');
+      if (!(lv.pileSize >= 3)) errs.push('L'+(i+1)+' 应有堆叠');
+      if (!lv.timeLimit) errs.push('L'+(i+1)+' 应限时');
+      if (!lv.maxMistakes) errs.push('L'+(i+1)+' 应有错误上限');
+      if (lv.items.length < 9) errs.push('L'+(i+1)+' 物品数未陡增');
+    }
+    /* 多种打乱顺序下都必须可通关 */
+    for (let t = 0; t < 30; t++){
+      const shuffled = lv.items.slice();
+      for (let k = shuffled.length - 1; k > 0; k--){
+        const j = (k * 7 + t * 13) % (k + 1);
+        [shuffled[k], shuffled[j]] = [shuffled[j], shuffled[k]];
+      }
+      if (!simulateSolvable(lv, shuffled)){ errs.push('L'+(i+1)+' 存在死局顺序'); break; }
+    }
   });
   return errs;
 }
 if (typeof module !== 'undefined' && module.exports){
-  module.exports = { LEVELS, CATALOG, judgePlace, isComplete, starRating, validateLevels };
+  module.exports = { LEVELS, CATALOG, judgePlace, isComplete, starRating, validateLevels, chunkPiles, simulateSolvable };
 }
 
 /* ============ 游戏运行时 ============ */
 if (typeof document !== 'undefined'){
 const $ = id => document.getElementById(id);
-const SAVE_KEY = 'zhengzhengqinqi-save-v1';
+const SAVE_KEY = 'zhengzhengqinqi-save-v2';
 let save = { unlocked: 1, stars: {}, sound: true };
-try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch(e){}
+try {
+  const s = JSON.parse(localStorage.getItem(SAVE_KEY)) ||
+            JSON.parse(localStorage.getItem('zhengzhengqinqi-save-v1'));
+  if (s) save = Object.assign(save, s);
+} catch(e){}
 function persist(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e){} }
 
-let cur = 0, placed = new Set(), mistakes = 0, startAt = 0, timer = null, selected = null;
+let cur = 0, placed = new Set(), mistakes = 0, startAt = 0, timer = null;
+let selected = null, timeLeft = null, mistakeCap = null, failed = false, finished = false;
 
 function shuffle(a){ a = a.slice(); for (let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-function fmtTime(s){ return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
+function fmtTime(s){ s = Math.max(0, s); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
+function shade(hex, amt){
+  const n = parseInt(hex.slice(1), 16);
+  const r = Math.max(0, Math.min(255, (n>>16)+amt));
+  const g = Math.max(0, Math.min(255, ((n>>8)&255)+amt));
+  const b = Math.max(0, Math.min(255, (n&255)+amt));
+  return '#'+((r<<16)|(g<<8)|b).toString(16).padStart(6,'0');
+}
 
 /* WebAudio 合成音效 */
 let AC = null;
@@ -272,14 +376,93 @@ const sfx = {
   pick(){ tone(520,0,.08,'sine',.06); },
   good(){ tone(660,0,.12,'sine',.12); tone(880,.07,.16,'sine',.12); },
   bad(){ tone(180,0,.18,'triangle',.1); },
-  win(){ [523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.11,.32,'sine',.13)); }
+  win(){ [523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.11,.32,'sine',.13)); },
+  fail(){ tone(320,0,.25,'triangle',.12); tone(220,.2,.4,'triangle',.12); }
 };
+
+/* ============ 拖拽系统（修复残留 bug） ============
+   旧版把原卡片挪到 body 跟随手指，pointerup 丢失（系统手势/切后台/
+   多点触控）时卡片永久残留在 body，切关/重开也不清理，越堆越多。
+   新版：原卡片永远留在托盘堆里，拖拽只移动一个克隆幽灵；
+   endDrag 幂等清理幽灵+状态，pointerup/pointercancel/lostpointercapture/
+   window blur/visibilitychange/切关/重开 全部走同一清理入口；
+   单一 activePointer 守卫，多点触控第二根手指直接忽略。 */
+let drag = null; /* {el, ghost, pointerId, sx, sy, moved} */
+function cleanupDrag(){
+  if (drag){
+    if (drag.ghost) drag.ghost.remove();
+    if (drag.el) drag.el.classList.remove('drag-src');
+    drag = null;
+  }
+  document.querySelectorAll('.drag-ghost').forEach(g => g.remove());
+  document.querySelectorAll('body > .item').forEach(g => g.remove()); /* 兜底清历史残留 */
+  document.querySelectorAll('.slot.hover').forEach(s => s.classList.remove('hover'));
+}
+function endDrag(e, cancelled){
+  if (!drag) return;
+  if (e && e.pointerId !== undefined && drag.pointerId !== e.pointerId) return;
+  const { el, moved } = drag;
+  const x = e ? e.clientX : 0, y = e ? e.clientY : 0;
+  cleanupDrag();
+  if (cancelled || failed || finished) return;
+  if (moved){
+    const slot = slotAt(x, y);
+    if (slot) tryPlace(el, slot);
+  } else {
+    document.querySelectorAll('.item.selected').forEach(x2 => x2.classList.remove('selected'));
+    if (selected === el){ selected = null; }
+    else { selected = el; el.classList.add('selected'); }
+  }
+}
+window.addEventListener('pointerup', e => endDrag(e, false));
+window.addEventListener('pointercancel', e => endDrag(e, true));
+window.addEventListener('blur', () => endDrag(null, true));
+document.addEventListener('visibilitychange', () => { if (document.hidden) endDrag(null, true); });
+window.addEventListener('pointermove', e => {
+  if (!drag || drag.pointerId !== e.pointerId) return;
+  if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 8){
+    drag.moved = true;
+    const r = drag.el.getBoundingClientRect();
+    const ghost = drag.el.cloneNode(true);
+    ghost.classList.add('drag-ghost');
+    ghost.classList.remove('selected','covered','hint-pulse','shake');
+    ghost.style.width = r.width + 'px';
+    ghost.style.height = r.height + 'px';
+    document.body.appendChild(ghost);
+    drag.ghost = ghost;
+    drag.el.classList.add('drag-src');
+    clearSelection();
+  }
+  if (drag.moved && drag.ghost){
+    drag.ghost.style.left = (e.clientX - 34) + 'px';
+    drag.ghost.style.top = (e.clientY - 46) + 'px';
+    highlightSlot(e.clientX, e.clientY);
+  }
+}, { passive: true });
+
+function clearSelection(){
+  selected = null;
+  document.querySelectorAll('.item.selected').forEach(x => x.classList.remove('selected'));
+}
+function slotAt(x, y){
+  let found = null;
+  document.querySelectorAll('.slot:not(.filled)').forEach(s => {
+    const r = s.getBoundingClientRect();
+    if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) found = s;
+  });
+  return found;
+}
+function highlightSlot(x, y){
+  const s = slotAt(x, y);
+  document.querySelectorAll('.slot').forEach(el => el.classList.toggle('hover', el === s));
+}
 
 function renderLevels(){
   const box = $('levels'); box.innerHTML = '';
   LEVELS.forEach((lv, i) => {
     const b = document.createElement('button');
-    b.className = 'lv' + (i===cur?' cur':'') + (save.stars[i]?' done':'') + (i>=save.unlocked?' locked':'');
+    b.className = 'lv' + (i===cur?' cur':'') + (save.stars[i]?' done':'') +
+                  (i>=save.unlocked?' locked':'') + (i>=3?' hard':'');
     b.textContent = i+1;
     b.onclick = () => { if (i < save.unlocked){ cur = i; startLevel(); } };
     box.appendChild(b);
@@ -289,127 +472,145 @@ function renderLevels(){
 
 function updateStats(){
   const lv = LEVELS[cur];
-  const sec = startAt ? Math.floor((Date.now()-startAt)/1000) : 0;
-  $('stats').innerHTML = '已归位 <b>'+placed.size+'/'+lv.items.length+'</b> · '+fmtTime(sec)+(mistakes?' · 失误 '+mistakes:'');
-  $('progBar').style.width = (placed.size/lv.items.length*100) + '%';
+  let html = '已归位 <b>' + placed.size + '/' + lv.items.length + '</b>';
+  if (timeLeft !== null){
+    html += ' · <span class="' + (timeLeft <= 10 ? 'danger' : '') + '">⏱ ' + fmtTime(timeLeft) + '</span>';
+  } else if (startAt){
+    html += ' · ' + fmtTime(Math.floor((Date.now()-startAt)/1000));
+  }
+  if (mistakeCap !== null){
+    const left = mistakeCap - mistakes;
+    html += ' · <span class="' + (left <= 1 ? 'danger' : '') + '">❤ ' + Math.max(0,left) + '</span>';
+  } else if (mistakes){
+    html += ' · 失误 ' + mistakes;
+  }
+  $('stats').innerHTML = html;
+  $('progBar').style.width = (placed.size / lv.items.length * 100) + '%';
 }
 
 function startLevel(){
+  cleanupDrag();           /* 切关/重开先清拖拽残留 */
+  clearSelection();
+  clearInterval(timer);
   const lv = LEVELS[cur];
-  placed = new Set(); mistakes = 0; selected = null; startAt = Date.now();
-  $('sceneTitle').textContent = '第'+(cur+1)+'关 · '+lv.title;
-  $('sceneTip').textContent = lv.tip + (lv.hideLabel ? '（凭轮廓归位）' : '');
+  placed = new Set(); mistakes = 0; failed = false; finished = false;
+  startAt = Date.now();
+  timeLeft = lv.timeLimit || null;
+  mistakeCap = lv.maxMistakes || null;
+  $('sceneTitle').textContent = '第' + (cur+1) + '关 · ' + lv.title;
+  $('sceneTip').textContent = lv.tip;
+  const rules = [];
+  if (lv.hideLabel) rules.push(['凭轮廓归位', 0]);
+  if ((lv.pileSize||1) > 1) rules.push(['堆叠遮挡 · 只取堆顶', 1]);
+  if (lv.timeLimit) rules.push(['限时 ' + fmtTime(lv.timeLimit), 1]);
+  if (lv.maxMistakes) rules.push(['最多错 ' + lv.maxMistakes + ' 次', 1]);
+  if (!rules.length) rules.push(['教学关 · 放心玩', 0]);
+  $('rules').innerHTML = rules.map(r =>
+    '<span class="rule' + (r[1] ? ' hot' : '') + '">' + r[0] + '</span>').join('');
+  $('trayLabel').textContent = (lv.pileSize||1) > 1
+    ? '— 堆顶的才能拖，先把上面的收走 —' : '— 把物品拖到它该在的位置 —';
+
   const shelf = $('shelf');
-  const cols = lv.items.length <= 6 ? 3 : (lv.items.length <= 9 ? 3 : 4);
-  shelf.style.gridTemplateColumns = 'repeat('+cols+',minmax(0,1fr))';
+  const cols = lv.items.length <= 9 ? 3 : 4;
+  shelf.style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,1fr))';
   shelf.innerHTML = '';
   lv.items.forEach(id => {
     const [label, ic] = CATALOG[id];
     const d = document.createElement('div');
     d.className = 'slot'; d.dataset.id = id;
-    d.innerHTML = icon(ic) + (lv.hideLabel ? '' : '<span class="slabel">'+label+'</span>');
-    d.onclick = () => { if (selected) tryPlace(selected, d); };
+    d.innerHTML = icon(ic) + (lv.hideLabel ? '' : '<span class="slabel">' + label + '</span>');
+    d.onclick = () => { if (selected && !failed && !finished) tryPlace(selected, d); };
     shelf.appendChild(d);
   });
+
   const tray = $('tray'); tray.innerHTML = '';
-  shuffle(lv.items).forEach(id => tray.appendChild(makeItem(id)));
+  const piles = chunkPiles(shuffle(lv.items), lv.pileSize || 1);
+  piles.forEach(pileIds => {
+    const pile = document.createElement('div');
+    pile.className = 'pile';
+    pileIds.forEach(id => pile.appendChild(makeItem(id)));
+    tray.appendChild(pile);
+  });
+  layoutPiles();
   renderLevels(); updateStats();
-  clearInterval(timer); timer = setInterval(updateStats, 1000);
   $('winOverlay').classList.remove('show');
+  $('failOverlay').classList.remove('show');
+  timer = setInterval(() => {
+    if (failed || finished) return;
+    if (timeLeft !== null){
+      timeLeft--;
+      if (timeLeft <= 0){ timeLeft = 0; updateStats(); onFail('time'); return; }
+    }
+    updateStats();
+  }, 1000);
+}
+
+/* 堆叠布局：每堆只有最后一张（堆顶）可操作，其余被遮挡 */
+function layoutPiles(){
+  document.querySelectorAll('#tray .pile').forEach(pile => {
+    const items = [...pile.querySelectorAll('.item')];
+    const n = items.length;
+    pile.style.height = n ? (78 + (n-1) * 13) + 'px' : '0px';
+    pile.style.display = n ? '' : 'none';
+    items.forEach((el, i) => {
+      el.style.top = (i * 13) + 'px';
+      el.style.left = ((i % 2) * 4 - 2) + 'px';
+      el.style.zIndex = i + 1;
+      el.style.transform = 'rotate(' + ((i % 3) - 1) * 2.5 + 'deg)';
+      el.classList.toggle('covered', i < n - 1);
+    });
+    let badge = pile.querySelector('.count');
+    if (n > 1){
+      if (!badge){ badge = document.createElement('span'); badge.className = 'count'; pile.appendChild(badge); }
+      badge.textContent = n;
+    } else if (badge) badge.remove();
+  });
 }
 
 function makeItem(id){
   const [label, ic, color] = CATALOG[id];
   const d = document.createElement('div');
   d.className = 'item'; d.dataset.id = id;
-  d.style.background = 'linear-gradient(150deg,'+color+','+shade(color,-28)+')';
-  d.innerHTML = icon(ic) + '<span class="ilabel">'+label+'</span>';
-  attachDrag(d);
-  return d;
-}
-function shade(hex, amt){
-  const n = parseInt(hex.slice(1), 16);
-  const r = Math.max(0, Math.min(255, (n>>16)+amt));
-  const g = Math.max(0, Math.min(255, ((n>>8)&255)+amt));
-  const b = Math.max(0, Math.min(255, (n&255)+amt));
-  return '#'+((r<<16)|(g<<8)|b).toString(16).padStart(6,'0');
-}
-
-function attachDrag(el){
-  let sx=0, sy=0, dragging=false, moved=false;
-  el.addEventListener('pointerdown', e => {
-    sx = e.clientX; sy = e.clientY; moved = false; dragging = true;
-    el.setPointerCapture(e.pointerId);
+  d.style.background = 'linear-gradient(150deg,' + color + ',' + shade(color,-28) + ')';
+  d.innerHTML = icon(ic) + '<span class="ilabel">' + label + '</span>';
+  d.addEventListener('pointerdown', e => {
+    if (drag || failed || finished) return;          /* 单指守卫 */
+    if (d.classList.contains('covered')) return;      /* 被遮挡不可拖 */
+    e.preventDefault();
+    drag = { el: d, ghost: null, pointerId: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false };
     sfx.pick();
   });
-  el.addEventListener('pointermove', e => {
-    if (!dragging) return;
-    if (!moved && Math.hypot(e.clientX-sx, e.clientY-sy) > 8){
-      moved = true;
-      const r = el.getBoundingClientRect();
-      el.style.width = r.width+'px'; el.style.height = r.height+'px';
-      el.classList.add('dragging');
-      document.body.appendChild(el);
-    }
-    if (moved){
-      el.style.left = (e.clientX-34)+'px'; el.style.top = (e.clientY-46)+'px';
-      highlightSlot(e.clientX, e.clientY);
-    }
-  });
-  el.addEventListener('pointerup', e => {
-    dragging = false;
-    document.querySelectorAll('.slot.hover').forEach(s=>s.classList.remove('hover'));
-    if (moved){
-      const slot = slotAt(e.clientX, e.clientY);
-      el.classList.remove('dragging'); el.style.left=el.style.top=el.style.width=el.style.height='';
-      $('tray').appendChild(el);
-      if (slot) tryPlace(el, slot);
-    } else {
-      /* 点选模式：点物品选中，再点货架位置 */
-      document.querySelectorAll('.item.selected').forEach(x=>x.classList.remove('selected'));
-      if (selected === el){ selected = null; }
-      else { selected = el; el.classList.add('selected'); }
-    }
-  });
-  el.addEventListener('pointercancel', () => {
-    dragging = false;
-    el.classList.remove('dragging'); el.style.left=el.style.top='';
-    if (el.parentNode === document.body) $('tray').appendChild(el);
-  });
-}
-function slotAt(x, y){
-  let found = null;
-  document.querySelectorAll('.slot:not(.filled)').forEach(s => {
-    const r = s.getBoundingClientRect();
-    if (x>=r.left && x<=r.right && y>=r.top && y<=r.bottom) found = s;
-  });
-  return found;
-}
-function highlightSlot(x, y){
-  const s = slotAt(x, y);
-  document.querySelectorAll('.slot').forEach(el => el.classList.toggle('hover', el === s));
+  d.addEventListener('lostpointercapture', () => endDrag(null, true));
+  return d;
 }
 
 function tryPlace(itemEl, slotEl){
+  if (failed || finished) return;
   const itemId = itemEl.dataset.id, slotId = slotEl.dataset.id;
   if (slotEl.classList.contains('filled')) return;
   if (judgePlace(itemId, slotId)){
     const [label, ic, color] = CATALOG[itemId];
     slotEl.classList.add('filled');
-    slotEl.innerHTML = '<div class="placed" style="background:linear-gradient(150deg,'+color+','+shade(color,-28)+')">'+icon(ic)+'<span class="slabel">'+label+'</span></div>';
+    slotEl.innerHTML = '<div class="placed" style="background:linear-gradient(150deg,' +
+      color + ',' + shade(color,-28) + ')">' + icon(ic) +
+      '<span class="slabel">' + label + '</span></div>';
+    if (selected === itemEl) clearSelection();
     itemEl.remove();
-    if (selected === itemEl) selected = null;
     placed.add(itemId);
+    layoutPiles();
     sfx.good(); updateStats();
     if (isComplete(LEVELS[cur], [...placed])) onWin();
   } else {
     mistakes++; sfx.bad(); updateStats();
     itemEl.classList.remove('shake'); void itemEl.offsetWidth; itemEl.classList.add('shake');
     if (navigator.vibrate) navigator.vibrate(40);
+    if (mistakeCap !== null && mistakes >= mistakeCap) onFail('mistakes');
   }
 }
 
 function onWin(){
+  finished = true;
+  cleanupDrag(); clearSelection();
   clearInterval(timer);
   const sec = Math.floor((Date.now()-startAt)/1000);
   const stars = starRating(mistakes, sec, LEVELS[cur].items.length);
@@ -418,10 +619,34 @@ function onWin(){
   persist(); renderLevels();
   sfx.win(); confetti();
   if (navigator.vibrate) navigator.vibrate([60,40,60]);
-  $('winStars').innerHTML = [1,2,3].map(i => '<span class="'+(i<=stars?'':'off')+'">★</span>').join('');
-  $('winText').textContent = '用时 '+fmtTime(sec)+' · 失误 '+mistakes+' 次' + (cur+1>=LEVELS.length ? ' · 全部关卡通关，你是收纳大师！' : '');
+  $('winStars').innerHTML = [1,2,3].map(i =>
+    '<span class="' + (i<=stars?'':'off') + '">★</span>').join('');
+  $('winText').textContent = '用时 ' + fmtTime(sec) + ' · 失误 ' + mistakes + ' 次' +
+    (cur+1 >= LEVELS.length ? ' · 全部关卡通关，你是收纳大师！' : '');
   $('nextBtn').style.display = cur+1 < LEVELS.length ? '' : 'none';
   setTimeout(() => $('winOverlay').classList.add('show'), 650);
+}
+
+function onFail(reason){
+  if (finished) return;
+  failed = true;
+  cleanupDrag(); clearSelection();
+  sfx.fail();
+  if (navigator.vibrate) navigator.vibrate([80,50,80]);
+  $('failTitle').textContent = reason === 'time' ? '时间到啦' : '失误次数用完了';
+  $('failText').textContent = '已归位 ' + placed.size + '/' + LEVELS[cur].items.length +
+    '。看广告续命：' + (reason === 'time' ? '+30 秒' : '错误次数 +3') + '，进度保留。';
+  $('reviveBtn').onclick = () => {
+    $('failOverlay').classList.remove('show');
+    showAd(() => {
+      failed = false;
+      if (reason === 'time') timeLeft = (timeLeft || 0) + 30;
+      else mistakeCap += 3;
+      startAt = Date.now() - (LEVELS[cur].timeLimit ? (LEVELS[cur].timeLimit - timeLeft) * 1000 : 0);
+      updateStats();
+    });
+  };
+  setTimeout(() => $('failOverlay').classList.add('show'), 350);
 }
 
 function confetti(){
@@ -448,36 +673,46 @@ function confetti(){
   })();
 }
 
-/* 激励广告占位：模拟 3 秒后发提示 */
+/* 激励广告占位：模拟 3 秒后发奖励（提示/续命共用） */
 let adTimer = null;
-$('hintBtn').onclick = () => {
-  const lv = LEVELS[cur];
-  const rest = lv.items.filter(id => !placed.has(id));
-  if (!rest.length) return;
+function showAd(onReward){
+  cleanupDrag();
   $('adOverlay').classList.add('show');
   let n = 3;
   $('adCount').textContent = n;
   const close = $('adClose');
   close.disabled = true; close.textContent = '等待广告结束…';
+  close.onclick = null;
   clearInterval(adTimer);
   adTimer = setInterval(() => {
     n--;
     if (n > 0){ $('adCount').textContent = n; return; }
     clearInterval(adTimer);
     $('adCount').textContent = '✓';
-    close.disabled = false; close.textContent = '领取提示';
-    close.onclick = () => {
-      $('adOverlay').classList.remove('show');
-      const id = rest[0];
-      const itemEl = document.querySelector('.item[data-id="'+id+'"]');
-      const slotEl = document.querySelector('.slot[data-id="'+id+'"]');
-      [itemEl, slotEl].forEach(el => { if (el){ el.classList.remove('hint-pulse'); void el.offsetWidth; el.classList.add('hint-pulse'); } });
-      sfx.good();
-    };
+    close.disabled = false; close.textContent = '领取奖励';
+    close.onclick = () => { $('adOverlay').classList.remove('show'); onReward(); };
   }, 1000);
+}
+$('hintBtn').onclick = () => {
+  if (failed || finished) return;
+  const rest = LEVELS[cur].items.filter(id => !placed.has(id));
+  if (!rest.length) return;
+  showAd(() => {
+    /* 优先提示堆顶可操作的物品，避免提示被遮挡的 */
+    const tops = [...document.querySelectorAll('#tray .item:not(.covered)')];
+    const target = tops[0];
+    if (!target) return;
+    const id = target.dataset.id;
+    const slotEl = document.querySelector('.slot[data-id="' + id + '"]');
+    [target, slotEl].forEach(el => {
+      if (el){ el.classList.remove('hint-pulse'); void el.offsetWidth; el.classList.add('hint-pulse'); }
+    });
+    sfx.good();
+  });
 };
 $('restartBtn').onclick = startLevel;
 $('replayBtn').onclick = startLevel;
+$('failRestartBtn').onclick = startLevel;
 $('nextBtn').onclick = () => { if (cur+1 < LEVELS.length){ cur++; startLevel(); } };
 $('soundBtn').onclick = () => {
   save.sound = !save.sound; persist();
