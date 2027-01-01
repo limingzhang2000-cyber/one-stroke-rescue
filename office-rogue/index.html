@@ -52,6 +52,15 @@ h1{text-shadow:3px 3px 0 #ffd23f,6px 6px 0 rgba(255,93,71,.35)}
 .bar{box-shadow:0 3px 0 rgba(23,63,58,.35),inset 0 2px 3px rgba(23,63,58,.25)}
 #meta button{background:linear-gradient(180deg,#fffef8,#fff3d2)}
 .badge{background:linear-gradient(180deg,#ff7a63,#ff5d47)}
+/* v4 */
+#sndBtn{position:absolute;right:12px;bottom:14px;z-index:5;width:52px;height:52px;border-radius:50%;
+ border:3px solid #173f3a;background:linear-gradient(180deg,#fffef8,#fff3d2);font-size:23px;cursor:pointer;
+ box-shadow:0 4px 0 #173f3a;color:#173f3a}
+#sndBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #173f3a}
+.choice{animation:cardIn .22s ease both}
+.choice:nth-child(2){animation-delay:.05s}.choice:nth-child(3){animation-delay:.1s}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+#combo{color:#ff5d47}
 </style></head><body>
 <div id="wrap">
 <canvas id="cv" width="720" height="1280"></canvas>
@@ -59,15 +68,16 @@ h1{text-shadow:3px 3px 0 #ffd23f,6px 6px 0 rgba(255,93,71,.35)}
   <div class="bar"><i id="xp"></i></div>
   <div class="row"><span class="pill" id="lv">Lv.1</span><span class="pill" id="wave">第1波/12</span><span class="pill" id="time">0:00</span><span class="pill" id="kills">击退 0</span></div>
   <div class="bar" id="hpbar" style="margin-top:6px"><i id="hp"></i></div>
-  <div class="row"><span class="pill" id="syn">文件归位 0/25</span><span class="pill" id="build"></span></div>
+  <div class="row"><span class="pill" id="syn">文件归位 0/25</span><span class="pill" id="combo"></span><span class="pill" id="build"></span></div>
 </div>
 <div id="toast"></div>
+<button id="sndBtn" title="音效开关">🔊</button>
 
 <div id="lobby" class="panel"><div class="card">
   <div class="badge">上班族 · 准时下班保卫战</div>
   <h1>摸鱼<b>大作战</b></h1>
   <div class="sub">办公室割草肉鸽 · 撑过12波KPI</div>
-  <p class="small">单指拖动走位，武器自动攻击。升级三选一构筑，文件集满25份自动归位回血。咖啡+咖啡因、键盘+摸鱼手速可进化！</p>
+  <p class="small">单指拖动走位，武器自动攻击。升级三选一构筑，文件集满25份自动归位回血。咖啡+咖啡因、键盘+摸鱼手速可进化！小心未读邮件轰炸和全员会议，下午茶空投记得去捡！工位隔断能挡怪也能挡子弹，绕着家具打游击！</p>
   <div id="meta"></div>
   <button class="btn" id="start">▶ 开始摸鱼</button>
   <p class="small" id="coins"></p>
@@ -122,15 +132,17 @@ const ENEMIES={
  meeting:{name:"会议邀请",icon:"📅",hp:18,sp:105,dmg:7,r:24,xp:1,color:"#7b61c9"},
  change:{name:"需求变更",icon:"🔀",hp:95,sp:46,dmg:14,r:36,xp:3,color:"#f2994a"},
  printer:{name:"打印机卡纸",icon:"🖨️",hp:340,sp:40,dmg:18,r:48,xp:10,color:"#2d9cdb"},
+ mail:{name:"未读邮件",icon:"✉️",hp:19,sp:138,dmg:6,r:23,xp:1,color:"#2d9cdb"},
  boss:{name:"老板巡视",icon:"👔",hp:2100,sp:52,dmg:24,r:64,xp:30,color:"#173f3a"}};
 const META={hp:{name:"抗压",desc:"生命+8/级"},dmg:{name:"提神",desc:"伤害+3%/级"},
  speed:{name:"脚程",desc:"移速+2%/级"},xp:{name:"经验",desc:"经验+4%/级"},coin:{name:"奖金",desc:"金币+6%/级"}};
-function waveCfg(w){return{rate:Math.min(2.7,.55+w*.15),hpMul:1+(w-1)*.23,spMul:1+(w-1)*.018,
- mix:w<2?[["kpi",1]]:w<4?[["kpi",.75],["meeting",.25]]:w<7?[["kpi",.55],["meeting",.3],["change",.15]]
- :[["kpi",.42],["meeting",.32],["change",.26]]}}
+function waveCfg(w){return{rate:Math.min(2.7,.55+w*.15),hpMul:1+(w-1)*.25,spMul:1+(w-1)*.018,
+ mix:w<2?[["kpi",1]]:w<4?[["kpi",.75],["meeting",.25]]
+ :w<7?[["kpi",.47],["meeting",.27],["change",.13],["mail",.13]]
+ :[["kpi",.35],["meeting",.28],["change",.24],["mail",.13]]}}
 function weaponDps(id,lv,evo){const w=WEAPONS[id];const mult=(1+(lv-1)*.38)*(evo?2.1:1);
  const targets={coffee:evo?3.4:1.2,keyboard:2.6, stapler:2.2,printer:3.2,wifi:2.4,plant:3.5}[id];
- return w.dmg*mult/w.cd*targets*.5} /* .62=命中/覆盖折损 */
+ return w.dmg*mult/w.cd*targets*.47} /* v5 障碍挡弹折损 */
 /* ===== 无头平衡模拟（与游戏同公式） ===== */
 function mulberry(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);
  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -158,6 +170,8 @@ function simulateRun(seed,strategy){
    if(c[1]==="armor")hp+=25}}
  for(let w=1;w<=CFG.waves;w++){
   const dur=w===CFG.waves?CFG.bossSec:CFG.waveSec,c=waveCfg(w);
+  if(w===4||w===8)hp=Math.min(CFG.player.hp+(passives.armor||0)*25,hp+16); /* 下午茶空投 */
+  if(w===7)simulateRun._pool=(simulateRun._pool||0)+10*ENEMIES.meeting.hp*c.hpMul; /* 全员会议 */
   const avgHp=c.mix.reduce((s,[t,p])=>s+ENEMIES[t].hp*p,0)*c.hpMul;
   for(let t=0;t<dur;t+=.5){time+=.5;
    let dps=0;for(const id in weapons){const base=id.endsWith("E")?id.slice(0,-1):id;
@@ -173,7 +187,7 @@ function simulateRun(seed,strategy){
    while(xp>=CFG.xpNeed(lv)){xp-=CFG.xpNeed(lv);levelUp()}
    /* 积压怪造成接触伤害，走位规避率按策略 */
    const pressure=Math.min(14,simulateRun._pool/avgHp);
-   const avoid=strategy==="random"?.78:.86;
+   const avoid=strategy==="random"?.805:.885; /* v5 障碍掩护 */
    hp-=pressure*1.05*(1-avoid)*.5*(w===CFG.waves?1.5:1);
    if(kills>0&&Math.floor(kills)%25===0)hp=Math.min(CFG.player.hp+ (passives.armor||0)*25,hp+.4);
    if(hp<=0){simulateRun._pool=0;return{win:false,wave:w,time:Math.round(time),lv,kills:Math.round(kills),firstLv,evolved}}
@@ -195,6 +209,42 @@ const $=id=>document.getElementById(id),cv=$("cv"),ctx=cv.getContext("2d");
 let save=JSON.parse(localStorage.getItem("officeRogue")||'{"coins":0,"meta":{},"best":0}');
 const persist=()=>localStorage.setItem("officeRogue",JSON.stringify(save));
 let G=null,last=0,shake=0,AT=0;
+/* ===== v4 合成音效（WebAudio，零素材） ===== */
+let AC=null,sndOn=save.snd!==false;const sfxLast={};
+function audioInit(){if(AC){if(AC.state==="suspended")AC.resume();return}
+ try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+function tone(f0,f1,dur,type,vol,delay){if(!AC||!sndOn)return;const t=AC.currentTime+(delay||0);
+ const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";
+ o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);
+ g.gain.setValueAtTime(vol||.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.02)}
+function noiseSfx(dur,vol,fc,delay){if(!AC||!sndOn)return;const t=AC.currentTime+(delay||0);
+ const len=AC.sampleRate*dur,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+ const src=AC.createBufferSource();src.buffer=buf;
+ const f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=fc||1200;
+ const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ src.connect(f).connect(g).connect(AC.destination);src.start(t)}
+function sfx(name){if(!sndOn)return;const now=performance.now();
+ const gap={hit:70,shoot:120,pickup:45}[name]||0;
+ if(gap&&now-(sfxLast[name]||0)<gap)return;sfxLast[name]=now;audioInit();if(!AC)return;
+ if(name==="shoot")noiseSfx(.07,.05,2400);
+ else if(name==="hit")tone(320,140,.06,"square",.035);
+ else if(name==="crit"){tone(880,1320,.12,"square",.07);noiseSfx(.1,.06,3200)}
+ else if(name==="pickup")tone(620+((G?G.files:0)%12)*45,980+((G?G.files:0)%12)*45,.09,"sine",.07);
+ else if(name==="file"){[523,659,784].forEach((f,i)=>tone(f,f,.14,"triangle",.1,i*.07))}
+ else if(name==="hurt"){tone(160,70,.2,"sawtooth",.12);noiseSfx(.15,.09,500)}
+ else if(name==="levelup"){[523,659,784,1047].forEach((f,i)=>tone(f,f,.18,"triangle",.11,i*.08))}
+ else if(name==="evo"){[392,523,659,784,1047,1319].forEach((f,i)=>tone(f,f*1.01,.24,"square",.07,i*.09));
+  noiseSfx(.5,.05,4000,.1)}
+ else if(name==="drop"){tone(1047,1047,.16,"sine",.1);tone(1319,1319,.22,"sine",.1,.14)}
+ else if(name==="meeting"){tone(784,784,.3,"sine",.12);tone(784,784,.3,"sine",.12,.38);tone(1047,1047,.42,"sine",.12,.76)}
+ else if(name==="boss"){tone(196,196,.34,"sawtooth",.13);tone(196,185,.34,"sawtooth",.13,.4);tone(147,98,.6,"sawtooth",.14,.8)}
+ else if(name==="win"){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,f,.26,"triangle",.12,i*.13))}
+ else if(name==="lose"){[392,330,262,196].forEach((f,i)=>tone(f,f*.97,.3,"triangle",.11,i*.17))}}
+const sndBtn=$("sndBtn");sndBtn.textContent=sndOn?"🔊":"🔇";
+sndBtn.onclick=()=>{sndOn=!sndOn;save.snd=sndOn;persist();sndBtn.textContent=sndOn?"🔊":"🔇";
+ if(sndOn)sfx("pickup")};
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function toast(t){const e=$("toast");e.textContent=t;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,1600)}
 function renderLobby(){$("coins").textContent=`金币 ${save.coins} · 最高撑到第 ${save.best||0} 波`;
@@ -205,10 +255,11 @@ function renderLobby(){$("coins").textContent=`金币 ${save.coins} · 最高撑
 function newGame(){const m=save.meta;
  G={t:0,wave:1,waveT:0,spawnT:0,eliteDone:false,over:false,paused:false,revived:false,rerolls:2,doubled:false,
   px:360,py:700,vx:0,vy:0,hp:CFG.player.hp+(m.hp||0)*8,lv:1,xp:0,kills:0,files:0,coins:0,
-  weapons:{coffee:1},evos:{},passives:{},timers:{},enemies:[],shots:[],gems:[],parts:[],nums:[],joy:null,keys:{}};
+  weapons:{coffee:1},evos:{},passives:{},timers:{},enemies:[],shots:[],gems:[],parts:[],nums:[],drops:[],combo:0,comboT:0,banner:null,joy:null,keys:{}};
  G.maxHp=G.hp;G.dmgMul=1+(m.dmg||0)*.03;G.speedMul=1+(m.speed||0)*.02;G.xpMul=1+(m.xp||0)*.04;
  $("lobby").classList.add("hidden");$("over").classList.add("hidden");$("hud").classList.remove("hidden");
- toast("第1波：KPI 来袭！拖动走位")}
+ banner("第 1 波","KPI 来袭 · 拖动走位");sfx("meeting")}
+function banner(main,sub){G.banner={main,sub:sub||"",t:2.1}}
 function stats(){const p=G.passives,tags={};
  for(const id in G.weapons)tags[WEAPONS[id].tag]=(tags[WEAPONS[id].tag]||0)+1;
  return{dmg:G.dmgMul*(1+(p.caffeine||0)*.12)*(tags["咖啡因"]?1:1),
@@ -217,13 +268,73 @@ function stats(){const p=G.passives,tags={};
   pickup:CFG.player.pickup*(1+(p.magnet||0)*.35),
   crit:(p.luck||0)*.06,armor:p.armor||0,
   xpMul:G.xpMul*((tags["摸鱼"]||0)>=2?1.2:1),tags}}
+
+/* ===== v5 障碍物：挡走位 / 挡弹丸 / 挡视线 =====
+   规则：玩家与敌人圆-矩形碰撞滑动绕行；敌人视线被挡时走最近拐角；
+   咖啡/订书钉弹丸撞障碍消失；键盘环绕贴身飞（不撞障碍，但打不到隔断后敌人）；
+   绿植光环/纸浪/WiFi链式/咖啡溅射均查视线，隔断后不生效。 */
+const OBSTACLES=[
+ {x:110,y:170,w:330,h:150,type:"cubicle"},{x:610,y:150,w:290,h:115,type:"cabinet"},
+ {x:1070,y:175,w:270,h:125,type:"plantwall"},{x:115,y:470,w:305,h:140,type:"cubicle"},
+ {x:575,y:500,w:95,h:115,type:"cooler"},{x:835,y:455,w:410,h:195,type:"meeting"},
+ {x:110,y:880,w:340,h:155,type:"sofa"},{x:615,y:855,w:335,h:150,type:"cubicle"},
+ {x:1115,y:880,w:230,h:135,type:"cabinet"},{x:150,y:1265,w:330,h:125,type:"board"},
+ {x:700,y:1225,w:410,h:195,type:"meeting"},{x:1200,y:1260,w:95,h:115,type:"cooler"},
+ {x:120,y:1610,w:300,h:125,type:"plantwall"},{x:590,y:1585,w:340,h:150,type:"cubicle"},
+ {x:1095,y:1600,w:250,h:130,type:"cabinet"},{x:150,y:1945,w:320,h:125,type:"shelf"},
+ {x:640,y:1920,w:360,h:155,type:"sofa"},{x:1120,y:1925,w:230,h:145,type:"cubicle"}];
+const collR=e=>Math.min(e.r,52);
+function resolveObstacles(ent,r){for(let it=0;it<3;it++)for(const o of OBSTACLES){
+  const ix=o.x+9,iy=o.y+9,iw=o.w-18,ih=o.h-18; /* 碰撞比视觉内缩9px，手感宽容 */
+  const cx=Math.max(ix,Math.min(ix+iw,ent.x)),cy=Math.max(iy,Math.min(iy+ih,ent.y));
+  let dx=ent.x-cx,dy=ent.y-cy;const d2=dx*dx+dy*dy;
+  if(d2>=r*r)continue;
+  if(d2>0.01){const d=Math.sqrt(d2);ent.x=cx+dx/d*r;ent.y=cy+dy/d*r}
+  else{const l=ent.x-ix,rt=ix+iw-ent.x,tp=ent.y-iy,bt=iy+ih-ent.y,m=Math.min(l,rt,tp,bt);
+   if(m===l)ent.x=ix-r;else if(m===rt)ent.x=ix+iw+r;
+   else if(m===tp)ent.y=iy-r;else ent.y=iy+ih+r}}}
+function segRectT(x1,y1,x2,y2,o,pad){pad=pad||0;
+ const dx=x2-x1,dy=y2-y1;let t0=0,t1=1;
+ const slabs=[[x1,dx,o.x-pad,o.x+o.w+pad],[y1,dy,o.y-pad,o.y+o.h+pad]];
+ for(const[p0,d,lo,hi]of slabs){if(Math.abs(d)<1e-9){if(p0<lo||p0>hi)return -1}
+  else{let ta=(lo-p0)/d,tb=(hi-p0)/d;if(ta>tb)[ta,tb]=[tb,ta];
+   t0=Math.max(t0,ta);t1=Math.min(t1,tb);if(t0>t1)return -1}}
+ return t0}
+function losClear(x1,y1,x2,y2,pad){for(const o of OBSTACLES)
+  if(segRectT(x1,y1,x2,y2,o,pad||0)>=0)return false;return true}
+function nearestVisible(x,y,maxD){let best=null,bd=maxD;
+ for(const e of G.enemies){if(e.dead)continue;const d=Math.hypot(e.x-x,e.y-y);
+  if(d<bd&&losClear(x,y,e.x,e.y,4)){bd=d;best=e}}return best}
+function enemyWaypoint(e){ /* 视线被挡：选总路程最短的障碍拐角（持久5秒防横跳） */
+ if(losClear(e.x,e.y,G.px,G.py,collR(e)*.5)){e.wp=null;return null}
+ if(e.wp&&G.t<(e.wpUntil||0)&&Math.hypot(e.wp.x-e.x,e.wp.y-e.y)>22)return e.wp;
+ let best=null,bs=1e18;const pad=collR(e)+16;
+ for(const o of OBSTACLES){if(segRectT(e.x,e.y,G.px,G.py,o,0)<0)continue;
+  for(const[cx,cy]of[[o.x-pad,o.y-pad],[o.x+o.w+pad,o.y-pad],[o.x-pad,o.y+o.h+pad],[o.x+o.w+pad,o.y+o.h+pad]]){
+   if(cx<50||cx>1390||cy<50||cy>2190)continue;
+   let inside=false;for(const q of OBSTACLES)
+    if(cx>q.x-8&&cx<q.x+q.w+8&&cy>q.y-8&&cy<q.y+q.h+8){inside=true;break}
+   if(inside)continue;
+   if(Math.hypot(cx-e.x,cy-e.y)<36)continue; /* 已到拐角，选下一个防原地卡死 */
+   const sc=Math.hypot(cx-e.x,cy-e.y)+Math.hypot(G.px-cx,G.py-cy);
+   if(sc<bs){bs=sc;best={x:cx,y:cy}}}}
+ e.wp=best;e.wpUntil=G.t+5;return best}
+function obstacleHitFX(o,x,y,kind){o.hitAt=AT;o.hitX=x;o.hitY=y;sfx("hit");
+ if(kind==="coffee"){for(let i=0;i<7;i++){const a=rnd(0,6.28),v=rnd(110,300);
+   pushPart({kind:i%2?"shard":"drop",x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-110,t:rnd(.3,.55),
+    r:rnd(4,10),rot:rnd(0,6),c:i%2?"#bfe9ff":"#8a5a33",g:640})}
+  pushPart({ring:true,frost:true,x,y,r:52,t:.26,c:"#7fd4f7"})}
+ else{for(let i=0;i<6;i++){const a=rnd(0,6.28);
+   pushPart({kind:"spark",x,y,vx:Math.cos(a)*rnd(150,330),vy:Math.sin(a)*rnd(150,330),t:.18,r:15,rot:a,c:"#ffd23f",g:0})}
+  pushPart({kind:"staple",x,y,vx:rnd(-90,90),vy:rnd(-240,-150),t:.5,r:10,rot:rnd(0,6),c:"#d7dee6",g:680})}}
 function spawn(){if(G.enemies.length>=CFG.enemyCap)return;const c=waveCfg(G.wave);
  let r=Math.random(),type="kpi";for(const[t,p]of c.mix){if(r<p){type=t;break}r-=p}
  const a=rnd(0,Math.PI*2),d=560,e=ENEMIES[type];
- G.enemies.push({type,x:G.px+Math.cos(a)*d,y:G.py+Math.sin(a)*d,hp:e.hp*c.hpMul,maxHp:e.hp*c.hpMul,
-  sp:e.sp*c.spMul*rnd(.85,1.15),r:e.r,flash:0,slow:0,kx:0,ky:0,wob:rnd(0,6)})}
-function spawnBoss(){const e=ENEMIES.boss;G.enemies.push({type:"boss",x:G.px,y:G.py-520,hp:e.hp,maxHp:e.hp,sp:e.sp,r:e.r,flash:0,slow:0,kx:0,ky:0,wob:0});
- toast("老板巡视！撑住别被抓到摸鱼")}
+ const ne={type,x:G.px+Math.cos(a)*d,y:G.py+Math.sin(a)*d,hp:e.hp*c.hpMul,maxHp:e.hp*c.hpMul,
+  sp:e.sp*c.spMul*rnd(.85,1.15),r:e.r,flash:0,slow:0,kx:0,ky:0,wob:rnd(0,6)};
+ resolveObstacles(ne,collR(ne));G.enemies.push(ne)}
+function spawnBoss(){const e=ENEMIES.boss;const b={type:"boss",x:G.px,y:G.py-520,hp:e.hp,maxHp:e.hp,sp:e.sp,r:e.r,flash:0,slow:0,kx:0,ky:0,wob:0};resolveObstacles(b,collR(b));G.enemies.push(b);
+ banner("老板巡视！","撑住别被抓到摸鱼");sfx("boss")}
 function pushPart(o){if(G.parts.length>340)G.parts.splice(0,G.parts.length-340);G.parts.push(o)}
 function spawnHitFX(e,kind,crit){
  const x=e.x,y=e.y-34;
@@ -252,10 +363,19 @@ function spawnHitFX(e,kind,crit){
   for(let i=0;i<7;i++){const a=i/7*6.28,v=rnd(200,360);
    pushPart({kind:"star",x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,t:rnd(.4,.65),r:rnd(8,14),rot:rnd(0,6),c:i%2?"#ffd23f":"#ff5d47",g:520})}
   shake=Math.max(shake,3)}}
-function hurt(e,dmg,crit,kind){e.hp-=dmg;e.flash=.09;
+function hurt(e,dmg,crit,kind){e.hp-=dmg;e.flash=.09;sfx(crit?"crit":"hit");
+ if(e.type!=="boss"&&e.type!=="printer"){const ka=Math.atan2(e.y-G.py,e.x-G.px);
+  e.kx+=Math.cos(ka)*(crit?190:95);e.ky+=Math.sin(ka)*(crit?190:95)}
  if(G.nums.length<30)G.nums.push({x:e.x+rnd(-14,14),y:e.y-34,v:Math.round(dmg),crit,t:.7});
  spawnHitFX(e,kind,crit);
- if(e.hp<=0&&!e.dead){e.dead=true;G.kills++;const xp=ENEMIES[e.type].xp;
+ if(e.hp<=0&&!e.dead){e.dead=true;G.kills++;G.combo++;G.comboT=2.2;
+  if(G.combo>0&&G.combo%25===0){toast(G.combo+" 连退！摸鱼手速拉满");sfx("file")}
+  if(e.event&&G.meetingLeft>0){G.meetingLeft--;
+   if(G.meetingLeft===0){G.hp=Math.min(G.maxHp,G.hp+20);G.coins+=25;
+    banner("会议结束！","回血 +20 · 奖金 +25");sfx("drop");
+    for(let i=0;i<16;i++){const a=i/16*6.28;pushPart({kind:"star",x:G.px,y:G.py-70,
+     vx:Math.cos(a)*rnd(150,330),vy:Math.sin(a)*rnd(150,330)-120,t:rnd(.5,.9),r:rnd(8,13),rot:rnd(0,6),c:i%2?"#ffd23f":"#2ec4b6",g:520})}}}
+  const xp=ENEMIES[e.type].xp;
   G.gems.push({x:e.x,y:e.y,xp,ph:Math.random()*6.28});G.coins+=e.type==="boss"?80:e.type==="printer"?15:1;
   const bc=ENEMIES[e.type].color,bn=e.type==="boss"||e.type==="printer"?26:12;
   for(let i=0;i<bn;i++){const a=Math.random()*6.28,v=rnd(90,330);
@@ -269,7 +389,7 @@ function hit(e,base,kind){const s=stats(),crit=Math.random()<s.crit;
 function nearest(x,y,maxD=9999){let best=null,bd=maxD;for(const e of G.enemies){if(e.dead)continue;
  const d=Math.hypot(e.x-x,e.y-y);if(d<bd){bd=d;best=e}}return best}
 function fireWeapons(dt){const s=stats();
- for(const id in G.weapons){const w=WEAPONS[id],lv=G.weapons[id],evo=G.evos[id];
+ for(const id in G.weapons){const w=WEAPONS[id],lv=G.weapons[id],evo=G.evos[id];let retry=false;
   G.timers[id]=(G.timers[id]||0)-dt;const dmg=w.dmg*(1+(lv-1)*.38)*(evo?2.1:1);
   if(id==="keyboard"){const n=(2+lv)*(evo?2:1),R=105+lv*8;
    for(let i=0;i<n;i++){const a=G.t*(evo?4.2:2.6)+i/n*Math.PI*2;
@@ -277,18 +397,19 @@ function fireWeapons(dt){const s=stats();
     const kcol=["#ffd23f","#fffdf4","#2ec4b6","#ff8fab"][i%4];
     G.shots.push({orbit:true,x,y,r:20,t:.05,rot:G.t*(evo?4.2:2.6)+i/n*Math.PI*2+Math.PI/2,key:["摸","鱼","C","V","⌘","K","摸","鱼"][i%8],keyCol:kcol,evo});
     if(Math.random()<(evo?.3:.16))pushPart({kind:"keyghost",x,y,vx:0,vy:0,t:.24,r:17,rot:G.t*(evo?4.2:2.6)+i/n*Math.PI*2+Math.PI/2,key:["摸","鱼","C","V"][i%4],c:kcol,g:0});
-    if(G.timers[id]<=0)for(const e of G.enemies)if(!e.dead&&Math.hypot(e.x-x,e.y-y)<e.r+22)hit(e,dmg*.55,"keyboard")}}
+    if(G.timers[id]<=0)for(const e of G.enemies)if(!e.dead&&Math.hypot(e.x-x,e.y-y)<e.r+22&&losClear(G.px,G.py,e.x,e.y,0))hit(e,dmg*.55,"keyboard")}}
   if(id==="plant"){const R=130+lv*14;G.aura=R;
    if(Math.random()<.5){const a=rnd(0,6.28);pushPart({kind:"leaf",x:G.px+Math.cos(a)*R*rnd(.3,1),y:G.py+Math.sin(a)*R*rnd(.3,1)-20,vx:rnd(-30,30),vy:rnd(-70,-25),t:rnd(.7,1.2),r:rnd(6,11),rot:rnd(0,6),c:Math.random()<.5?"#43c184":"#a7e8c5",g:60,flutter:1})}
-   if(G.timers[id]<=0)for(const e of G.enemies)if(!e.dead&&Math.hypot(e.x-G.px,e.y-G.py)<R+e.r){e.slow=1;hit(e,dmg,"plant")}}
+   if(G.timers[id]<=0)for(const e of G.enemies)if(!e.dead&&Math.hypot(e.x-G.px,e.y-G.py)<R+e.r&&losClear(G.px,G.py,e.x,e.y,0)){e.slow=1;hit(e,dmg,"plant")}}
   if(G.timers[id]>0)continue;
-  if(id==="coffee"){G.atkAt=AT;const n=evo?3:1+Math.floor(lv/3);
-   for(let i=0;i<n;i++){const e=nearest(G.px,G.py,620);if(!e)break;
-    const a=Math.atan2(e.y-G.py,e.x-G.px)+rnd(-.16,.16);
+  if(id==="coffee"){const n=evo?3:1+Math.floor(lv/3);
+   if(!nearestVisible(G.px,G.py-60,620))retry=true;else{G.atkAt=AT;sfx("shoot");
+   for(let i=0;i<n;i++){const e=nearestVisible(G.px,G.py-60,620);if(!e)break;
+    const a=Math.atan2((e.y-24)-(G.py-60),e.x-G.px)+rnd(-.07,.07);
     G.shots.push({x:G.px,y:G.py-60,vx:Math.cos(a)*640,vy:Math.sin(a)*640,r:17,t:1,dmg,pierce:0,kind:"coffee",splash:evo?85:0,evo,spin:rnd(0,6)});
-    for(let k=0;k<4;k++)pushPart({kind:"drop",x:G.px,y:G.py-66,vx:Math.cos(a)*rnd(60,180)+rnd(-50,50),vy:Math.sin(a)*rnd(60,180)-70,t:.35,r:rnd(3,6),c:"#8a5a33",g:600})}}
-  if(id==="stapler"){G.atkAt=AT;const e=nearest(G.px,G.py,700);
-   if(e){const a=Math.atan2(e.y-G.py,e.x-G.px);
+    for(let k=0;k<4;k++)pushPart({kind:"drop",x:G.px,y:G.py-66,vx:Math.cos(a)*rnd(60,180)+rnd(-50,50),vy:Math.sin(a)*rnd(60,180)-70,t:.35,r:rnd(3,6),c:"#8a5a33",g:600})}}}
+  if(id==="stapler"){const e=nearestVisible(G.px,G.py-60,700);
+   if(!e)retry=true;else{G.atkAt=AT;sfx("shoot");const a=Math.atan2((e.y-24)-(G.py-60),e.x-G.px);
     G.shots.push({x:G.px,y:G.py-60,vx:Math.cos(a)*820,vy:Math.sin(a)*820,r:15,t:.9,dmg,pierce:2+lv,kind:"stapler",spin:rnd(0,6)});
     for(let k=0;k<5;k++){const sa=a+rnd(-.5,.5);pushPart({kind:"spark",x:G.px,y:G.py-64,vx:Math.cos(sa)*rnd(160,320),vy:Math.sin(sa)*rnd(160,320),t:.16,r:13,rot:sa,c:"#ffd23f",g:0})}}}
   if(id==="printer"){const R=150+lv*16;shake=Math.max(shake,4);
@@ -296,14 +417,14 @@ function fireWeapons(dt){const s=stats();
    pushPart({ring:true,x:G.px,y:G.py,r:R*.62,t:.24,c:"#ffd23f"});
    for(let i=0;i<16;i++){const a=i/16*6.28+rnd(-.15,.15),v=rnd(280,460);
     pushPart({kind:"paper",x:G.px,y:G.py-40,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,t:rnd(.55,.95),r:rnd(11,18),rot:rnd(0,6),c:"#fffdf4",g:320,flutter:1})}
-   for(const e of G.enemies)if(!e.dead&&Math.hypot(e.x-G.px,e.y-G.py)<R+e.r){hit(e,dmg,"printer");
+   for(const e of G.enemies)if(!e.dead&&Math.hypot(e.x-G.px,e.y-G.py)<R+e.r&&losClear(G.px,G.py,e.x,e.y,0)){hit(e,dmg,"printer");
     const a=Math.atan2(e.y-G.py,e.x-G.px);e.kx+=Math.cos(a)*260;e.ky+=Math.sin(a)*260}}
   if(id==="wifi"){pushPart({kind:"wifipulse",x:G.px,y:G.py-150,vx:0,vy:0,t:.4,r:34,g:0});
    let from={x:G.px,y:G.py-70},hitSet=new Set(),chains=2+lv;
-   for(let i=0;i<chains;i++){const e=nearest(from.x,from.y,330);
+   for(let i=0;i<chains;i++){const e=nearestVisible(from.x,from.y,330);
     if(!e||hitSet.has(e))break;hitSet.add(e);
     pushPart({line:true,x:from.x,y:from.y,x2:e.x,y2:e.y-34,t:.27,c:"#ffd23f"});hit(e,dmg,"wifi");from={x:e.x,y:e.y-34}}}
-  G.timers[id]=w.cd/s.haste}}
+  G.timers[id]=retry?.18:w.cd/s.haste}}
 function gainXp(n){G.xp+=n*stats().xpMul;
  while(G.xp>=CFG.xpNeed(G.lv)){G.xp-=CFG.xpNeed(G.lv);G.lv++;showChoices();break}}
 function choicePool(){const opts=[];
@@ -333,12 +454,12 @@ function drawChoices(){let opts=choicePool();
  document.querySelectorAll(".choice").forEach((b,i)=>b.onclick=()=>applyChoice(picks[i]));
  $("reroll").textContent=`看广告刷新（占位 · 剩${G.rerolls}次）`;
  $("reroll").disabled=G.rerolls<=0}
-function showChoices(){G.paused=true;G.lvlAt=AT;drawChoices();$("levelup").classList.remove("hidden")}
+function showChoices(){sfx("levelup");G.paused=true;G.lvlAt=AT;drawChoices();$("levelup").classList.remove("hidden")}
 function applyChoice(o){
  if(o.kind==="w")G.weapons[o.id]=(G.weapons[o.id]||0)+1;
  if(o.kind==="p"){G.passives[o.id]=(G.passives[o.id]||0)+1;
   if(o.id==="armor"){G.maxHp+=25;G.hp+=25}}
- if(o.kind==="evo"){G.evos[o.id]=true;G.lvlAt=AT;toast("进化："+o.name);shake=8;
+ if(o.kind==="evo"){sfx("evo");G.evos[o.id]=true;G.lvlAt=AT;toast("进化："+o.name);shake=8;
   for(let i=0;i<26;i++){const a=i/26*6.28,v=rnd(160,420);
    pushPart({kind:o.id==="coffee"?"shard":"key",x:G.px,y:G.py-80,vx:Math.cos(a)*v,vy:Math.sin(a)*v-140,t:rnd(.5,.9),r:rnd(8,14),rot:rnd(0,6),key:"摸",c:o.id==="coffee"?"#bfe9ff":"#ffd23f",g:560})}
   pushPart({ring:true,frost:o.id==="coffee",x:G.px,y:G.py-60,r:150,t:.32,c:o.id==="coffee"?"#7fd4f7":"#ffd23f"})}
@@ -353,7 +474,7 @@ function endGame(winFlag){if(G.over)return;G.over=true;G.paused=true;
  const coinMul=1+(save.meta.coin||0)*.06;
  G.earned=Math.round((G.coins+G.wave*6)*coinMul);save.coins+=G.earned;
  save.best=Math.max(save.best||0,G.wave);persist();
- $("overIcon").textContent=winFlag?"★":"✕";
+ sfx(winFlag?"win":"lose");$("overIcon").textContent=winFlag?"★":"✕";
  $("overTitle").textContent=winFlag?"准时下班！":"被KPI淹没了…";
  $("overText").innerHTML=`撑到第 ${G.wave} 波 · 击退 ${G.kills} · Lv.${G.lv}<br>获得金币 ${G.earned}（余额 ${save.coins}）`;
  $("revive").classList.toggle("hidden",winFlag||G.revived);
@@ -367,14 +488,27 @@ $("double").onclick=()=>{if(G.doubled)return;G.doubled=true;fakeAd(()=>{
  $("overText").innerHTML+=`<br>双倍到账 +${G.earned}金币（余额 ${save.coins}）`})};
 $("again").onclick=newGame;
 $("home").onclick=()=>{$("over").classList.add("hidden");$("lobby").classList.remove("hidden");renderLobby()};
-$("start").onclick=newGame;
+$("start").onclick=()=>{audioInit();newGame()};
 function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;G.waveT+=dt;
  const dur=G.wave===CFG.waves?CFG.bossSec:CFG.waveSec;
  if(G.wave===CFG.waves&&!G.eliteDone){G.eliteDone=true;spawnBoss()}
  if(G.waveT>=dur){if(G.wave>=CFG.waves){if(!G.enemies.some(e=>e.type==="boss"&&!e.dead))win(); }
-  else{G.wave++;G.waveT=0;G.hp=Math.min(G.maxHp,G.hp+6);toast(`第${G.wave}波`+(G.wave===6?"：打印机卡纸来了！":""));
+  else{G.wave++;G.waveT=0;G.hp=Math.min(G.maxHp,G.hp+6);
+   banner("第 "+G.wave+" 波",G.wave===4?"未读邮件轰炸开始！":G.wave===6?"打印机卡纸来了！":
+    G.wave===7?"全员会议 · 撑住这一波":G.wave===9?"打印机又卡纸了！":"");
+   if(G.wave===4||G.wave===8){const da=rnd(0,6.28);
+    const dr={x:Math.max(90,Math.min(1350,G.px+Math.cos(da)*rnd(180,300))),
+     y:Math.max(120,Math.min(2080,G.py+Math.sin(da)*rnd(180,300))),age:0,landed:false};
+    resolveObstacles(dr,46);G.drops.push(dr);
+    toast("下午茶空投来了，去捡！");sfx("drop")}
+   if(G.wave===7){G.meetingLeft=10;sfx("meeting");
+    for(let i=0;i<10;i++){const a=i/10*Math.PI*2,e=ENEMIES.meeting;
+     const me={type:"meeting",event:true,x:G.px+Math.cos(a)*430,y:G.py+Math.sin(a)*430,
+      hp:e.hp*waveCfg(7).hpMul,maxHp:e.hp*waveCfg(7).hpMul,sp:e.sp,r:e.r,flash:0,slow:0,kx:0,ky:0,wob:rnd(0,6)};
+     resolveObstacles(me,collR(me));G.enemies.push(me)}}
    if(G.wave===6||G.wave===9){const e=ENEMIES.printer;
-    G.enemies.push({type:"printer",x:G.px+420,y:G.py-300,hp:e.hp*waveCfg(G.wave).hpMul,maxHp:e.hp*waveCfg(G.wave).hpMul,sp:e.sp,r:e.r,flash:0,slow:0,kx:0,ky:0,wob:0})}}}
+    const pe={type:"printer",x:G.px+420,y:G.py-300,hp:e.hp*waveCfg(G.wave).hpMul,maxHp:e.hp*waveCfg(G.wave).hpMul,sp:e.sp,r:e.r,flash:0,slow:0,kx:0,ky:0,wob:0};
+    resolveObstacles(pe,collR(pe));G.enemies.push(pe)}}}
  G.spawnT-=dt;const c=waveCfg(G.wave);
  while(G.spawnT<=0){spawn();G.spawnT+=1/c.rate}
  /* 移动 */
@@ -382,37 +516,68 @@ function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;G.waveT+=dt;
  if(G.joy){mx=G.joy.dx;my=G.joy.dy}
  if(G.keys.a)mx-=1;if(G.keys.d)mx+=1;if(G.keys.w)my-=1;if(G.keys.s)my+=1;
  const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}G.mx=mx;G.my=my;
- const sp=stats().speed;G.px=Math.max(40,Math.min(1400,G.px+mx*sp*dt));G.py=Math.max(40,Math.min(2200,G.py+my*sp*dt));G.face=mx<0?-1:mx>0?1:(G.face||1);
+ const sp=stats().speed;G.px=Math.max(40,Math.min(1400,G.px+mx*sp*dt));G.py=Math.max(40,Math.min(2200,G.py+my*sp*dt));
+ {const pp={x:G.px,y:G.py};resolveObstacles(pp,26);G.px=pp.x;G.py=pp.y}
+ G.face=mx<0?-1:mx>0?1:(G.face||1);
  G.moving=ml>.1;
  fireWeapons(dt);
- for(const sh of G.shots){if(sh.orbit){sh.t-=dt;continue}sh.x+=sh.vx*dt;sh.y+=sh.vy*dt;sh.t-=dt;
+ for(const sh of G.shots){if(sh.orbit){sh.t-=dt;continue}
+  const px0=sh.x,py0=sh.y;sh.x+=sh.vx*dt;sh.y+=sh.vy*dt;sh.t-=dt;
+  let obsT=2,obsHit=null;for(const o of OBSTACLES){const tt=segRectT(px0,py0,sh.x,sh.y,o,sh.r*.35);
+   if(tt>=0&&tt<obsT){obsT=tt;obsHit=o}}
+  sh._obsT=obsHit?obsT:2;sh._obs=obsHit;sh._px0=px0;sh._py0=py0;
   sh.spin=(sh.spin||0)+dt*(sh.kind==="coffee"?7:14);
   if(sh.kind==="coffee"&&Math.random()<.8)pushPart({kind:Math.random()<.4?"shard":"drop",x:sh.x,y:sh.y,vx:rnd(-45,45),vy:rnd(10,80),t:.34,r:rnd(3,7),rot:rnd(0,6),c:Math.random()<.4?"#bfe9ff":"#8a5a33",g:560});
   if(sh.kind==="stapler"&&Math.random()<.9){const sa=Math.atan2(sh.vy,sh.vx);pushPart({kind:"spark",x:sh.x-Math.cos(sa)*16,y:sh.y-Math.sin(sa)*16,vx:-sh.vx*.12,vy:-sh.vy*.12,t:.18,r:20,rot:sa,c:"#ffe9a8",g:0})}
+  let enemyHit=false;
   for(const e of G.enemies){if(e.dead||sh.hitSet&&sh.hitSet.has(e))continue;
-   if(Math.hypot(e.x-sh.x,e.y-sh.y)<e.r+sh.r){(sh.hitSet=sh.hitSet||new Set()).add(e);hit(e,sh.dmg,sh.kind);
+   if(Math.hypot(e.x-sh.x,e.y-sh.y)<e.r+sh.r){
+    const segLen=Math.hypot(sh.x-sh._px0,sh.y-sh._py0)||1;
+    const eT=((e.x-sh._px0)*(sh.x-sh._px0)+(e.y-sh._py0)*(sh.y-sh._py0))/(segLen*segLen);
+    if(sh._obs&&sh._obsT<eT)continue; /* 障碍在敌人前面，先挡弹 */
+    enemyHit=true;(sh.hitSet=sh.hitSet||new Set()).add(e);hit(e,sh.dmg,sh.kind);
     if(sh.splash){pushPart({ring:true,frost:true,x:e.x,y:e.y-30,r:sh.splash,t:.32,c:"#7fd4f7"});
      pushPart({ring:true,x:e.x,y:e.y-30,r:sh.splash*.6,t:.26,c:"#b07a45"});
      for(let i=0;i<10;i++){const a=rnd(0,6.28),v=rnd(180,420);
       pushPart({kind:"shard",x:e.x,y:e.y-34,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,t:rnd(.35,.6),r:rnd(7,14),rot:rnd(0,6),c:i%2?"#bfe9ff":"#fff",g:620})}
      shake=Math.max(shake,4);
-     for(const o of G.enemies)if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<sh.splash)hit(o,sh.dmg*.5,"coffee")}
-    if(sh.pierce>0)sh.pierce--;else sh.t=0;break}}}
+     for(const o of G.enemies)if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<sh.splash&&losClear(e.x,e.y,o.x,o.y,4))hit(o,sh.dmg*.5,"coffee")}
+    if(sh.pierce>0)sh.pierce--;else sh.t=0;break}}
+  if(sh._obs&&sh.t>0&&!enemyHit){const hx=sh._px0+(sh.x-sh._px0)*sh._obsT,hy=sh._py0+(sh.y-sh._py0)*sh._obsT;
+   obstacleHitFX(sh._obs,hx,hy,sh.kind);sh.t=0}}
  G.shots=G.shots.filter(s=>s.t>0);
  const s=stats();
  for(const e of G.enemies){if(e.dead)continue;
-  if(e.type!=="boss"&&Math.hypot(e.x-G.px,e.y-G.py)>950){const a=rnd(0,6.28);e.x=G.px+Math.cos(a)*620;e.y=G.py+Math.sin(a)*620}
+  if(e.type!=="boss"&&Math.hypot(e.x-G.px,e.y-G.py)>950){const a=rnd(0,6.28);e.x=G.px+Math.cos(a)*620;e.y=G.py+Math.sin(a)*620;resolveObstacles(e,collR(e))}
   e.flash-=dt;e.slow-=dt;e.wob+=dt*6;e.age=(e.age||0)+dt;
-  const a=Math.atan2(G.py-e.y,G.px-e.x),v=ENEMIES[e.type].sp*waveCfg(G.wave).spMul*(e.slow>0?.55:1);
-  e.x+=Math.cos(a)*v*dt+e.kx*dt;e.y+=Math.sin(a)*v*dt+e.ky*dt;e.kx*=.86;e.ky*=.86;
+  const wp=enemyWaypoint(e),tx=wp?wp.x:G.px,ty=wp?wp.y:G.py;
+  const a=Math.atan2(ty-e.y,tx-e.x),v=ENEMIES[e.type].sp*waveCfg(G.wave).spMul*(e.slow>0?.55:1);
+  const zig=e.type==="mail"&&!wp?Math.sin(e.wob*2.6)*.85:0;
+  e.x+=(Math.cos(a)-Math.sin(a)*zig)*v*dt+e.kx*dt;
+  e.y+=(Math.sin(a)+Math.cos(a)*zig)*v*dt+e.ky*dt;e.kx*=.86;e.ky*=.86;
+  resolveObstacles(e,collR(e));
+  e.x=Math.max(36,Math.min(1404,e.x));e.y=Math.max(36,Math.min(2204,e.y));
   if(Math.hypot(e.x-G.px,e.y-G.py)<e.r+CFG.player.r&&G.t>=(G.hurtT||0)){
-   G.hurtT=G.t+.45;G.hurtAt=AT;G.hp-=Math.max(1,ENEMIES[e.type].dmg-s.armor);shake=Math.max(shake,5);
+   G.hurtT=G.t+.45;G.hurtAt=AT;sfx("hurt");G.combo=0;G.hp-=Math.max(1,ENEMIES[e.type].dmg-s.armor);shake=Math.max(shake,5);
    if(G.hp<=0){G.hp=0;endGame(false)}}}
  G.enemies=G.enemies.filter(e=>!e.dead);
+ if(G.comboT>0){G.comboT-=dt;if(G.comboT<=0)G.combo=0}
+ if(G.banner){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null}
+ if(G.moving&&Math.random()<.55)pushPart({x:G.px+rnd(-16,16),y:G.py+2,vx:rnd(-26,26),vy:rnd(-12,26),
+  t:rnd(.3,.55),c:"rgba(217,192,132,.8)",r:rnd(3,7),g:-30});
+ for(const d of G.drops){d.age+=dt;if(d.age>1.15)d.landed=true;
+  if(d.landed&&Math.hypot(d.x-G.px,d.y-G.py)<64&&!d.got){d.got=true;
+   G.hp=Math.min(G.maxHp,G.hp+25);G.coins+=15;
+   for(const g of G.gems)g.age=Math.max(g.age||0,99);
+   banner("下午茶到账！","回血 +25 · 奖金 +15 · 文件全吸");sfx("drop");
+   for(let i=0;i<14;i++)pushPart({kind:i%2?"heart":"star",x:d.x,y:d.y-50,
+    vx:rnd(-170,170),vy:rnd(-300,-90),t:rnd(.6,1),r:rnd(7,12),rot:rnd(0,6),c:i%2?"#ff8fab":"#ffd23f",g:460,flutter:1})}}
+ G.drops=G.drops.filter(d=>!d.got&&d.age<26);
  for(const g of G.gems){g.age=(g.age||0)+dt;const d=Math.hypot(g.x-G.px,g.y-G.py);
   if(d<s.pickup||g.age>7){g.x+=(G.px-g.x)*dt*8;g.y+=(G.py-g.y)*dt*8}
   if(d<44&&!g.got){g.got=true;G.files++;
-   if(G.files>=CFG.fileGoal){G.files=0;G.hp=Math.min(G.maxHp,G.hp+18);G.coins+=10;toast("文件归位！回血+奖金");
+   sfx("pickup");
+   if(G.files>=CFG.fileGoal){sfx("file");G.files=0;G.hp=Math.min(G.maxHp,G.hp+18);G.coins+=10;toast("文件归位！回血+奖金");
    G.parts.push({ring:true,x:G.px,y:G.py,r:120,t:.3,c:"#2ec4b6"});
    for(let i=0;i<7;i++)G.parts.push({x:G.px+rnd(-40,40),y:G.py-40,vx:rnd(-30,30),vy:rnd(-150,-80),t:.8,c:"#ff8fab",r:rnd(6,10),kind:"heart"})}
    gainXp(g.xp)}}
@@ -429,6 +594,7 @@ function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;G.waveT+=dt;
  $("time").textContent=`${Math.floor(G.t/60)}:${String(Math.floor(G.t%60)).padStart(2,"0")}`;
  $("kills").textContent="击退 "+G.kills;
  $("syn").textContent=`文件归位 ${G.files}/${CFG.fileGoal}`;
+ $("combo").textContent=G.combo>=5?G.combo+" 连退":"";$("combo").style.display=G.combo>=5?"":"none";
  $("build").textContent=Object.entries(G.weapons).map(([id,lv])=>WEAPONS[id].name.slice(0,2)+(G.evos[id]?"★":lv)).join(" ")}
 /* ===== 美术层 v2：粗描边奶油卡通 + 波普撞色（纯 Canvas 代码绘制） ===== */
 const INK="#173f3a",CREAM="#fffdf4",CORAL="#ff5d47",TEAL="#2ec4b6",YEL="#ffd23f",PUR="#7b61c9",ORG="#f2994a",BLU="#2d9cdb",PNK="#ff8fab";
@@ -705,7 +871,24 @@ function drawBoss(e,x,y,ang){enemyBase(x,y,e.r/58,e.wob,e.age||0,e.flash,e.slow,
  ctx.beginPath();ctx.arc(0,hy+24,9,1.15*Math.PI,1.85*Math.PI);ctx.strokeStyle=INK;ctx.lineWidth=4;ctx.stroke();
  ctx.globalAlpha=.45;line(-40,-116,-40,-58,"#8fb7d9",5);ctx.globalAlpha=1;
  for(let i=0;i<3;i++)star(-58+i*58,-196+Math.sin(AT*3+i)*5,8,YEL,AT*2+i)})}
-const ENEMY_DRAW={kpi:drawKPI,meeting:drawMeeting,change:drawChange,printer:drawPrinter,boss:drawBoss};
+function drawMail(e,x,y,ang){enemyBase(x,y,e.r/26,e.wob,e.age||0,e.flash,e.slow,()=>{
+ const flap=Math.sin(e.wob*4.4)*.75;
+ for(const sd of[-1,1]){ctx.save();ctx.translate(sd*26,-58);ctx.rotate(sd*(.5+flap*.55));
+  ell(sd*20,0,23,10,"#bfe9ff",4,sd*.35);ell(sd*13,7,15,7,"#7fd4f7",3.4,sd*.5);ctx.restore()}
+ ell(-12,-3-Math.max(0,Math.sin(e.wob*3))*6,10,5.5,INK,3);
+ ell(12,-3-Math.max(0,-Math.sin(e.wob*3))*6,10,5.5,INK,3);
+ pathRR(-34,-84,68,50,9);fs(CREAM,5);
+ poly([[-34,-84],[34,-84],[0,-50]],"#dceefb",4.4);
+ line(-34,-36,-8,-56,"#b9d4ea",3.6);line(34,-36,8,-56,"#b9d4ea",3.6);
+ const lx=Math.cos(ang),ly=Math.sin(ang);
+ angryEye(-11,-66,7.6,lx,ly,false);angryEye(11,-66,7.6,lx,ly,true);
+ ctx.beginPath();ctx.arc(0,-40,6.5,1.12*Math.PI,1.88*Math.PI);
+ ctx.strokeStyle=INK;ctx.lineWidth=3.6;ctx.lineCap="round";ctx.stroke();
+ circ(27,-86,13,CORAL,4);
+ ctx.fillStyle="#fff";ctx.font="900 17px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.fillText("99+",27,-85);ctx.textBaseline="alphabetic";
+ if(e.event)star(0,-104,9,YEL,AT*3)})}
+const ENEMY_DRAW={kpi:drawKPI,meeting:drawMeeting,change:drawChange,printer:drawPrinter,mail:drawMail,boss:drawBoss};
 
 /* ---- 办公室环境 ---- */
 function hash2(a,b){let h=Math.imul(a,374761393)+Math.imul(b,668265263);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296}
@@ -782,18 +965,160 @@ function propRug(x,y,h){ctx.save();ctx.translate(x,y);
  pathRR(-88,-50,176,100,20);ctx.strokeStyle=CREAM;ctx.lineWidth=5;ctx.setLineDash([14,10]);ctx.stroke();ctx.setLineDash([]);
  circ(0,0,34,CREAM,5);drawCup(-12,-4,.75,.2);drawCup(16,8,.65,-.3);
  star(-58,-34,10,YEL,.4);star(62,36,9,PNK,.9);ctx.restore()}
-function drawProps(camX,camY){
- const CELL=380,x0=Math.floor(camX/CELL)-1,x1=Math.floor((camX+720)/CELL)+1;
+
+/* ---- v5 环境：地面装饰（无碰撞）+ 障碍家具（有碰撞，纵深排序） ---- */
+function drawFloorDecor(camX,camY){
+ /* 会议桌/沙发下地毯 */
+ for(const o of OBSTACLES){if(o.type!=="meeting"&&o.type!=="sofa")continue;
+  const x=o.x-camX-34,y=o.y-camY-26;if(x>760||x+o.w+68<-40||y>1320||y+o.h+52<-40)continue;
+  ctx.save();ctx.globalAlpha=.55;pathRR(x,y,o.w+68,o.h+52,34);
+  fs(o.type==="meeting"?"#cdeee9":"#ffd9e2",4);ctx.globalAlpha=.8;
+  pathRR(x+16,y+16,o.w+36,o.h+20,26);ctx.strokeStyle=CREAM;ctx.lineWidth=5;
+  ctx.setLineDash([16,11]);ctx.stroke();ctx.setLineDash([]);ctx.restore()}
+ /* 地面小元素：纸屑/咖啡渍/地贴箭头/线缆 */
+ const CELL=190,x0=Math.floor(camX/CELL)-1,x1=Math.floor((camX+720)/CELL)+1;
  const y0=Math.floor(camY/CELL)-1,y1=Math.floor((camY+1280)/CELL)+1;
  for(let cx=x0;cx<=x1;cx++)for(let cy=y0;cy<=y1;cy++){
-  const h=hash2(cx*3+11,cy*7+5);if(h<.34)continue;
-  const wx=cx*CELL+190+(hash2(cx,cy)-.5)*90,wy=cy*CELL+200+(hash2(cy,cx)-.5)*90;
-  if(wx<130||wx>1310||wy<140||wy>2100)continue;
-  const x=wx-camX,y=wy-camY;ctx.globalAlpha=.94;
-  if(h<.52)propDesk(x,y,h);else if(h<.62)propPlant(x,y,h);else if(h<.70)propCooler(x,y);
-  else if(h<.79)propShelf(x,y,h);else if(h<.87)propBoard(x,y);else if(h<.94)propSofa(x,y);
-  else propRug(x,y,h);
-  ctx.globalAlpha=1}}
+  const h=hash2(cx*5+3,cy*9+7);if(h<.42)continue;
+  const wx=cx*CELL+95+(hash2(cx,cy)-.5)*110,wy=cy*CELL+95+(hash2(cy,cx)-.5)*110;
+  if(wx<70||wx>1370||wy<70||wy>2170)continue;
+  let inside=false;for(const o of OBSTACLES)
+   if(wx>o.x-16&&wx<o.x+o.w+16&&wy>o.y-16&&wy<o.y+o.h+16){inside=true;break}
+  if(inside)continue;const x=wx-camX,y=wy-camY;ctx.save();ctx.globalAlpha=.75;
+  if(h<.58){ctx.translate(x,y);ctx.rotate(h*9);pathRR(-17,-23,34,46,4);fs(CREAM,3);
+   line(-10,-12,10,-12,TEAL,2.6);line(-10,-3,6,-3,"#cbbf9e",2.6);circ(9,13,4,CORAL,0)}
+  else if(h<.70){ctx.beginPath();ctx.arc(x,y,17,0,7);
+   ctx.strokeStyle="rgba(138,90,51,.55)";ctx.lineWidth=5;ctx.stroke();
+   ctx.beginPath();ctx.arc(x+22,y+12,9,0,7);ctx.strokeStyle="rgba(138,90,51,.4)";ctx.stroke()}
+  else if(h<.82){ctx.translate(x,y);ctx.rotate((Math.floor(h*40)%4)*Math.PI/2);
+   poly([[-26,-11],[8,-11],[8,-22],[30,0],[8,22],[8,11],[-26,11]],"rgba(46,196,182,.5)",3)}
+  else if(h<.92){ctx.beginPath();ctx.moveTo(x-52,y+18);
+   ctx.bezierCurveTo(x-18,y-26,x+22,y+30,x+54,y-14);
+   ctx.strokeStyle="rgba(23,63,58,.45)";ctx.lineWidth=5;ctx.lineCap="round";ctx.stroke();
+   circ(x+54,y-14,6,INK,0)}
+  else{ctx.translate(x,y);ctx.rotate(h*7-3);pathRR(-21,-21,42,42,5);fs("#ffe066",3.4);
+   line(-13,-8,13,-8,"#c9a227",3);line(-13,2,8,2,"#c9a227",3);heart(9,12,6,CORAL)}
+  ctx.restore()}
+ /* 墙面：顶墙窗户/海报/时钟/门（世界坐标，滚到边缘可见） */
+ const wy0=-camY;
+ if(wy0>-190&&wy0<1280){ctx.save();
+  for(let i=0;i<4;i++){const x=150+i*340-camX;if(x<-260||x>760)continue;
+   pathRR(x,wy0+14,240,104,12);fs("#bfe9ff",5);
+   line(x+80,wy0+14,x+80,wy0+118,INK,4);line(x+160,wy0+14,x+160,wy0+118,INK,4);
+   ctx.globalAlpha=.5;poly([[x+18,wy0+104],[x+86,wy0+24],[x+118,wy0+24],[x+52,wy0+104]],"#fff",0);
+   ctx.globalAlpha=1;circ(x+196,wy0+44,17,YEL,3.4)}
+  const px=1250-camX;if(px>-160&&px<760){pathRR(px,wy0+16,120,150,8);fs(CORAL,5);
+   ctx.fillStyle="#fff";ctx.font="900 25px sans-serif";ctx.fillText("准时",px+60,wy0+62);
+   ctx.fillText("下班",px+60,wy0+96);star(px+60,wy0+132,13,YEL,.3)}
+  const kx=60-camX;if(kx>-120&&kx<760){circ(kx+44,wy0+66,40,CREAM,5);
+   line(kx+44,wy0+66,kx+44,wy0+40,INK,5);line(kx+44,wy0+66,kx+64,wy0+74,CORAL,5);
+   circ(kx+44,wy0+66,5,INK,0)}
+  ctx.restore()}
+ const by=2240-camY;
+ if(by>-60&&by<1400){const dx=620-camX;ctx.save();
+  pathRR(dx,by-168,150,168,10);fs("#8a5a33",6);pathRR(dx+16,by-150,118,132,8);fs("#a8743f",4);
+  circ(dx+118,by-84,8,YEL,3.4);pathRR(dx+34,by-138,82,44,6);fs(CREAM,3.4);
+  ctx.fillStyle=INK;ctx.font="900 21px sans-serif";ctx.fillText("下班通道",dx+75,by-110);
+  ctx.restore()}}
+function drawObstacle(o,camX,camY){
+ const x=o.x-camX,y=o.y-camY,w=o.w,h=o.h;
+ if(x>780||x+w<-60||y>1340||y+h<-80)return;
+ const seed=hash2(o.x,o.y),cols=[CORAL,TEAL,YEL,PUR,PNK,BLU];
+ ctx.save();ctx.globalAlpha=.18;pathRR(x+8,y+h-8,w,26,13);fs(INK,0);ctx.globalAlpha=1;
+ /* 前立面（伪3D厚度） */
+ const front={cubicle:"#7fb5ad",meeting:"#8a5a33",cabinet:"#5f7d8c",plantwall:"#2f7d5c",
+  cooler:"#cfc7ae",sofa:"#1f7a6e",board:"#b8ab8a",shelf:"#7d5228"}[o.type];
+ pathRR(x,y+h-20,w,24,10);fs(front,5);
+ if(o.type==="cubicle"){
+  pathRR(x,y,w,h,14);fs("#a8d8d0",5);pathRR(x+10,y+10,w-20,h-34,10);fs("#e8b877",4);
+  line(x+w/2,y+8,x+w/2,y+h-26,"#7fb5ad",9);line(x+8,y+34,x+w-8,y+34,"#7fb5ad",7);
+  for(const fx of[.25,.75]){const cx=x+w*fx;
+   pathRR(cx-52,y+42,104,62,8);fs(INK,4.4);
+   pathRR(cx-45,y+49,90,48,5);fs(fx<.5?"#bfeee8":"#ffe3ec",0);
+   ctx.beginPath();ctx.moveTo(cx-34,y+86);ctx.lineTo(cx-12,y+66);ctx.lineTo(cx+4,y+76);ctx.lineTo(cx+32,y+58);
+   ctx.strokeStyle=TEAL;ctx.lineWidth=4;ctx.stroke();
+   pathRR(cx-38,y+108,76,15,5);fs(CREAM,3.2);
+   for(let i=0;i<5;i++)line(cx-28+i*14,y+111,cx-28+i*14,y+120,"#cbbf9e",2.4);
+   ell(cx,y+h-32,27,12,cols[Math.floor(seed*6+fx*3)%6],4)}
+  drawCup(x+w-34,y+24,.72,.15);circ(x+34,y+24,11,PNK,3.6);star(x+34,y+24,6,YEL,.4);
+  for(let i=0;i<3;i++){ctx.save();ctx.translate(x+52+i*30,y+20);ctx.rotate((seed+i)*.5-.5);
+   pathRR(-11,-11,22,22,3);fs(["#ffe066","#ff8fab","#a7e8c5"][i],2.8);ctx.restore()}}
+ else if(o.type==="meeting"){
+  pathRR(x,y,w,h,30);fs("#c98d54",5);pathRR(x+16,y+14,w-32,h-44,24);fs("#e0aa6e",4);
+  pathRR(x+w/2-86,y+h/2-52,172,76,12);fs(CREAM,4.4);
+  ctx.beginPath();ctx.moveTo(x+w/2-66,y+h/2+6);ctx.lineTo(x+w/2-30,y+h/2-24);
+  ctx.lineTo(x+w/2+2,y+h/2-8);ctx.lineTo(x+w/2+52,y+h/2-38);
+  ctx.strokeStyle=CORAL;ctx.lineWidth=5;ctx.lineJoin="round";ctx.stroke();
+  ctx.fillStyle=INK;ctx.font="900 19px sans-serif";ctx.fillText("摸鱼方案",x+w/2,y+h/2+18);
+  for(let i=0;i<5;i++){const cx=x+52+i*(w-104)/4;
+   ell(cx,y+24,25,13,cols[i%6],4);ell(cx,y+h-40,25,13,cols[(i+3)%6],4)}
+  for(const[px2,py2]of[[70,66],[w-84,60],[86,h-72],[w-70,h-78]]){
+   ctx.save();ctx.translate(x+px2,y+py2);ctx.rotate(seed*2+px2*.01);
+   pathRR(-24,-31,48,62,5);fs(CREAM,3.4);line(-15,-16,15,-16,TEAL,3);
+   line(-15,-5,9,-5,"#cbbf9e",3);circ(13,17,5,CORAL,0);ctx.restore()}
+  drawCup(x+44,y+h/2,.8,.2);drawCup(x+w-44,y+h/2,.8,-.2);
+  circ(x+w/2,y+30,13,YEL,4);star(x+w/2,y+30,7,CORAL,AT*.8)}
+ else if(o.type==="cabinet"){
+  pathRR(x,y,w,h,12);fs("#8fb6c4",5);
+  const rows=3,colsN=Math.max(2,Math.round(w/105));
+  for(let rI=0;rI<rows;rI++)for(let cI=0;cI<colsN;cI++){
+   const dx=x+12+cI*(w-24)/colsN,dy=y+12+rI*(h-40)/rows,dw=(w-24)/colsN-9,dh=(h-40)/rows-8;
+   pathRR(dx,dy,dw,dh,6);fs(rI%2?"#a8c9d6":"#9dbfcc",3.4);
+   pathRR(dx+dw/2-22,dy+6,44,13,4);fs(CREAM,2.6);
+   line(dx+dw/2-16,dy+dh-9,dx+dw/2+16,dy+dh-9,INK,4.4)}
+  pathRR(x+26,y-16,74,26,5);fs("#e8a87c",4);line(x+26,y-3,x+100,y-3,"#b07a45",3.4);
+  circ(x+w-42,y+2,13,PNK,3.6);heart(x+w-42,y+2,7,CORAL)}
+ else if(o.type==="plantwall"){
+  pathRR(x,y+18,w,h-18,16);fs("#3d9970",5);
+  for(let i=0;i<Math.floor(w/34);i++)for(let j=0;j<3;j++){
+   const lx=x+26+i*34+(j%2)*14,ly=y+30+j*((h-46)/2)+Math.sin(AT*1.3+i+j)*2.4;
+   ell(lx,ly,15,24,["#2f9e6e","#43c184","#57cc99"][(i+j)%3],3.6,((i*7+j*3)%5-2)*.34);
+   if((i+j)%4===0)circ(lx+8,ly-12,6,PNK,2.6)}
+  pathRR(x+8,y+h-34,w-16,20,8);fs("#e07856",4);
+  for(let i=0;i<6;i++)line(x+30+i*(w-60)/5,y+h-30,x+30+i*(w-60)/5,y+h-19,"#b8552f",3.4)}
+ else if(o.type==="cooler"){
+  pathRR(x+6,y+34,w-12,h-34,14);fs(CREAM,5);
+  pathRR(x+16,y-8,w-32,58,20);fs("rgba(93,190,240,.9)",5);
+  ell(x+w/2-8,y+18,11,19,"rgba(255,255,255,.55)",0);
+  circ(x+w/2-15,y+62,7,BLU,3);circ(x+w/2+15,y+62,7,CORAL,3);
+  pathRR(x+18,y+h-38,w-36,20,5);fs("#e8e2d2",3.4);
+  for(let i=0;i<3;i++)pathRR(x+w-24,y+44+i*13,15,11,3),fs("#fff",2.6);
+  ctx.globalAlpha=.35;ell(x+w/2,y+h+8,34,9,"#7fd4f7",0);ctx.globalAlpha=1}
+ else if(o.type==="sofa"){
+  pathRR(x,y,w,h,30);fs("#2a9d8f",5);
+  pathRR(x+14,y+12,w-28,52,22);fs("#35b3a2",4);
+  const n=Math.max(2,Math.round(w/120));
+  for(let i=0;i<n;i++){const cx=x+26+i*(w-52)/n;
+   pathRR(cx,y+18,(w-52)/n-12,44,16);fs("#57c9ba",4);
+   pathRR(cx,y+72,(w-52)/n-12,h-104,16);fs(TEAL,4)}
+  pathRR(x+44,y+52,44,40,11);fs(YEL,4);star(x+66,y+72,10,CORAL,.4);
+  pathRR(x+w-92,y+52,44,40,11);fs(PNK,4);heart(x+w-70,y+72,10,CORAL);
+  pathRR(x-4,y+34,34,h-58,15);fs("#2a9d8f",5);
+  pathRR(x+w-30,y+34,34,h-58,15);fs("#2a9d8f",5)}
+ else if(o.type==="board"){
+  pathRR(x,y,w,h,14);fs(CREAM,6);
+  ctx.fillStyle=CORAL;ctx.font="900 27px sans-serif";ctx.fillText("摸鱼计划",x+w/2,y+40);
+  ctx.beginPath();ctx.moveTo(x+42,y+h-52);ctx.lineTo(x+110,y+h-82);
+  ctx.lineTo(x+168,y+h-62);ctx.lineTo(x+w-58,y+h-96);
+  ctx.strokeStyle=TEAL;ctx.lineWidth=6;ctx.lineJoin="round";ctx.stroke();
+  poly([[x+w-58,y+h-108],[x+w-38,y+h-90],[x+w-66,y+h-84]],TEAL,3);
+  for(let i=0;i<3;i++)line(x+42,y+h-34+i*0,x+150+((i*53)%70),y+h-34,"#cbbf9e",4);
+  for(let i=0;i<3;i++){ctx.save();ctx.translate(x+w-52-i*38,y+34);ctx.rotate((seed+i)*.6-.6);
+   pathRR(-15,-15,30,30,4);fs(["#ffe066","#ff8fab","#a7e8c5"][i],3);ctx.restore()}
+  circ(x+44,y+34,14,PNK,3.6);heart(x+44,y+34,8,CORAL);
+  pathRR(x+30,y+h-18,w-60,10,5);fs("#b8ab8a",3.4)}
+ else{ /* shelf */
+  pathRR(x,y,w,h,12);fs("#b07a45",5);
+  for(let rI=0;rI<3;rI++){const sy=y+12+rI*((h-30)/3);
+   pathRR(x+12,sy,w-24,(h-30)/3-7,6);fs("#8a5a33",3.4);
+   let bx=x+22;while(bx<x+w-44){const bw=12+hash2(bx,rI+Math.floor(seed*91))*10;
+    if(hash2(bx*3,rI)<.85){pathRR(bx,sy+6,bw,(h-30)/3-19,2);
+     fs(cols[Math.floor(hash2(bx,rI*7)*6)%6],2.6)}bx+=bw+5}}
+  circ(x+w-40,y+26,14,YEL,4);star(x+w-40,y+26,8,CORAL,AT*.7);
+  drawCup(x+40,y+24,.7,.1)}
+ if(o.hitAt!==undefined&&AT-o.hitAt<.3){
+  star(o.hitX-camX,o.hitY-camY,17*(1-(AT-o.hitAt)),YEL,AT*9)}
+ ctx.restore()}
 
 /* ---- 武器/掉落/粒子 ---- */
 function drawShot(sh,x,y){
@@ -903,19 +1228,20 @@ function draw(){ctx.save();ctx.clearRect(0,0,720,1280);
  ctx.textAlign="center";ctx.textBaseline="alphabetic";
  if(shake>0){ctx.translate(rnd(-shake,shake),rnd(-shake,shake));shake*=.85;if(shake<.3)shake=0}
  if(!G){ /* 大厅吸引场景 */
-  const camX=360,camY=560;drawFloor(camX,camY);drawProps(camX,camY);
-  const demo=[["kpi",150,300],["meeting",570,260],["change",120,1020],["printer",600,1060],["kpi",610,640]];
+  const camX=360,camY=560;drawFloor(camX,camY);drawFloorDecor(camX,camY);
+  for(const o of OBSTACLES)drawObstacle(o,camX,camY);
+  const demo=[["kpi",150,300],["meeting",570,260],["change",120,1020],["printer",600,1060],["kpi",610,640],["mail",470,150]];
   for(const[t,x,y]of demo){const e={type:t,r:ENEMIES[t].r,wob:AT*6+x,age:1,flash:0,slow:0};
    ENEMY_DRAW[t](e,x,y+Math.sin(AT*2+x)*8,Math.atan2(700-y,360-x))}
-  drawCat(360,790,1.02,Math.sin(AT*.7)>0?1:-1,true,undefined,undefined);
+  drawCat(330,935,1.02,Math.sin(AT*.7)>0?1:-1,true,undefined,undefined);
   drawShot({kind:"coffee",vx:420,vy:-260,spin:AT*7,evo:true},520+Math.sin(AT*1.7)*36,520+Math.cos(AT*2.3)*24);
   drawShot({kind:"stapler",vx:-520,vy:-180,spin:AT*9},190+Math.cos(AT*1.9)*30,560+Math.sin(AT*2.1)*22);
   for(let i=0;i<5;i++){const a=AT*2.4+i/5*Math.PI*2;
    drawShot({orbit:true,rot:a+Math.PI/2,key:["摸","鱼","C","V","⌘"][i],keyCol:i%2?YEL:CREAM},
-    360+Math.cos(a)*118,700+Math.sin(a)*66)}
+    330+Math.cos(a)*118,845+Math.sin(a)*66)}
   ctx.restore();return}
  const camX=G.px-360,camY=G.py-640,X=x=>x-camX,Y=y=>y-camY;
- drawFloor(camX,camY);drawProps(camX,camY);
+ drawFloor(camX,camY);drawFloorDecor(camX,camY);
  if(G.aura&&G.weapons.plant){const R=G.aura;
   const gr=ctx.createRadialGradient(360,640,R*.25,360,640,R);
   gr.addColorStop(0,"rgba(67,193,132,.05)");gr.addColorStop(.82,"rgba(67,193,132,.15)");
@@ -932,7 +1258,7 @@ function draw(){ctx.save();ctx.clearRect(0,0,720,1280);
   ctx.save();ctx.globalAlpha=.26;ctx.setLineDash([12,14]);ctx.lineDashOffset=AT*30;
   ctx.beginPath();ctx.arc(360,640,R,0,7);ctx.strokeStyle="#b8860b";ctx.lineWidth=3.6;ctx.stroke();
   ctx.restore()}
- if(G.weapons.coffee){const tg=nearest(G.px,G.py,620);
+ if(G.weapons.coffee){const tg=nearestVisible(G.px,G.py-60,620);
   if(tg){const tx=X(tg.x),ty=Y(tg.y)-34,rr=tg.r+17+Math.sin(AT*7)*3;
    ctx.save();ctx.strokeStyle=CORAL;ctx.lineWidth=4.4;ctx.lineCap="round";
    for(const[sx,sy]of[[-1,-1],[1,-1],[-1,1],[1,1]]){
@@ -944,8 +1270,9 @@ function draw(){ctx.save();ctx.clearRect(0,0,720,1280);
  const hurtAge=G.hurtAt!==undefined?AT-G.hurtAt:undefined;
  const lvlAge=G.lvlAt!==undefined?AT-G.lvlAt:undefined;
  for(const sh of G.shots)if(sh.y<G.py-6)drawShot(sh,X(sh.x),Y(sh.y));
- const ents=G.enemies.map(e=>({y:e.y,e})).concat([{y:G.py,player:true}]).sort((a,b)=>a.y-b.y);
+ const ents=G.enemies.map(e=>({y:e.y,e})).concat([{y:G.py,player:true}],OBSTACLES.map(o=>({y:o.y+o.h,o}))).sort((a,b)=>a.y-b.y);
  for(const it of ents){
+  if(it.o){drawObstacle(it.o,camX,camY);continue}
   if(it.player){
    if(G.evos.coffee||G.evos.keyboard){for(let i=0;i<6;i++){const a=AT*2.6+i/6*Math.PI*2;
      const ex=360+Math.cos(a)*62,ey=600+Math.sin(a)*52;
@@ -954,6 +1281,7 @@ function draw(){ctx.save();ctx.clearRect(0,0,720,1280);
   const e=it.e,x=X(e.x),y=Y(e.y);
   if(x<-130||x>850||y<-190||y>1420)continue;
   ENEMY_DRAW[e.type](e,x,y,Math.atan2(G.py-e.y,G.px-e.x));
+  if(e.event)star(x,y-e.r*2.9+Math.sin(AT*5)*4,11,YEL,AT*3);
   if(e.type==="printer"){pathRR(x-48,y-e.r*2.05,96,14,7);fs(CREAM,3.4);
    pathRR(x-45,y-e.r*2.05+3,90*Math.max(0,e.hp/e.maxHp),8,4);fs(CORAL,0)}}
  for(const sh of G.shots)if(sh.y>=G.py-6)drawShot(sh,X(sh.x),Y(sh.y));
@@ -965,6 +1293,42 @@ function draw(){ctx.save();ctx.clearRect(0,0,720,1280);
   ctx.globalAlpha=Math.min(1,n.t*2.4);ctx.lineWidth=6;ctx.strokeStyle=INK;
   const t=(n.crit?"暴击 ":"")+n.v;ctx.strokeText(t,X(n.x),Y(n.y));
   ctx.fillStyle=n.crit?CORAL:"#fff";ctx.fillText(t,X(n.x),Y(n.y));ctx.globalAlpha=1}
+ /* 下午茶空投 */
+ for(const d of G.drops){const x=X(d.x),y=Y(d.y);if(x<-120||x>840||y<-260||y>1400)continue;
+  const fall=d.landed?0:Math.max(0,1-d.age/1.15),cy=y-fall*fall*430;
+  gshadow(x,y+16,44-fall*18);
+  ctx.save();ctx.globalAlpha=.75+Math.sin(AT*5)*.25;
+  ctx.beginPath();ctx.ellipse(x,y+14,52+Math.sin(AT*5)*6,17,0,0,7);
+  ctx.strokeStyle="#ff8fab";ctx.lineWidth=5;ctx.setLineDash([12,9]);ctx.lineDashOffset=-AT*36;
+  ctx.stroke();ctx.setLineDash([]);ctx.restore();
+  if(!d.landed){ctx.save();ctx.translate(x,cy-96);ctx.rotate(Math.sin(AT*3)*.1);
+   ctx.beginPath();ctx.arc(0,0,62,Math.PI,0);ctx.closePath();fs("#ff8fab",5);
+   for(let i=-2;i<=2;i++){ctx.beginPath();ctx.arc(i*24,0,13,Math.PI,0);
+    ctx.strokeStyle=CREAM;ctx.lineWidth=4;ctx.stroke()}
+   line(-56,4,-24,78,INK,3.4);line(56,4,24,78,INK,3.4);line(0,-2,0,78,INK,3);
+   ctx.restore()}
+  ctx.save();ctx.translate(x,cy+(d.landed?Math.sin(AT*3.4)*3.5:0));
+  pathRR(-36,-52,72,56,11);fs("#e8a87c",5);
+  pathRR(-36,-52,72,17,9);fs(CORAL,4);
+  line(0,-52,0,4,CREAM,9);line(-36,-24,36,-24,"rgba(23,63,58,.3)",3.4);
+  drawCup(0,-30,.92,Math.sin(AT*3.4)*.12);
+  heart(24,-46,9,PNK);star(-25,-44,8,YEL,AT*2.6);ctx.restore();
+  if(d.landed){ctx.fillStyle=INK;ctx.font="900 20px sans-serif";
+   ctx.lineWidth=5;ctx.strokeStyle=CREAM;ctx.strokeText("下午茶",x,y+52);ctx.fillText("下午茶",x,y+52)}}
+ /* 连退浮字 */
+ if(G.combo>=10){const pop=1+Math.sin(AT*10)*.05;
+  ctx.save();ctx.translate(360,470);ctx.scale(pop,pop);ctx.rotate(-.04);
+  ctx.font="900 40px sans-serif";ctx.lineWidth=8;ctx.strokeStyle=INK;
+  ctx.strokeText(G.combo+" 连退！",0,0);ctx.fillStyle=YEL;ctx.fillText(G.combo+" 连退！",0,0);ctx.restore()}
+ /* 波次横幅 */
+ if(G.banner){const b=G.banner,p=2.1-b.t;
+  const a=p<.25?p/.25:b.t<.5?b.t/.5:1,sc=p<.25?.7+.3*(p/.25):1;
+  ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,a));ctx.translate(360,430);ctx.scale(sc,sc);
+  ctx.rotate(-.025);pathRR(-252,-58,504,116,26);fs("rgba(255,253,244,.95)",5);
+  pathRR(-252,-58,504,26,13);fs(CORAL,0);
+  ctx.fillStyle=INK;ctx.font="900 47px sans-serif";ctx.fillText(b.main,0,16);
+  if(b.sub){ctx.fillStyle="#0e8f83";ctx.font="900 24px sans-serif";ctx.fillText(b.sub,0,48)}
+  ctx.restore()}
  /* Boss 血条 */
  const boss=G.enemies.find(e=>e.type==="boss"&&!e.dead);
  if(boss){pathRR(110,148,500,54,16);fs("rgba(255,253,244,.94)",4.4);
@@ -990,14 +1354,16 @@ function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;AT+=dt;update
 /* 输入 */
 function pos(ev){const r=cv.getBoundingClientRect();
  return{x:(ev.clientX-r.left)/r.width*720,y:(ev.clientY-r.top)/r.height*1280}}
-cv.addEventListener("pointerdown",ev=>{if(!G||G.paused)return;const p=pos(ev);
+cv.addEventListener("pointerdown",ev=>{audioInit();if(!G||G.paused)return;const p=pos(ev);
  G.joy={sx:p.x,sy:p.y,dx:0,dy:0};cv.setPointerCapture(ev.pointerId)});
 cv.addEventListener("pointermove",ev=>{if(!G||!G.joy)return;const p=pos(ev);
  let dx=(p.x-G.joy.sx)/60,dy=(p.y-G.joy.sy)/60;const l=Math.hypot(dx,dy);
  if(l>1){dx/=l;dy/=l}G.joy.dx=dx;G.joy.dy=dy});
 const endJoy=()=>{if(G)G.joy=null};
 cv.addEventListener("pointerup",endJoy);cv.addEventListener("pointercancel",endJoy);
-addEventListener("keydown",e=>{if(G)G.keys[e.key.toLowerCase()]=true});
+addEventListener("keydown",e=>{if(G)G.keys[e.key.toLowerCase()]=true;
+ if(G&&G.paused&&["1","2","3"].includes(e.key)){
+  const b=document.querySelectorAll(".choice")[+e.key-1];if(b)b.click()}});
 addEventListener("keyup",e=>{if(G)G.keys[e.key.toLowerCase()]=false});
 renderLobby();requestAnimationFrame(loop);
 }
