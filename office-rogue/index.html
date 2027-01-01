@@ -572,7 +572,7 @@ function newGame(){const m=save.meta,L=LEVELS[save.level];
  G={t:0,level:save.level,night:save.level===NIGHT_IDX||save.mode==="night",dungeon:save.level===NIGHT_IDX,wave:1,waveT:0,spawnT:0,eliteDone:false,over:false,paused:false,revived:false,rerolls:2,doubled:false,
   px:720,py:1120,vx:0,vy:0,hp:CFG.player.hp+(m.hp||0)*8,lv:1,xp:0,kills:0,files:0,coins:0,
   weapons:{coffee:1},evos:{},passives:{},timers:{},enemies:[],shots:[],gems:[],parts:[],nums:[],drops:[],combo:0,comboT:0,banner:null,joy:null,keys:{},
-  zone:null,zoneT:0,zoneCd:{},memeT:38,skillCd:0,burstT:0,freezeT:0,shieldT:0,robotA:0,blockedToast:false};
+  zone:null,zoneT:0,zoneCd:{},memeT:38,skillCd:0,burstT:0,freezeT:0,shieldT:0,robotA:0,robot:null,robotPos:null,blockedToast:false};
  G.maxHp=G.hp;G.dmgMul=1+(m.dmg||0)*.03;G.speedMul=1+(m.speed||0)*.02;G.xpMul=1+(m.xp||0)*.04;
  document.body.classList.add("inGame");
  $("lobby").classList.add("hidden");$("over").classList.add("hidden");$("hud").classList.remove("hidden");
@@ -730,6 +730,19 @@ function fireWeapons(dt){const s=stats();
   if(id==="plant"){const R=130+lv*14;G.aura=R;
    if(Math.random()<.5){const a=rnd(0,6.28);pushPart({kind:"leaf",x:G.px+Math.cos(a)*R*rnd(.3,1),y:G.py+Math.sin(a)*R*rnd(.3,1)-20,vx:rnd(-30,30),vy:rnd(-70,-25),t:rnd(.7,1.2),r:rnd(6,11),rot:rnd(0,6),c:Math.random()<.5?"#43c184":"#a7e8c5",g:60,flutter:1})}
    if(G.timers[id]<=0)for(const e of G.enemies)if(!e.dead&&Math.hypot(e.x-G.px,e.y-G.py)<R+e.r&&losClear(G.px,G.py,e.x,e.y,0)){e.slow=1;hit(e,dmg,"plant")}}
+  if(id==="robot"){/* 独立实体：自身位置+速度朝轨道点平滑追赶，每帧更新（不受攻击CD门控） */
+   G.robotA+=dt*1.35;const R=210+lv*22;
+   const tx=G.px+Math.cos(G.robotA)*R,ty=G.py+Math.sin(G.robotA)*R*.78;
+   if(!G.robot)G.robot={x:tx,y:ty,vx:0,vy:0};
+   const rb=G.robot,dx=tx-rb.x,dy=ty-rb.y,dist=Math.hypot(dx,dy);
+   const maxSp=dist>600?800:dist>300?640:540; /* 玩家移速255+轨道切向约370，机器人上限须更高才能跟上；远距离加速追赶但不瞬移 */
+   const want=dist>1?Math.min(maxSp,dist*6):0;
+   const dvx=dist>1?dx/dist*want:0,dvy=dist>1?dy/dist*want:0;
+   const k=Math.min(1,dt*8);rb.vx+=(dvx-rb.vx)*k;rb.vy+=(dvy-rb.vy)*k;
+   rb.x+=rb.vx*dt;rb.y+=rb.vy*dt;
+   const rp={x:rb.x,y:rb.y};resolveObstacles(rp,30);rb.x=rp.x;rb.y=rp.y;G.robotPos=rp;
+   if(Math.random()<.4)pushPart({x:rp.x+rnd(-18,18),y:rp.y+14,vx:rnd(-30,30),vy:rnd(-50,-10),t:.4,c:"#bfe9ff",r:rnd(3,6),g:-40});
+   for(const g of G.gems)if(Math.hypot(g.x-rp.x,g.y-rp.y)<120){g.x+=(rp.x-g.x)*dt*5;g.y+=(rp.y-g.y)*dt*5}}
   if(G.timers[id]>0)continue;
   if(id==="coffee"){const n=evo?3:1+Math.floor(lv/3);
    if(!nearest(G.px,G.py-60,620))retry=true;else{G.atkAt=AT;sfx("shoot");
@@ -764,12 +777,8 @@ function fireWeapons(dt){const s=stats();
      const d=Math.abs((ey-(G.py-80))*en.x-(ex-G.px)*en.y+ex*(G.py-80)-ey*G.px)/Math.max(1,Math.hypot(ey-(G.py-80),ex-G.px));
      const along=(en.x-G.px)*(ex-G.px)+(en.y-(G.py-80))*(ey-(G.py-80));
      if(d<44+lv*6&&along>0&&losClear(G.px,G.py-80,en.x,en.y,2))hit(en,dmg,"wifi")}}}
-  if(id==="robot"){G.robotA+=dt*1.15;const R=210+lv*22;
-   const rx=G.px+Math.cos(G.robotA)*R,ry=G.py+Math.sin(G.robotA)*R*.78;
-   const rp={x:rx,y:ry};resolveObstacles(rp,30);G.robotPos=rp;
-   if(Math.random()<.4)pushPart({x:rp.x+rnd(-18,18),y:rp.y+14,vx:rnd(-30,30),vy:rnd(-50,-10),t:.4,c:"#bfe9ff",r:rnd(3,6),g:-40});
-   for(const g of G.gems)if(Math.hypot(g.x-rp.x,g.y-rp.y)<120){g.x+=(rp.x-g.x)*dt*5;g.y+=(rp.y-g.y)*dt*5}
-   if(G.timers[id]<=0)for(const e of G.enemies)
+  if(id==="robot"&&G.robotPos){const rp=G.robotPos;
+   for(const e of G.enemies)
     if(!e.dead&&Math.hypot(e.x-rp.x,e.y-rp.y)<e.r+38&&losClear(rp.x,rp.y,e.x,e.y,0))hit(e,dmg,"keyboard")}
   G.timers[id]=retry?.18:w.cd/s.haste}}
 function gainXp(n){G.xp+=n*stats().xpMul;
