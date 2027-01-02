@@ -748,6 +748,47 @@ body:not(.day) .sheetHead{border-bottom-color:rgba(255,224,102,.2)}
 .setRow input[type=range]{height:29px}
 .redeemBox{margin-top:11px;padding:12px}
 #settings .btn{margin-top:12px}
+
+/* v27 TapTap胶囊避让：宿主环境顶部预留胶囊带，网页版保持原位对称 */
+:root{--capTop:10px}
+body.tapEnv{--capTop:56px}
+#modeBtn{top:calc(var(--capTop) + env(safe-area-inset-top))}
+body:not(.inGame) #setBtn,body:not(.inGame) #sndBtn{top:calc(var(--capTop) + env(safe-area-inset-top))}
+body.inGame #pauseBtn{top:calc(var(--capTop) + env(safe-area-inset-top))}
+#lobby{padding-top:calc(52px + var(--capTop) + env(safe-area-inset-top))}
+#hud{padding-top:calc(38px + var(--capTop) + env(safe-area-inset-top))}
+#toast{top:calc(186px + var(--capTop) + env(safe-area-inset-top))}
+body.inGame #toast{top:calc(208px + var(--capTop) + env(safe-area-inset-top))}
+#tutSkip{top:calc(138px + var(--capTop) + env(safe-area-inset-top))}
+#zoneHud{top:calc(108px + var(--capTop) + env(safe-area-inset-top))}
+@media (max-height:700px){#lobby{padding-top:calc(48px + var(--capTop) + env(safe-area-inset-top))}}
+/* v27 退出游戏 */
+#exitGameBtn{width:100%;margin-top:10px;background:linear-gradient(180deg,#ff8a70,#ff5d47 58%,#e84a35);color:#fff}
+#exitConfirm{margin-top:10px;background:#fff0ec;border:2px solid rgba(255,93,71,.85);border-radius:16px;padding:12px 14px;font-size:14px;font-weight:700;line-height:1.55}
+#exitConfirm .row2{display:flex;gap:10px;margin-top:10px}
+#exitConfirm .btn{flex:1;margin-top:0!important}
+#exitConfirm .btn.danger{background:#ff5d47;color:#fff}
+#exitConfirm .btn.alt2{background:#fff;color:#173f3a}
+
+/* v27 隐藏副本专属夜色紫金：与正常关卡(奶油/选中金黄/锁定灰蓝)明显区分 */
+.levelCard.nightCard{background:linear-gradient(135deg,#3b2a6e,#241a4d 55%,#171233);color:#ffe9a8;
+ border:2px solid rgba(245,185,33,.75);
+ box-shadow:0 3px 0 rgba(23,18,51,.85),0 10px 22px rgba(59,42,110,.45),inset 0 1.5px 0 rgba(255,233,168,.35)}
+.levelCard.nightCard small{color:#c9b8ff}
+.levelCard.nightCard .stars{color:#ffd23f}
+.levelCard.nightCard::before{background:linear-gradient(180deg,#ffe9a8,#f5b921)}
+.levelCard.nightCard:hover{filter:brightness(1.12)}
+.levelCard.nightCard:active{transform:translateY(2px) scale(.99);filter:brightness(1.2);
+ box-shadow:0 1px 0 rgba(23,18,51,.85),0 6px 16px rgba(59,42,110,.5),inset 0 1.5px 0 rgba(255,233,168,.4)}
+.levelCard.nightCard.sel{background:linear-gradient(135deg,#5b3fa8,#3b2a6e 55%,#241a4d);color:#fff3c4;
+ border-color:#ffd23f;outline:2.5px solid #ffd23f;outline-offset:1px;
+ box-shadow:0 3px 0 rgba(23,18,51,.9),0 0 22px rgba(245,185,33,.55),0 12px 26px rgba(59,42,110,.55),inset 0 1.5px 0 rgba(255,243,196,.5)}
+.levelCard.nightCard.sel small{color:#e2d4ff}
+.levelCard.nightCard.sel::after{color:#ffd23f;border-color:#ffd23f;background:rgba(36,26,77,.55)}
+.levelCard.nightCard.lock{background:linear-gradient(135deg,#2e2752,#1d1838);color:#9d8fd0;
+ border-color:rgba(157,143,208,.5);box-shadow:0 3px 0 rgba(15,12,34,.85)}
+.levelCard.nightCard.lock small{color:#7e72ad}
+.levelCard.nightCard.lock .stars{color:#6b5fa3}
 </style></head><body>
 <div id="wrap">
 <canvas id="cv" width="720" height="1280"></canvas>
@@ -770,6 +811,9 @@ body:not(.day) .sheetHead{border-bottom-color:rgba(255,224,102,.2)}
   <div id="quitConfirm" class="hidden"><span id="quitText"></span>
    <div class="row2"><button class="btn danger" id="quitYes">确认退出</button><button class="btn alt2" id="quitNo">再想想</button></div></div>
  </div>
+ <button class="btn" id="exitGameBtn">🚪 退出游戏</button>
+ <div id="exitConfirm" class="hidden"><span id="exitText">确定退出游戏吗？存档已保存，战斗中已获得的金币会保留到账。</span>
+  <div class="row2"><button class="btn danger" id="exitYes">确认退出</button><button class="btn alt2" id="exitNo">再想想</button></div></div>
  <div class="setRow"><span>🎵 背景音乐<small>大厅摸鱼调 · 战斗紧张版</small></span><button class="switch" id="musicSwitch" aria-label="背景音乐开关"><i></i></button></div>
  <div class="setRow"><span>🔊 游戏音效<small>攻击 / 升级 / 受伤 / Boss</small></span><button class="switch" id="sfxSwitch" aria-label="游戏音效开关"><i></i></button></div>
  <div class="setRow volRow"><div class="volHead"><span>🎵 音乐音量</span><span class="volVal" id="musicVolVal">70%</span></div><input type="range" id="musicVol" min="0" max="100" step="1" aria-label="音乐音量"><div class="volScale"><span>🔇 0%</span><span>拖动调整</span><span>100% 🔊</span></div></div>
@@ -1253,7 +1297,7 @@ let AC=null,sndOn=save.snd!==false,musicOn=save.music!==false;const sfxLast={};
 save.musicVol=typeof save.musicVol==="number"?save.musicVol:.7;
 save.sfxVol=typeof save.sfxVol==="number"?save.sfxVol:.9;
 let musicGain=null,sfxGain=null,bgmTimer=null,bgmStep=0,bgmNext=0,bgmMode="lobby",audioUnlocked=false,bgmPaused=false;
-function audioInit(){if(AC){if(AC.state==="suspended")AC.resume();audioUnlocked=true;bgmStart();return}
+function audioInit(){if(AC){if(AC.state==="suspended"&&!bgHidden)AC.resume();audioUnlocked=true;bgmStart();return}
  try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
  musicGain=AC.createGain();musicGain.gain.value=musicOn?save.musicVol*.55:0;musicGain.connect(AC.destination);
  sfxGain=AC.createGain();sfxGain.gain.value=sndOn?save.sfxVol:0;sfxGain.connect(AC.destination);
@@ -1282,13 +1326,12 @@ function bgmStart(){if(!AC||bgmTimer)return;bgmNext=AC.currentTime+.06;bgmTimer=
 function setBgmMode(m){if(bgmMode!==m){bgmMode=m;bgmStep=0;if(AC)bgmNext=Math.min(bgmNext,AC.currentTime+.08)}}
 function applyAudioSettings(){sndOn=save.snd!==false;musicOn=save.music!==false;
  if(musicGain)musicGain.gain.setTargetAtTime(musicOn&&!bgmPaused?save.musicVol*.55:0,AC.currentTime,.03);
- if(sfxGain)sfxGain.gain.setTargetAtTime(sndOn?save.sfxVol:0,AC.currentTime,.03);
+ if(sfxGain)sfxGain.gain.setTargetAtTime(sndOn&&!bgHidden?save.sfxVol:0,AC.currentTime,.03);
  const ms=$("musicSwitch"),ss=$("sfxSwitch");if(ms)ms.classList.toggle("on",musicOn);if(ss)ss.classList.toggle("on",sndOn);
  const mv=$("musicVol"),sv=$("sfxVol");if(mv){mv.value=Math.round(save.musicVol*100);$("musicVolVal").textContent=mv.value+"%"}
  if(sv){sv.value=Math.round(save.sfxVol*100);$("sfxVolVal").textContent=sv.value+"%"}
  sndBtn.textContent=sndOn?"🔊":"🔇";persist()}
 document.addEventListener("pointerdown",()=>audioInit(),{capture:true});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&AC&&AC.state==="suspended")AC.resume()});
 function tone(f0,f1,dur,type,vol,delay){if(!AC||!sndOn)return;const t=AC.currentTime+(delay||0);
  const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";
  o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);
@@ -1301,7 +1344,7 @@ function noiseSfx(dur,vol,fc,delay){if(!AC||!sndOn)return;const t=AC.currentTime
  const f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=fc||1200;
  const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
  src.connect(f).connect(g).connect(sfxGain||AC.destination);src.start(t)}
-function sfx(name){if(!sndOn)return;const now=performance.now();
+function sfx(name){if(!sndOn||bgHidden)return;const now=performance.now();
  const gap={hit:70,shoot:120,pickup:45}[name]||0;
  if(gap&&now-(sfxLast[name]||0)<gap)return;sfxLast[name]=now;audioInit();if(!AC)return;
  if(name==="shoot")noiseSfx(.07,.05,2400);
@@ -1325,7 +1368,7 @@ let pauseOpen=false,pauseWasPaused=false;
 function openSettings(inGamePause){
  audioInit();applyAudioSettings();redeemRefresh();
  $("pauseActs").classList.toggle("hidden",!inGamePause);
- $("quitConfirm").classList.add("hidden");
+ $("quitConfirm").classList.add("hidden");$("exitConfirm").classList.add("hidden");
  $("settingsTitle").textContent=inGamePause?"⏸ 已暂停":"⚙️ 设置";
  $("settingsSub").textContent=inGamePause?"怪物、计时和音乐都停住了 · 调好再继续":"音乐音效开关与音量，自动保存 · 兑换码在下方";
  $("settingsClose").textContent=inGamePause?"▶ 继续游戏":"完成";
@@ -1378,6 +1421,78 @@ $("sfxSwitch").onclick=()=>{audioInit();save.snd=!(save.snd!==false);applyAudioS
 $("musicVol").oninput=e=>{audioInit();save.musicVol=e.target.value/100;if(save.musicVol>0)save.music=true;applyAudioSettings()};
 $("sfxVol").oninput=e=>{audioInit();save.sfxVol=e.target.value/100;if(save.sfxVol>0)save.snd=true;applyAudioSettings()};
 applyAudioSettings();
+/* ===== v27 TapTap宿主：胶囊避让 / 真退出 / 后台暂停静音 =====
+   退出API：官方文档未检索到退出页，按小游戏通用命名做功能检测链，
+   exitMiniProgram({isFullExit:true}) 优先（完全关闭，下次冷启），
+   失败逐个降级，最后提示点右上角胶囊 ◎ 关闭。需真机确认宿主实际暴露的方法。 */
+let tapEnvFound=false,bgHidden=false,bgAutoPaused=false,bgWasPaused=false,exitTried=[];
+function detectTapEnv(){
+ if(tapEnvFound)return true;
+ const forced=/[?&]taptap=1/.test(location.search);
+ if(!window.tap&&!forced)return false;
+ tapEnvFound=true;document.body.classList.add("tapEnv");
+ try{ /* 宿主若提供胶囊位置API，按胶囊底部精确避让 */
+  if(window.tap&&typeof tap.getMenuButtonBoundingClientRect==="function"){
+   const r=tap.getMenuButtonBoundingClientRect();
+   if(r&&r.bottom)document.documentElement.style.setProperty("--capTop",
+    Math.max(48,Math.min(88,Math.round(r.bottom)+8))+"px");
+  }}catch(e){}
+ try{ /* 宿主生命周期：切后台/回前台 */
+  if(window.tap&&typeof tap.onHide==="function")tap.onHide(()=>onAppHide());
+  if(window.tap&&typeof tap.onShow==="function")tap.onShow(()=>onAppShow());
+ }catch(e){}
+ return true}
+detectTapEnv();
+let _tapPoll=0;const _tapIv=setInterval(()=>{if(detectTapEnv()||++_tapPoll>20)clearInterval(_tapIv)},250);
+function silenceAll(){bgmPaused=true;
+ if(musicGain){musicGain.gain.cancelScheduledValues(AC.currentTime);musicGain.gain.value=0}
+ if(sfxGain){sfxGain.gain.cancelScheduledValues(AC.currentTime);sfxGain.gain.value=0}
+ if(AC&&AC.state==="running")AC.suspend()}
+function onAppHide(){ /* 返回/切后台：暂停+静音兜底，声音不再后台一直响 */
+ if(bgHidden)return;bgHidden=true;persist();silenceAll();
+ if(G&&!G.over){
+  if(pauseOpen){G.paused=true}
+  else if(_adPending||!$("levelup").classList.contains("hidden")||!$("ad").classList.contains("hidden")){
+   bgWasPaused=!!G.paused;bgAutoPaused=true;G.paused=true;G.joy=null;G.keys={}}
+  else openPause(); /* 回前台停在暂停面板，防偷袭，玩家点继续才恢复 */
+ }}
+function onAppShow(){
+ if(!bgHidden||document.hidden)return;bgHidden=false;
+ if(AC&&audioUnlocked&&AC.state==="suspended")AC.resume();
+ if(pauseOpen){applyAudioSettings();return} /* 暂停面板开着：BGM仍停，等玩家点继续 */
+ bgmPaused=false;if(AC)bgmNext=Math.max(bgmNext,AC.currentTime+.06);
+ applyAudioSettings();
+ if(bgAutoPaused){bgAutoPaused=false;if(G&&!G.over)G.paused=bgWasPaused}}
+document.addEventListener("visibilitychange",()=>{document.hidden?onAppHide():onAppShow()});
+addEventListener("pagehide",onAppHide);
+addEventListener("pageshow",onAppShow);
+addEventListener("blur",onAppHide);
+addEventListener("focus",onAppShow);
+function exitGame(){
+ if(G&&!G.over)settleQuitCoins(); /* 已得金币保留到账再退 */
+ persist();silenceAll();
+ const failAll=()=>{exitTried.push("none");
+  $("exitText").textContent="宿主没有响应退出，请点右上角胶囊的 ◎ 关闭小游戏。存档和金币都已保存。";
+  $("exitConfirm").classList.remove("hidden");toast("请点右上角 ◎ 关闭小游戏")};
+ const names=["exitMiniProgram","closeMiniProgram","exit","quit"];
+ let i=0;
+ const tryNext=()=>{
+  while(i<names.length&&!(window.tap&&typeof tap[names[i]]==="function"))i++;
+  if(i>=names.length){try{window.close()}catch(e){} setTimeout(failAll,600);return}
+  const name=names[i++];exitTried.push(name);
+  let settled=false;
+  const onFail=()=>{if(!settled){settled=true;tryNext()}};
+  try{
+   const r=tap[name]({isFullExit:true,success:()=>{settled=true},fail:onFail});
+   if(r&&typeof r.catch==="function")r.catch(onFail);
+   /* 调用成功宿主会直接关掉页面；若3秒后还在，视为没退成继续降级 */
+   setTimeout(()=>{if(!settled){settled=true;tryNext()}},3000);
+  }catch(e){onFail()}
+ };
+ tryNext()}
+$("exitGameBtn").onclick=()=>{$("exitConfirm").classList.remove("hidden");sfx("hurt")};
+$("exitNo").onclick=()=>{$("exitConfirm").classList.add("hidden")};
+$("exitYes").onclick=exitGame;
 /* ===== v22 兑换码系统（活动拉新预留）=====
    ming 后续加码只改下面这张表：码 -> {desc:奖励说明, coins:金币, skinFrag:皮肤碎片}
    例： "NEWCODE2027":{desc:"金币+200",coins:200}
@@ -1452,7 +1567,9 @@ function charPortrait(c){
  <circle cx="33" cy="41" r="2.6" fill="#12262e"/><circle cx="47" cy="41" r="2.6" fill="#12262e"/>
  <circle cx="33" cy="42" r="7" fill="none" stroke="#12262e" stroke-width="2.4"/><circle cx="47" cy="42" r="7" fill="none" stroke="#12262e" stroke-width="2.4"/>
  <path d="M35 51q5 3 10 0" fill="none" stroke="#12262e" stroke-width="2.6" stroke-linecap="round"/>${acc}</svg>`}
-function renderLobby(){const mq=$("memeQuote");if(mq)mq.textContent="💬 "+MEMES.quotes[new Date().getDate()%MEMES.quotes.length];$("coins").textContent=`🪙 金币 ${save.coins}`;
+function renderLobby(){const _scrolls={};document.querySelectorAll(".tabPage").forEach(pg=>_scrolls[pg.dataset.page]=pg.scrollTop);
+ if(save.mode==="day"&&save.level===NIGHT_IDX)save.level=Math.min(save.unlocked-1,NIGHT_IDX-1); /* 白天隐藏副本不显示，选中退回普通章 */
+ const mq=$("memeQuote");if(mq)mq.textContent="💬 "+MEMES.quotes[new Date().getDate()%MEMES.quotes.length];$("coins").textContent=`🪙 金币 ${save.coins}`;
  $("stars").textContent=`★ ${Object.values(save.stars).reduce((a,b)=>a+b,0)}/${LEVELS.length*3} · 已解锁 ${save.unlocked} 章`;
  const CL=LEVELS[save.level],CS=SKILLS[save.skill];
  $("startSub").textContent=COMPANIES[save.company].icon+" "+COMPANIES[save.company].name+" · "+(save.level===NIGHT_IDX?"隐藏副本 "+CL.name:`第${save.level+1}章 ${CL.name}`)+` · ${CHARACTERS[save.char].name} · ${save.mode==="day"&&save.level!==NIGHT_IDX?"白天":"夜班 奖励+25%"}`;
@@ -1476,7 +1593,8 @@ function renderLobby(){const mq=$("memeQuote");if(mq)mq.textContent="💬 "+MEME
    else return toast(c.unlock)}
   save.char=id;persist();renderLobby();toast("出战角色："+c.name)});
  $("levels").innerHTML=LEVELS.map((L,i)=>{const st=save.stars[i]||0;
-  if(L.night){const lock=!nightUnlocked();
+  if(L.night){if(save.mode!=="night")return ""; /* v27 隐藏副本白天不显示，夜晚才出现 */
+   const lock=!nightUnlocked();
    return `<button class="levelCard nightCard ${i===save.level?"sel":""} ${lock?"lock":""}" data-level="${i}">${lock?"🔒":"🌙 隐藏副本"} ${L.name} <span class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</span><small>${lock?"通关第1章后，夜晚触发加班剧情解锁":L.sub+" · "+L.waves+"波 · 夜班敌血+10%伤+5%速+5% 奖励+25%"}</small></button>`}
   const lock=i>=save.unlocked;
   return `<button class="levelCard ${i===save.level?"sel":""} ${lock?"lock":""}" data-level="${i}">${lock?"🔒 ":""}${L.name} <span class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</span><small>第${i+1}章 · ${L.sub} · ${L.waves}波</small></button>`}).join("");
@@ -1529,7 +1647,8 @@ function renderLobby(){const mq=$("memeQuote");if(mq)mq.textContent="💬 "+MEME
  $("meta").innerHTML=Object.entries(META).map(([k,m])=>{const lv=save.meta[k]||0,cost=40*(lv+1)*(lv+1);
   return `<button data-meta="${k}">${m.name} Lv.${lv}<br>${m.desc}<br>${lv>=10?"MAX":cost+"金币"}</button>`}).join("");
  document.querySelectorAll("[data-meta]").forEach(b=>b.onclick=()=>{const k=b.dataset.meta,lv=save.meta[k]||0,cost=40*(lv+1)*(lv+1);
-  if(lv<10&&save.coins>=cost){save.coins-=cost;save.meta[k]=lv+1;persist();renderLobby()}else toast("金币不够啦")})}
+  if(lv<10&&save.coins>=cost){save.coins-=cost;save.meta[k]=lv+1;persist();renderLobby()}else toast("金币不够啦")});
+ document.querySelectorAll(".tabPage").forEach(pg=>{if(_scrolls[pg.dataset.page])pg.scrollTop=_scrolls[pg.dataset.page]})} /* v27 选择后保持滚动位置，不跳回顶部 */
 function newGame(){const m=save.meta,L=LEVELS[save.level];
  G={t:0,company:save.company,level:save.level,night:save.level===NIGHT_IDX||save.mode==="night",dungeon:save.level===NIGHT_IDX,wave:1,waveT:0,spawnT:0,eliteDone:false /* spawnT=0但刷怪被t>=3门控，3秒一到首刷 */,over:false,paused:false,revived:false,char:save.char,refreshFree:1,refreshAd:3,refreshTier:0,branches:{},pool:newPoolState(),zonesFx:[],pendingFx:[],overShield:0,awakenCd:0,badgeStacks:0,badgeShotN:0,robotPatrol:null,robotRamT:0,thermosT:0,stillZoneT:0,invisible:false,doubled:false,settled:false,
   px:720,py:1120,spawnX:720,spawnY:1120,vx:0,vy:0,hp:CFG.player.hp+(m.hp||0)*8+(save.char==="wellness"?35:0),lv:1,xp:0,kills:0,files:0,coins:0,
@@ -2010,10 +2129,11 @@ function fakeAdSim(cb){const g=G;$("ad").classList.remove("hidden");let n=3;$("a
    回调只认发起时的对局；恢复发起前暂停态（三选一/结算界面不被误恢复） */
 function showRewardAd(cb){const g=G,wasPaused=!!G.paused;G.paused=true;
  const ad=initRewardAd();
- if(!ad){fakeAdSim(()=>{if(G===g){G.paused=wasPaused;cb(true)}});return}
+ if(!ad){fakeAdSim(()=>{if(G===g){if(bgHidden){bgWasPaused=wasPaused;bgAutoPaused=true;G.paused=true}else G.paused=wasPaused;cb(true)}});return}
  let done=false;
  const finish=ok=>{if(done)return;done=true;_adPending=null;
-  if(G===g){G.paused=wasPaused;cb(ok)}};
+  if(G===g){if(bgHidden){bgWasPaused=wasPaused;bgAutoPaused=true;G.paused=true}
+   else G.paused=wasPaused;cb(ok)}};
  _adPending=ok=>finish(ok);
  ad.show().catch(()=>ad.load().then(()=>ad.show()))
   .catch(()=>{toast("暂无广告，请稍后再试");finish(false)});
@@ -3443,7 +3563,7 @@ addEventListener("keydown",e=>{if(G)G.keys[e.key.toLowerCase()]=true;
 addEventListener("keyup",e=>{if(G)G.keys[e.key.toLowerCase()]=false});
 renderLobby();requestAnimationFrame(loop);
 window.__officeTest={get G(){return G},set G(v){G=v},get save(){return save},P0,bossVuln,OBSTACLES,ZONES,LEVELS,CHAR_SKINS,WEAPON_SKINS,CHARACTERS,charUnlocked,charDmgMul,charHealMul,charFreezeRadius,healPlayer,applyMode,
- resolveObstacles,losClear,segRectT,spawnGhost,newGame,update,draw,fireWeapons,stats,renderLobby,endGame,showChoices,audioInit,setBgmMode,applyAudioSettings,getAudioState:()=>({ctx:AC?AC.state:null,musicOn,sndOn,bgmMode,bgmStep,musicVol:save.musicVol,sfxVol:save.sfxVol,musicGain:musicGain?musicGain.gain.value:null,sfxGain:sfxGain?sfxGain.gain.value:null,timer:!!bgmTimer}),drawChoices,spawnBoss,spawn,hurt,hit,enemyWaypoint,findPath,applyKnock,waveCfg,charKnockMul,charXpMul,charZoneMul,CHAR_CARDS,CHAR_AFFINITY,charAffinityMul,charDmgMul,choicePool,applyChoice,tutNext,tutEnd,WEAPON_CARDS,WEAPON_BRANCHES,CHAR_AWAKEN,SYNERGIES,activeSynergies,buildChoicePool,drawChoicePicks,CHAR_WEAPON,GAME_EVENTS,triggerEvent,ENEMIES,showRewardAd,initRewardAd,COMPANIES,RANKS,rankOf,companyUnlocked,gainRankXp,REDEEM_CODES,redeemCode,openPause,closeSettings,quitToLobby,settleQuitCoins,get pauseOpen(){return pauseOpen}};
+ resolveObstacles,losClear,segRectT,spawnGhost,newGame,update,draw,fireWeapons,stats,renderLobby,endGame,showChoices,audioInit,setBgmMode,applyAudioSettings,getAudioState:()=>({ctx:AC?AC.state:null,musicOn,sndOn,bgmMode,bgmStep,musicVol:save.musicVol,sfxVol:save.sfxVol,musicGain:musicGain?musicGain.gain.value:null,sfxGain:sfxGain?sfxGain.gain.value:null,timer:!!bgmTimer}),drawChoices,spawnBoss,spawn,hurt,hit,enemyWaypoint,findPath,applyKnock,waveCfg,charKnockMul,charXpMul,charZoneMul,CHAR_CARDS,CHAR_AFFINITY,charAffinityMul,charDmgMul,choicePool,applyChoice,tutNext,tutEnd,WEAPON_CARDS,WEAPON_BRANCHES,CHAR_AWAKEN,SYNERGIES,activeSynergies,buildChoicePool,drawChoicePicks,CHAR_WEAPON,GAME_EVENTS,triggerEvent,ENEMIES,showRewardAd,initRewardAd,COMPANIES,RANKS,rankOf,companyUnlocked,gainRankXp,REDEEM_CODES,redeemCode,openPause,closeSettings,quitToLobby,settleQuitCoins,exitGame,onAppHide,onAppShow,detectTapEnv,get bgHidden(){return bgHidden},get exitTried(){return exitTried},get pauseOpen(){return pauseOpen}};
 }
 
 </script>
