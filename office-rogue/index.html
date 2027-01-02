@@ -326,6 +326,44 @@ body.inGame #toast{top:174px} /* 躲HUD+Boss血条 */
 #tutorial .tutStep{position:absolute;right:12px;top:8px;font-size:11px;color:#ffd23f;font-weight:900}
 #tutSkip{position:absolute;right:14px;top:104px;z-index:29;pointer-events:auto;background:#ff5d47;color:#fff;
  border:3px solid #12262e;border-radius:99px;padding:8px 18px;font-size:15px;font-weight:900;cursor:pointer}
+
+/* ===== v20.1 TapTap容器适配：长屏铺满/安全区/胶囊避让 ===== */
+html,body{height:100vh;height:100dvh}
+#wrap{width:min(100vw,520px);height:100vh;height:100dvh;overflow:hidden;margin:0 auto}
+canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:max(100%,56.25vh);width:max(100%,56.25dvh);height:auto;aspect-ratio:9/16}
+#lobby{padding-top:calc(50px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+#modeBtn{top:calc(8px + env(safe-area-inset-top));left:12px}
+body:not(.inGame) #sndBtn{top:calc(8px + env(safe-area-inset-top));right:108px} /* 避TapTap右上胶囊 */
+body.inGame #sndBtn{bottom:calc(14px + env(safe-area-inset-bottom))}
+#skillBtn{bottom:calc(84px + env(safe-area-inset-bottom))}
+#hud{padding-top:calc(48px + env(safe-area-inset-top))}
+#toast{top:calc(196px + env(safe-area-inset-top))}
+body.inGame #toast{top:calc(218px + env(safe-area-inset-top))}
+#tutSkip{top:calc(148px + env(safe-area-inset-top))}
+.lobbyTop{padding:2px 58px 0}
+.lobbyTop h1{font-size:clamp(31px,10.5vw,42px)}
+.lobbyTop .sub{font-size:clamp(12px,3.6vw,14px)}
+.lobbyTop .badge{font-size:clamp(10px,3vw,12px)}
+.tabBtn{font-size:clamp(13px,4vw,15px)}
+.wallet span{font-size:clamp(11.5px,3.4vw,13px)}
+@media (max-height:700px){#lobby{padding-top:calc(44px + env(safe-area-inset-top))}.lobbySheet{height:min(46cqh,332px)}}
+/* ===== v21 设置/音乐 ===== */
+#setBtn{position:absolute;z-index:6;width:38px;height:38px;border-radius:50%;border:3px solid #173f3a;background:rgba(16,47,56,.94);color:#fff;font-size:18px;cursor:pointer;box-shadow:0 4px 0 #081c22}
+body.day:not(.inGame) #setBtn{background:#fff6dc;color:#173f3a}
+body:not(.inGame) #setBtn{top:calc(8px + env(safe-area-inset-top));right:156px}
+body.inGame #setBtn{display:none}
+#settings{z-index:20;background:rgba(6,24,31,.72);backdrop-filter:blur(3px)}
+.setCard{background:linear-gradient(180deg,#fffef8,#fff3d2);border:4px solid #173f3a;border-radius:24px;box-shadow:0 8px 0 #173f3a;padding:22px 20px;width:min(86vw,340px);color:#173f3a;text-align:left}
+.setCard h2{margin:0 0 4px;font-size:26px}.setCard .sub2{font-size:13px;opacity:.75;margin-bottom:14px}
+.setRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;border-top:2px dashed rgba(23,63,58,.25);font-weight:800;font-size:16px}
+.setRow small{display:block;font-weight:600;font-size:12px;opacity:.7;margin-top:2px}
+.switch{flex:0 0 auto;width:62px;height:34px;border-radius:20px;border:3px solid #173f3a;background:#cbd5d1;position:relative;cursor:pointer;transition:background .15s}
+.switch i{position:absolute;top:2px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #173f3a;transition:left .15s}
+.switch.on{background:#2ec4b6}.switch.on i{left:29px}
+.setRow input[type=range]{flex:1;accent-color:#ff5d47;height:28px;min-width:0}
+.volVal{flex:0 0 44px;text-align:right;font-variant-numeric:tabular-nums}
+#settings .btn{width:100%;margin-top:16px}
 </style></head><body>
 <div id="wrap">
 <canvas id="cv" width="720" height="1280"></canvas>
@@ -337,6 +375,15 @@ body.inGame #toast{top:174px} /* 躲HUD+Boss血条 */
 </div>
 <div id="toast"></div><div id="zoneHud" class="hidden"></div>
 <button id="sndBtn" title="音效开关">🔊</button>
+<button id="setBtn" title="设置">⚙️</button>
+<div id="settings" class="panel hidden"><div class="setCard">
+ <h2>⚙️ 设置</h2><div class="sub2">音乐音效开关与音量，自动保存</div>
+ <div class="setRow"><span>🎵 背景音乐<small>大厅摸鱼调 · 战斗紧张版</small></span><button class="switch" id="musicSwitch" aria-label="背景音乐开关"><i></i></button></div>
+ <div class="setRow"><span>🔊 游戏音效<small>攻击 / 升级 / 受伤 / Boss</small></span><button class="switch" id="sfxSwitch" aria-label="游戏音效开关"><i></i></button></div>
+ <div class="setRow"><span style="flex:0 0 76px">音乐音量</span><input type="range" id="musicVol" min="0" max="100" step="1"><span class="volVal" id="musicVolVal"></span></div>
+ <div class="setRow"><span style="flex:0 0 76px">音效音量</span><input type="range" id="sfxVol" min="0" max="100" step="1"><span class="volVal" id="sfxVolVal"></span></div>
+ <button class="btn" id="settingsClose">完成</button>
+</div></div>
 <button id="modeBtn" title="白天/夜晚切换">🌙 夜晚</button>
 
 <div id="lobby" class="panel">
@@ -785,21 +832,58 @@ const curChar=()=>G&&G.char?G.char:save.char;
 const persist=()=>localStorage.setItem("officeRogue",JSON.stringify(save));
 let G=null,last=0,shake=0,AT=0;
 /* ===== v4 合成音效（WebAudio，零素材） ===== */
-let AC=null,sndOn=save.snd!==false;const sfxLast={};
-function audioInit(){if(AC){if(AC.state==="suspended")AC.resume();return}
- try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+let AC=null,sndOn=save.snd!==false,musicOn=save.music!==false;const sfxLast={};
+save.musicVol=typeof save.musicVol==="number"?save.musicVol:.7;
+save.sfxVol=typeof save.sfxVol==="number"?save.sfxVol:.9;
+let musicGain=null,sfxGain=null,bgmTimer=null,bgmStep=0,bgmNext=0,bgmMode="lobby",audioUnlocked=false;
+function audioInit(){if(AC){if(AC.state==="suspended")AC.resume();audioUnlocked=true;bgmStart();return}
+ try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+ musicGain=AC.createGain();musicGain.gain.value=musicOn?save.musicVol*.55:0;musicGain.connect(AC.destination);
+ sfxGain=AC.createGain();sfxGain.gain.value=sndOn?save.sfxVol:0;sfxGain.connect(AC.destination);
+ if(AC.state==="suspended")AC.resume();audioUnlocked=true;bgmStart()}
+/* v21 程序化BGM：办公室氛围，大厅舒缓/战斗紧张/Boss加压，零素材循环 */
+const BGM={lobby:{bpm:92,chords:[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]],arp:[0,1,2,1],bass:.5,hat:0},
+ battle:{bpm:124,chords:[[220,261.6,329.6],[174.6,220,261.6],[261.6,329.6,392],[196,246.9,293.7]],arp:[0,2,1,2,0,2,1,2],bass:1,hat:1},
+ boss:{bpm:140,chords:[[220,261.6,311.1],[207.7,246.9,311.1],[174.6,220,261.6],[164.8,196,246.9]],arp:[0,2,1,2,0,2,1,2],bass:1,hat:2}};
+function bgmNote(f,t,dur,type,vol){if(!AC||!musicGain)return;const o=AC.createOscillator(),g=AC.createGain();
+ o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);
+ g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(musicGain);o.start(t);o.stop(t+dur+.03)}
+function bgmHat(t,vol){if(!AC||!musicGain)return;const len=AC.sampleRate*.04,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+ const src=AC.createBufferSource();src.buffer=buf;const f=AC.createBiquadFilter();f.type="highpass";f.frequency.value=6500;
+ const g=AC.createGain();g.gain.value=vol;src.connect(f).connect(g).connect(musicGain);src.start(t)}
+function bgmSchedule(){if(!AC||AC.state!=="running"||!musicOn)return;const cfg=BGM[bgmMode]||BGM.lobby,spb=60/cfg.bpm/2;
+ while(bgmNext<AC.currentTime+.35){const step=bgmStep,t=Math.max(bgmNext,AC.currentTime+.03);
+  const bar=Math.floor(step/8)%4,ch=cfg.chords[bar],pos=step%8;
+  if(pos===0){ch.forEach(f=>bgmNote(f,t,spb*8,"triangle",.045));bgmNote(ch[0]/2,t,spb*4,"sine",.11*cfg.bass)}
+  if(pos===4)bgmNote(ch[0]/2*1.5,t,spb*3,"sine",.07*cfg.bass);
+  const ai=cfg.arp[pos%cfg.arp.length];bgmNote(ch[ai]*2,t,spb*1.6,bgmMode==="lobby"?"sine":"triangle",bgmMode==="lobby"?.05:.065);
+  if(cfg.hat&&pos%2===1)bgmHat(t,.025*cfg.hat);
+  if(cfg.hat&&pos%4===0)bgmNote(72,t,.16,"sine",.16);
+  bgmStep++;bgmNext+=spb}}
+function bgmStart(){if(!AC||bgmTimer)return;bgmNext=AC.currentTime+.06;bgmTimer=setInterval(bgmSchedule,90);bgmSchedule()}
+function setBgmMode(m){if(bgmMode!==m){bgmMode=m;bgmStep=0;if(AC)bgmNext=Math.min(bgmNext,AC.currentTime+.08)}}
+function applyAudioSettings(){sndOn=save.snd!==false;musicOn=save.music!==false;
+ if(musicGain)musicGain.gain.setTargetAtTime(musicOn?save.musicVol*.55:0,AC.currentTime,.03);
+ if(sfxGain)sfxGain.gain.setTargetAtTime(sndOn?save.sfxVol:0,AC.currentTime,.03);
+ const ms=$("musicSwitch"),ss=$("sfxSwitch");if(ms)ms.classList.toggle("on",musicOn);if(ss)ss.classList.toggle("on",sndOn);
+ const mv=$("musicVol"),sv=$("sfxVol");if(mv){mv.value=Math.round(save.musicVol*100);$("musicVolVal").textContent=mv.value+"%"}
+ if(sv){sv.value=Math.round(save.sfxVol*100);$("sfxVolVal").textContent=sv.value+"%"}
+ sndBtn.textContent=sndOn?"🔊":"🔇";persist()}
+document.addEventListener("pointerdown",()=>audioInit(),{capture:true});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&AC&&AC.state==="suspended")AC.resume()});
 function tone(f0,f1,dur,type,vol,delay){if(!AC||!sndOn)return;const t=AC.currentTime+(delay||0);
  const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";
  o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);
  g.gain.setValueAtTime(vol||.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
- o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.02)}
+ o.connect(g).connect(sfxGain||AC.destination);o.start(t);o.stop(t+dur+.02)}
 function noiseSfx(dur,vol,fc,delay){if(!AC||!sndOn)return;const t=AC.currentTime+(delay||0);
  const len=AC.sampleRate*dur,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
  const src=AC.createBufferSource();src.buffer=buf;
  const f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=fc||1200;
  const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
- src.connect(f).connect(g).connect(AC.destination);src.start(t)}
+ src.connect(f).connect(g).connect(sfxGain||AC.destination);src.start(t)}
 function sfx(name){if(!sndOn)return;const now=performance.now();
  const gap={hit:70,shoot:120,pickup:45}[name]||0;
  if(gap&&now-(sfxLast[name]||0)<gap)return;sfxLast[name]=now;audioInit();if(!AC)return;
@@ -818,8 +902,15 @@ function sfx(name){if(!sndOn)return;const now=performance.now();
  else if(name==="win"){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,f,.26,"triangle",.12,i*.13))}
  else if(name==="lose"){[392,330,262,196].forEach((f,i)=>tone(f,f*.97,.3,"triangle",.11,i*.17))}}
 const sndBtn=$("sndBtn");sndBtn.textContent=sndOn?"🔊":"🔇";
-sndBtn.onclick=()=>{sndOn=!sndOn;save.snd=sndOn;persist();sndBtn.textContent=sndOn?"🔊":"🔇";
- if(sndOn)sfx("pickup")};
+sndBtn.onclick=()=>{audioInit();save.snd=!(save.snd!==false);applyAudioSettings();if(save.snd)sfx("pickup")};
+$("setBtn").onclick=()=>{audioInit();applyAudioSettings();$("settings").classList.remove("hidden")};
+$("settingsClose").onclick=()=>{$("settings").classList.add("hidden");sfx("pickup")};
+$("settings").addEventListener("pointerdown",e=>{if(e.target.id==="settings")$("settings").classList.add("hidden")});
+$("musicSwitch").onclick=()=>{audioInit();save.music=!(save.music!==false);applyAudioSettings();if(save.music)sfx("file")};
+$("sfxSwitch").onclick=()=>{audioInit();save.snd=!(save.snd!==false);applyAudioSettings();if(save.snd)sfx("pickup")};
+$("musicVol").oninput=e=>{audioInit();save.musicVol=e.target.value/100;if(save.musicVol>0)save.music=true;applyAudioSettings()};
+$("sfxVol").oninput=e=>{audioInit();save.sfxVol=e.target.value/100;if(save.sfxVol>0)save.snd=true;applyAudioSettings()};
+applyAudioSettings();
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function toast(t){const e=$("toast");e.textContent=t;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,1600)}
 let lobbyTab="levels";
@@ -937,7 +1028,7 @@ function newGame(){const m=save.meta,L=LEVELS[save.level];
   weapons:{[save.startWeapon==="char"?CHAR_WEAPON[save.char]:"coffee"]:1},weaponCards:{},coreWeapon:save.startWeapon==="char"?CHAR_WEAPON[save.char]:null,weaponSlots:4+(save.slotUnlock||0),synergies:[],eventT:32,eventMul:1,eventMulT:0,blackoutT:0,evos:{},evoWait:{},passives:{},timers:{},enemies:[],shots:[],gems:[],parts:[],nums:[],drops:[],combo:0,comboT:0,banner:null,joy:null,keys:{},
   charCard:0,charDmg:0,charSayT:0,charSayTxt:"",charSayCd:0,zone:null,zoneT:0,zoneCd:{},zoneWarn:null,zoneWarnT:0,rootCd:0,memeT:38,skillCd:0,burstT:0,freezeT:0,shieldT:0,robotA:0,robot:null,robotPos:null,blockedToast:false};
  G.maxHp=G.hp;G.dmgMul=1+(m.dmg||0)*.03;G.speedMul=1+(m.speed||0)*.02;G.xpMul=1+(m.xp||0)*.04;
- document.body.classList.add("inGame");
+ document.body.classList.add("inGame");setBgmMode("battle");
  $("lobby").classList.add("hidden");$("over").classList.add("hidden");$("hud").classList.remove("hidden");
  $("skillBtn").classList.remove("hidden");$("skillBtn").textContent=SKILLS[save.skill].icon;
  banner(G.dungeon?"🌙 深夜加班 · 隐藏副本":"第"+(save.level+1)+"章 · "+L.name,
@@ -1109,7 +1200,7 @@ function spawnBoss(){const e=ENEMIES.boss,L=LEVELS[G.level];
  if(!found){bx=Math.max(70,Math.min(1370,bx));by=Math.max(70,Math.min(2170,by))}
  const b={type:"boss",x:bx,y:by,hp:bhp,maxHp:bhp,sp:e.sp*(G.night?P0.nightSp:1),r:e.r,flash:0,slow:0,kx:0,ky:0,wob:0,bossT:0,fatigue:0,sayOff:rnd(0,5),saySeed:(Math.random()*9)|0};
  resolveObstacles(b,collR(b));G.enemies.push(b);
- banner("👔 "+L.boss+"来了！",MEMES.lines.boss[Math.floor(Math.random()*MEMES.lines.boss.length)]+" · 上级压力拉满，别被抓到摸鱼");sfx("boss")}
+ setBgmMode("boss");banner("👔 "+L.boss+"来了！",MEMES.lines.boss[Math.floor(Math.random()*MEMES.lines.boss.length)]+" · 上级压力拉满，别被抓到摸鱼");sfx("boss")}
 function pushPart(o){if(G.parts.length>340)G.parts.splice(0,G.parts.length-340);G.parts.push(o)}
 function spawnHitFX(e,kind,crit){
  const x=e.x,y=e.y-34;
@@ -1403,7 +1494,7 @@ function endGame(winFlag){if(G.over||G.settled)return;G.over=true;G.paused=true;
   else{save.unlocked=Math.max(save.unlocked,Math.min(NIGHT_IDX,G.level+2));
    if(G.level+1<NIGHT_IDX)save.level=G.level+1}}
  persist();$("skillBtn").classList.add("hidden");$("zoneHud").classList.add("hidden");$("tutorial").classList.add("hidden");$("tutSkip").classList.add("hidden");
- sfx(winFlag?"win":"lose");$("overIcon").textContent=winFlag?"★":"✕";
+ setBgmMode("lobby");sfx(winFlag?"win":"lose");$("overIcon").textContent=winFlag?"★":"✕";
  $("overTitle").textContent=winFlag?"卡点下班！":"被KPI淹没了…";
  $("overText").innerHTML=`${G.dungeon?"🌙 隐藏副本": "第"+(G.level+1)+"章"} ${LEVELS[G.level].name} · 第 ${G.wave} 波 · 击退 ${G.kills} · Lv.${G.lv}`+
   (winFlag?`<br>${"★".repeat(G.stars||1)}${"☆".repeat(3-(G.stars||1))} ${G.dungeon?"解锁皮肤「夜班卫衣」！":G.level+1<NIGHT_IDX?"已解锁下一章！":"全部通关！"}<br>`:"<br>")+
@@ -1415,7 +1506,7 @@ function win(){endGame(true)}
 $("revive").onclick=()=>fakeAd(()=>{G.revived=true;G.over=false;G.settled=false;G.paused=false;G.hp=G.maxHp*.6;
  save.coins-=G.earned||0;G.earned=0;persist(); /* 续命回滚上次结算，防二次死亡重复发金币 */
  G.enemies=G.enemies.filter(e=>e.type==="boss");G.zoneCd={};G.rootCd=0;$("over").classList.add("hidden");$("hud").classList.remove("hidden");
- toast("续命成功！清屏喘口气")});
+ setBgmMode("boss");toast("续命成功！清屏喘口气")});
 $("double").onclick=()=>{if(G.doubled)return;G.doubled=true;fakeAd(()=>{
  save.coins+=G.earned;persist();$("double").disabled=true;
  $("overText").innerHTML+=`<br>双倍到账 +${G.earned}金币（余额 ${save.coins}）`})};
@@ -1435,7 +1526,7 @@ $("skillBtn").onclick=()=>{if(!G||G.paused||G.over||G.skillCd>0)return;
 $("home").onclick=()=>{clearInterval(adIv);adIv=null;G=null; /* P0-1 回大厅销毁对局，draw走大厅分支，无残影/残留HUD */
  document.body.classList.remove("inGame");$("over").classList.add("hidden");$("hud").classList.add("hidden");
  $("skillBtn").classList.add("hidden");$("zoneHud").classList.add("hidden");$("levelup").classList.add("hidden");$("tutorial").classList.add("hidden");$("tutSkip").classList.add("hidden");
- $("ad").classList.add("hidden");$("lobby").classList.remove("hidden");renderLobby()};
+ $("ad").classList.add("hidden");$("lobby").classList.remove("hidden");setBgmMode("lobby");renderLobby()};
 $("start").onclick=()=>{audioInit();newGame()};
 function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;G.waveT+=dt;
  const L=LEVELS[G.level],dur=G.wave===L.waves?CFG.bossSec:CFG.waveSec;
@@ -2709,7 +2800,7 @@ addEventListener("keydown",e=>{if(G)G.keys[e.key.toLowerCase()]=true;
 addEventListener("keyup",e=>{if(G)G.keys[e.key.toLowerCase()]=false});
 renderLobby();requestAnimationFrame(loop);
 window.__officeTest={get G(){return G},set G(v){G=v},get save(){return save},P0,bossVuln,OBSTACLES,ZONES,LEVELS,CHAR_SKINS,WEAPON_SKINS,CHARACTERS,charUnlocked,charDmgMul,charHealMul,charFreezeRadius,healPlayer,applyMode,
- resolveObstacles,losClear,segRectT,spawnGhost,newGame,update,draw,fireWeapons,stats,renderLobby,endGame,showChoices,drawChoices,spawnBoss,hit,enemyWaypoint,findPath,applyKnock,waveCfg,charKnockMul,charXpMul,charZoneMul,CHAR_CARDS,CHAR_AFFINITY,charAffinityMul,charDmgMul,choicePool,applyChoice,tutNext,tutEnd,WEAPON_CARDS,WEAPON_BRANCHES,CHAR_AWAKEN,SYNERGIES,activeSynergies,buildChoicePool,drawChoicePicks,CHAR_WEAPON,GAME_EVENTS,triggerEvent,ENEMIES};
+ resolveObstacles,losClear,segRectT,spawnGhost,newGame,update,draw,fireWeapons,stats,renderLobby,endGame,showChoices,audioInit,setBgmMode,applyAudioSettings,getAudioState:()=>({ctx:AC?AC.state:null,musicOn,sndOn,bgmMode,bgmStep,musicVol:save.musicVol,sfxVol:save.sfxVol,musicGain:musicGain?musicGain.gain.value:null,sfxGain:sfxGain?sfxGain.gain.value:null,timer:!!bgmTimer}),drawChoices,spawnBoss,hit,enemyWaypoint,findPath,applyKnock,waveCfg,charKnockMul,charXpMul,charZoneMul,CHAR_CARDS,CHAR_AFFINITY,charAffinityMul,charDmgMul,choicePool,applyChoice,tutNext,tutEnd,WEAPON_CARDS,WEAPON_BRANCHES,CHAR_AWAKEN,SYNERGIES,activeSynergies,buildChoicePool,drawChoicePicks,CHAR_WEAPON,GAME_EVENTS,triggerEvent,ENEMIES};
 }
 
 </script>
