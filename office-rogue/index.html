@@ -801,6 +801,7 @@ body:not(.day) #rankBar{background:linear-gradient(180deg,#fff3c4,#ffe08a);color
 .tabPage{overflow-anchor:none;overscroll-behavior:contain}
 #verTag{position:absolute;right:10px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:7;font-size:10px;font-weight:900;opacity:.55;pointer-events:none}
 body.inGame #verTag{display:none}
+#scales{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 8px}.scaleCard{padding:7px 2px;border-radius:14px;text-align:center;font-weight:900;font-size:12.5px;line-height:1.25}.scaleCard small{display:block;font-size:10px;margin-top:2px;font-weight:700}.scaleCard.sel{outline:3px solid #ff5d47;outline-offset:1px}.scaleCard.lock{opacity:.55;filter:grayscale(.6)}
 </style></head><body>
 <div id="wrap">
 <canvas id="cv" width="720" height="1280"></canvas>
@@ -810,7 +811,7 @@ body.inGame #verTag{display:none}
   <div class="bar" id="hpbar" style="margin-top:6px"><i id="hp"></i></div>
   <div class="row"><span class="pill" id="syn">文件归位 0/25</span><span class="pill" id="combo"></span><span class="pill" id="build"></span></div>
 </div>
-<div id="verTag">v28</div><div id="toast"></div><div id="zoneHud" class="hidden"></div>
+<div id="verTag">v29</div><div id="toast"></div><div id="zoneHud" class="hidden"></div>
 <button id="sndBtn" title="音效开关">🔊</button>
 <button id="setBtn" title="设置">⚙️</button>
 <button id="pauseBtn" title="暂停 / 设置" aria-label="暂停">⏸</button>
@@ -861,7 +862,7 @@ body.inGame #verTag{display:none}
   </section>
   <section class="tabPage" data-page="levels">
    <div class="sheetHead"><b>跳槽选公司 · 选一章开摸</b><span>同档横跳免费 · 通关解锁</span></div>
-   <div id="rankBar"></div><div id="companies"></div>
+   <div id="rankBar"></div><div id="scales"></div><div id="companies"></div>
    <div id="levels"></div>
   </section>
   <section class="tabPage hidden" data-page="skills">
@@ -941,6 +942,8 @@ const WEAPONS={
  badge996:{name:"996工牌",icon:"🪪",tag:"效率",desc:"卷王专属·高速连射工牌，越打越快",dmg:8,cd:.18,max:5,charOnly:"grinder"},
  headset:{name:"降噪耳机",icon:"🎧",tag:"摸鱼",desc:"i人专属·声波环击退冻结近身怪",dmg:26,cd:1.5,max:5,charOnly:"introvert"},
  tableflip:{name:"掀桌子",icon:"🪑",tag:"效率",desc:"暴躁专属·掀桌大范围击退爆发",dmg:50,cd:2.0,max:5,charOnly:"hothead"},
+ monitor:{name:"双屏显示器",icon:"🖥️",tag:"效率",desc:"中型公司设备·双屏代码弹穿透一排",dmg:34,cd:1.1,max:5,scaleReq:1},
+ massage:{name:"筋膜枪",icon:"🔫",tag:"摸鱼",desc:"大厂福利·高频震击近身怪",dmg:14,cd:.28,max:5,scaleReq:2},
  thermos:{name:"枸杞保温杯",icon:"🍵",desc:"养生专属·蒸汽光环掉血并持续回血",tag:"摸鱼",dmg:15,cd:.55,max:5,charOnly:"wellness"}};
 const CHAR_WEAPON={veteran:"recliner",grinder:"badge996",introvert:"headset",hothead:"tableflip",wellness:"thermos"};
 const PASSIVES={
@@ -973,6 +976,9 @@ const ENEMIES={
  ops:{name:"运维",icon:"🛠️",hp:48,sp:70,dmg:12,r:21,xp:4,color:"#5a6b7a",behavior:"teleport",chapter:3,line:"重启一下试试"},
  cleaner:{name:"保洁阿姨",icon:"🧹",hp:55,sp:56,dmg:6,r:22,xp:4,color:"#ff8fab",behavior:"heal",chapter:4,line:"脚抬一下"},
  client:{name:"甲方",icon:"💼",hp:85,sp:60,dmg:15,r:25,xp:6,color:"#173f3a",behavior:"steal",chapter:4,line:"五彩斑斓的黑"},
+ okr:{name:"OKR怪",icon:"🎯",hp:40,sp:92,dmg:11,r:21,xp:3,color:"#f5b921",behavior:"charge",chapter:99,line:"对齐目标！"},
+ audit:{name:"审计",icon:"🔍",hp:80,sp:52,dmg:12,r:24,xp:5,color:"#5a6b7a",behavior:"shield",chapter:99,line:"票据呢？"},
+ layoff:{name:"裁员通知",icon:"📩",hp:36,sp:110,dmg:15,r:20,xp:4,color:"#c0392b",behavior:"explode",chapter:99,line:"优化名单"},
  clientBoss:{name:"甲方爸爸",icon:"🎨",hp:260,sp:42,dmg:8,r:34,xp:14,color:"#f04a7d",behavior:"summonChange",chapter:99,line:"再改一版"},
  partner:{name:"合伙人",icon:"🚀",hp:300,sp:48,dmg:16,r:34,xp:14,color:"#7b61c9",behavior:"summon",chapter:99,line:"先跑个MVP"}};
 const META={hp:{name:"抗压",desc:"生命+8/级"},dmg:{name:"提神",desc:"伤害+3%/级"},
@@ -992,6 +998,13 @@ const COMPANIES={
  moyu:{name:"摸鱼科技",icon:"🐟",tier:1,tag:"格子间 · 老板亲自巡视",mech:"教学档，无额外机制",mechShort:"教学档",bossName:null,accent:"#2ec4b6"},
  startup:{name:"画饼资本",icon:"🚀",tier:1,tag:"创业公司 · 车库办公室",mech:"融资轮次：每3波随机全场增益或怪加速",mechShort:"融资轮次·赌运气",bossName:"合伙人",accent:"#7b61c9"},
  ad:{name:"改稿传媒",icon:"🎨",tier:1,tag:"广告公司 · 灵感墙",mech:"改稿循环：需求变更翻倍，击杀双倍文件",mechShort:"改稿循环·双倍文件",bossName:"甲方爸爸",accent:"#f04a7d"}};
+/* v29 规模阶梯：换公司进新地图，面积/家具/怪池/武器/奖励递增；3家公司=同章节难度档 */
+const SCALES=[
+ {id:"small",name:"小公司",icon:"🏠",w:1440,h:2240,reward:1,desc:"格子间",unlock:"默认"},
+ {id:"mid",name:"中型公司",icon:"🏢",w:1800,h:2800,reward:1.15,desc:"大办公区·双屏",unlock:"正式员工/通关一章"},
+ {id:"large",name:"大厂",icon:"🌆",w:2160,h:3360,reward:1.3,desc:"高层落地窗·筋膜枪",unlock:"组长+简历碎片3"},
+ {id:"soe",name:"国企/外企",icon:"🏛️",w:2520,h:3920,reward:1.45,desc:"园区总部",unlock:"经理+简历碎片8"}];
+const scaleIdxOf=id=>Math.max(0,SCALES.findIndex(x=>x.id===id));
 /* v26 职级：实习生→总监，经验只涨不掉，职级给永久小加成 */
 const RANKS=[{name:"实习生",need:0,bonus:"无加成，先活下来"},{name:"正式员工",need:300,bonus:"伤害+3%"},{name:"组长",need:900,bonus:"伤害+6% · 生命+10"},{name:"经理",need:2000,bonus:"伤害+9% · 生命+20 · 金币+5%"},{name:"总监",need:4000,bonus:"伤害+12% · 生命+30 · 金币+10%"}];
 const rankOf=xp=>{let i=0;RANKS.forEach((r,j)=>{if((xp||0)>=r.need)i=j});return i};
@@ -1049,7 +1062,7 @@ const ZONES=[
  {id:"bossroom",name:"老板办公室·画饼区",icon:"👔",x:1104,y:1748,w:300,h:150,color:"#ffd23f",dur:5,cd:35,desc:"伤害翻倍 经验金币翻倍 怪加速"}];
 const MEMES={quotes:["新的一天开始了，牛马继续努力","工资到账的提示音，是每月最想听的情话","辞职的念头天天打卡，余额让我冷静","周一火葬场，周五卡点下班","不是想躺平，是平它不要我","班味太重，急需去班味","改了八版，最后用回第一版","每天叫醒我的不是梦想，是房贷"],
  lines:{kpi:["KPI还差多少？","数据呢？","复盘一下"],meeting:["拉个会吧","对齐一下","同步一下"],change:["再调整调整","感觉不对","用回第一版"],printer:["卡纸了！","周报还没打","墨盒没了"],mail:["在吗？","收到请回复","99+未读"],boss:["格局打开","年轻人多锻炼","明年给你升职","这都是福报"],
-  slacker:["一起摸鱼啊","别卷了"],intern:["哥，教教我","我来学一下"],grinderMate:["我先交了！","通宵干完"],hr:["聊聊你的规划","绩效面谈"],pm:["需求再改一版","这个很简单"],tester:["提个Bug！","复现不了？"],finance:["报销不通过","发票呢"],ops:["重启一下试试","删库跑路？"],cleaner:["脚抬一下","刚拖的地"],client:["五彩斑斓的黑"," logo放大"],clientBoss:["再改一版","感觉不对","logo再大点"],partner:["先跑个MVP","融资到账了","格局打开"]},
+  slacker:["一起摸鱼啊","别卷了"],intern:["哥，教教我","我来学一下"],grinderMate:["我先交了！","通宵干完"],hr:["聊聊你的规划","绩效面谈"],pm:["需求再改一版","这个很简单"],tester:["提个Bug！","复现不了？"],finance:["报销不通过","发票呢"],ops:["重启一下试试","删库跑路？"],cleaner:["脚抬一下","刚拖的地"],client:["五彩斑斓的黑"," logo放大"],okr:["对齐目标","拆解一下"],audit:["票据呢","流程不对"],layoff:["优化名单","感谢付出"],clientBoss:["再改一版","感觉不对","logo再大点"],partner:["先跑个MVP","融资到账了","格局打开"]},
  events:[
   {name:"奶茶续命",sub:"全糖去冰，回血+12",heal:12},
   {name:"老板画饼",sub:"饼先收下，奖金+18（别真吃）",coins:18},
@@ -1081,6 +1094,8 @@ const WEAPON_BRANCHES={
  badge996:[{id:"A",name:"连打卡",icon:"🪪",desc:"质变·击杀叠射速层，越打越快"},{id:"B",name:"考勤冲刺",icon:"⏰",desc:"质变·每5发一枚大工牌穿透爆炸"}],
  headset:[{id:"A",name:"静音领域",icon:"🎧",desc:"质变·声波环挡远程弹幕"},{id:"B",name:"降噪爆鸣",icon:"🔊",desc:"质变·冻结怪被声波命中时小范围爆炸"}],
  tableflip:[{id:"A",name:"连环掀桌",icon:"🪑",desc:"质变·击退撞墙/家具二次伤害"},{id:"B",name:"掀桌地震",icon:"🌋",desc:"质变·掀桌后留裂地减速掉血区"}],
+ monitor:[{id:"A",name:"三屏环绕",icon:"🖥️",desc:"质变·三发扇形代码弹"},{id:"B",name:"4K聚焦",icon:"🎯",desc:"质变·单发伤害+40%穿透+2"}],
+ massage:[{id:"A",name:"深层震击",icon:"🔫",desc:"质变·震击附带击退"},{id:"B",name:"热敷模式",icon:"♨️",desc:"质变·命中回少量血"}],
  thermos:[{id:"A",name:"续命蒸汽",icon:"🍵",desc:"质变·溢出回血转护盾(上限25%生命)"},{id:"B",name:"枸杞喷泉",icon:"⛲",desc:"质变·周期蒸汽喷泉回血并击退近身怪"}]};
 const WEAPON_CARDS=WEAPON_BRANCHES;
 /* v19 武器联动：两把武器都达到条件等级触发，效果可感知 */
@@ -1123,7 +1138,7 @@ function buildChoicePool(st){const opts=[],weapons=st.weapons,passives=st.passiv
   else if(lv>=5&&!(st.branches||{})[id]){for(const br of WEAPON_BRANCHES[id])
    opts.push({kind:"wcard",id,branch:br.id,icon:br.icon,cat:"spec",weaponCard:true,weight:1,
     name:`${WEAPONS[id].name}·${br.name}`,desc:br.desc+"（二选一，选一锁一）",tag:"质变分支"})}
-  else if(!lv&&wCount<(st.weaponSlots||WEAPON_SLOT_MAX)&&(!WEAPONS[id].charOnly||WEAPONS[id].charOnly===st.charId)){
+  else if(!lv&&(!WEAPONS[id].scaleReq||(st.scaleIdx||0)>=WEAPONS[id].scaleReq)&&wCount<(st.weaponSlots||WEAPON_SLOT_MAX)&&(!WEAPONS[id].charOnly||WEAPONS[id].charOnly===st.charId)){
    let w=1;if(partnerBoost(id))w*=1.8;if((CHAR_AFFINITY[st.charId]||[]).includes(id))w*=1.6;
    if(EVOS.some(e=>e.from===id))w*=3; /* 进化武器更易入手，抬进化率 */
    opts.push({kind:"w",id,icon:WEAPONS[id].icon,cat:"new",isNew:true,weight:w,
@@ -1288,7 +1303,7 @@ save.skill=save.skill||"burst";
 if(!save.mode||(!save.modeChosen&&save.unlocked<=1&&!Object.keys(save.stars).length))save.mode="day";
 save.weaponLv=save.weaponLv||{};save.skins=save.skins||{char:"default",weapon:"default",owned:{}};
 save.skins.owned=save.skins.owned||{};
-save.company=COMPANIES[save.company]?save.company:"moyu";
+save.company=COMPANIES[save.company]?save.company:"moyu";save.scale=SCALES.some(x=>x.id===save.scale)?save.scale:"small";save.rookieLv=save.rookieLv||1;save.rookieXp=save.rookieXp||0;
 save.rankXp=save.rankXp||0;save.resumeFrag=save.resumeFrag||0;save.companyCleared=save.companyCleared||{};
 save.char=CHARACTERS[save.char]?save.char:"veteran";save.charsOwned=save.charsOwned||{};
 const charUnlocked=id=>{const c=CHARACTERS[id];if(!c)return false;
@@ -1299,6 +1314,8 @@ if(!charUnlocked(save.char))save.char="veteran";
 const curChar=()=>G&&G.char?G.char:save.char;
 const persist=()=>localStorage.setItem("officeRogue",JSON.stringify(save));
 const companyUnlocked=id=>id==="moyu"||Object.keys(save.stars).length>0||save.unlocked>1||Object.keys(save.companyCleared||{}).length>0;
+const scaleUnlocked=i=>i===0||(i===1&&(rankOf(save.rankXp)>=1||Object.keys(save.stars).length>0))||(i===2&&(rankOf(save.rankXp)>=2&&(save.resumeFrag||0)>=3))||(i===3&&(rankOf(save.rankXp)>=3&&(save.resumeFrag||0)>=8));
+const curScale=()=>SCALES[G&&G.scaleIdx!==undefined?G.scaleIdx:scaleIdxOf(save.scale)]||SCALES[0];
 const curCompany=()=>COMPANIES[G&&G.company?G.company:save.company]||COMPANIES.moyu;
 function gainRankXp(n,why){const before=rankOf(save.rankXp);save.rankXp=(save.rankXp||0)+n;const after=rankOf(save.rankXp);
  if(after>before){toast("🎉 升职啦！"+RANKS[before].name+" → "+RANKS[after].name+"（"+RANKS[after].bonus+"）");sfx("evo")}
@@ -1584,10 +1601,15 @@ function renderLobby(){const _scrolls={};document.querySelectorAll(".tabPage").f
  const mq=$("memeQuote");if(mq)mq.textContent="💬 "+MEMES.quotes[new Date().getDate()%MEMES.quotes.length];$("coins").textContent=`🪙 金币 ${save.coins}`;
  $("stars").textContent=`★ ${Object.values(save.stars).reduce((a,b)=>a+b,0)}/${LEVELS.length*3} · 已解锁 ${save.unlocked} 章`;
  const CL=LEVELS[save.level],CS=SKILLS[save.skill];
- $("startSub").textContent=COMPANIES[save.company].icon+" "+COMPANIES[save.company].name+" · "+(save.level===NIGHT_IDX?"隐藏副本 "+CL.name:`第${save.level+1}章 ${CL.name}`)+` · ${CHARACTERS[save.char].name} · ${save.mode==="day"&&save.level!==NIGHT_IDX?"白天":"夜班 奖励+25%"}`;
+ $("startSub").textContent=SCALES[scaleIdxOf(save.scale)].icon+SCALES[scaleIdxOf(save.scale)].name+" · "+COMPANIES[save.company].icon+" "+COMPANIES[save.company].name+" · "+(save.level===NIGHT_IDX?"隐藏副本 "+CL.name:`第${save.level+1}章 ${CL.name}`)+` · ${CHARACTERS[save.char].name} · ${save.mode==="day"&&save.level!==NIGHT_IDX?"白天":"夜班 奖励+25%"}`;
  setTab(lobbyTab);
  {const ri=rankOf(save.rankXp),nx=RANKS[ri+1];
-  $("rankBar").innerHTML=`🪪 职级：${RANKS[ri].name} · 经验 ${save.rankXp}${nx?" / "+nx.need+" 升"+nx.name:"（满级）"} · 📄 简历碎片 ${save.resumeFrag||0}<div class="track"><i style="width:${nx?Math.min(100,(save.rankXp-RANKS[ri].need)/(nx.need-RANKS[ri].need)*100):100}%"></i></div><small>加成：${RANKS[ri].bonus} · 通关+100 Boss+30 击退50个+10经验</small>`;
+  $("rankBar").innerHTML=`🪪 职级：${RANKS[ri].name} · 经验 ${save.rankXp}${nx?" / "+nx.need+" 升"+nx.name:"（满级）"} · 📄 简历碎片 ${save.resumeFrag||0}<div class="track"><i style="width:${nx?Math.min(100,(save.rankXp-RANKS[ri].need)/(nx.need-RANKS[ri].need)*100):100}%"></i></div><small>加成：${RANKS[ri].bonus} · ${ri>=2?"🧑‍🎓 带新人×"+(ri>=3?2:1)+"（新人Lv."+(save.rookieLv||1)+"）":"组长起带新人"}${ri>=4?" · 总监指挥：全员冲刺":""} · 通关+100</small>`;
+  $("scales").innerHTML=SCALES.map((sc,i)=>{const un=scaleUnlocked(i),sel=save.scale===sc.id;
+   return `<button class="scaleCard ${sel?"sel":""} ${un?"":"lock"}" data-scale="${sc.id}" style="border:2px solid #2ec4b6">${sc.icon} ${sc.name}<small>${un?sc.desc+" · 奖励×"+sc.reward:"🔒 "+sc.unlock}</small></button>`}).join("");
+  document.querySelectorAll("[data-scale]").forEach(b=>b.onclick=()=>{const i=scaleIdxOf(b.dataset.scale);
+   if(!scaleUnlocked(i))return toast("🔒 "+SCALES[i].name+"解锁："+SCALES[i].unlock);
+   save.scale=b.dataset.scale;persist();renderLobby();toast("🏢 入职"+SCALES[i].icon+SCALES[i].name+" · 新地图 "+SCALES[i].w+"×"+SCALES[i].h+" · "+SCALES[i].desc)});
   $("companies").innerHTML=Object.entries(COMPANIES).map(([id,c])=>{const un=companyUnlocked(id),sel=save.company===id;
    return `<button class="companyCard ${sel?"sel":""} ${un?"":"lock"}" data-company="${id}" style="border:2px solid ${c.accent}">${c.icon} ${c.name}<small>${un?c.mechShort+(save.companyCleared[id]?" ✅":""):"🔒 通关一章解锁"}</small></button>`}).join("");
   document.querySelectorAll("[data-company]").forEach(b=>b.onclick=()=>{const id=b.dataset.company;
@@ -1665,15 +1687,17 @@ function renderLobby(){const _scrolls={};document.querySelectorAll(".tabPage").f
  if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".tabPage"))document.activeElement.blur()} /* v28 选择后保持滚动：同步+rAF+延迟三重恢复，防iOS焦点滚动跳顶 */
 function newGame(){const m=save.meta,L=LEVELS[save.level];
  G={t:0,company:save.company,level:save.level,night:save.level===NIGHT_IDX||save.mode==="night",dungeon:save.level===NIGHT_IDX,wave:1,waveT:0,spawnT:0,eliteDone:false /* spawnT=0但刷怪被t>=3门控，3秒一到首刷 */,over:false,paused:false,revived:false,char:save.char,refreshFree:1,refreshAd:3,refreshTier:0,branches:{},pool:newPoolState(),zonesFx:[],pendingFx:[],overShield:0,awakenCd:0,badgeStacks:0,badgeShotN:0,robotPatrol:null,robotRamT:0,thermosT:0,stillZoneT:0,invisible:false,doubled:false,settled:false,
-  px:720,py:1120,spawnX:720,spawnY:1120,vx:0,vy:0,hp:CFG.player.hp+(m.hp||0)*8+(save.char==="wellness"?35:0),lv:1,xp:0,kills:0,files:0,coins:0,
+  px:SCALES[scaleIdxOf(save.scale)].w/2,py:SCALES[scaleIdxOf(save.scale)].h/2,spawnX:SCALES[scaleIdxOf(save.scale)].w/2,spawnY:SCALES[scaleIdxOf(save.scale)].h/2,scaleIdx:scaleIdxOf(save.scale),worldW:SCALES[scaleIdxOf(save.scale)].w,worldH:SCALES[scaleIdxOf(save.scale)].h,obstacles:obstaclesFor(scaleIdxOf(save.scale)),rookies:[],commandT:20,vx:0,vy:0,hp:CFG.player.hp+(m.hp||0)*8+(save.char==="wellness"?35:0),lv:1,xp:0,kills:0,files:0,coins:0,
   weapons:{[save.startWeapon==="char"?CHAR_WEAPON[save.char]:"coffee"]:1},weaponCards:{},coreWeapon:save.startWeapon==="char"?CHAR_WEAPON[save.char]:null,weaponSlots:4+(save.slotUnlock||0),synergies:[],eventT:32,eventMul:1,eventMulT:0,blackoutT:0,evos:{},evoWait:{},passives:{},timers:{},enemies:[],shots:[],gems:[],parts:[],nums:[],drops:[],combo:0,comboT:0,banner:null,joy:null,keys:{},
   charCard:0,charDmg:0,charSayT:0,charSayTxt:"",charSayCd:0,zone:null,zoneT:0,zoneCd:{},zoneWarn:null,zoneWarnT:0,rootCd:0,memeT:38,skillCd:0,burstT:0,freezeT:0,shieldT:0,robotA:0,robot:null,robotPos:null,blockedToast:false};
- {const ri=rankOf(save.rankXp);G.hp+=ri*10;G.rankIdx=ri}
+ {const ri=rankOf(save.rankXp);G.hp+=ri*10;G.rankIdx=ri;
+ const rn=ri>=3?2:ri>=2?1:0;for(let i=0;i<rn;i++)G.rookies.push({x:G.px+(i?70:-70),y:G.py+60,cd:0,name:i?"小李":"小王",lv:save.rookieLv||1})}
+ if(G.rookies.length)setTimeout(()=>{if(G)toast("🧑‍🎓 新人"+G.rookies.map(r=>r.name).join("、")+"跟你混了，自动帮打！")},1200)
  G.maxHp=G.hp;G.dmgMul=(1+(m.dmg||0)*.03)*(1+rankOf(save.rankXp)*.03);G.speedMul=1+(m.speed||0)*.02;G.xpMul=1+(m.xp||0)*.04;
  pauseOpen=false;bgmPaused=false;$("settings").classList.add("hidden");document.body.classList.add("inGame");setBgmMode("battle");applyAudioSettings();
  $("lobby").classList.add("hidden");$("over").classList.add("hidden");$("hud").classList.remove("hidden");
  $("skillBtn").classList.remove("hidden");$("skillBtn").textContent=SKILLS[save.skill].icon;
- banner(G.dungeon?"🌙 深夜加班 · 隐藏副本":curCompany().icon+" "+curCompany().name+" · 第"+(save.level+1)+"章 "+L.name,
+ banner(G.dungeon?"🌙 深夜加班 · 隐藏副本":curScale().icon+curScale().name+" · "+curCompany().icon+" "+curCompany().name+" · 第"+(save.level+1)+"章 "+L.name,
   G.night?"🌙 夜班：敌血+10% 伤+5% 速+5% · 奖励+25%":L.sub+" · 拖动走位，家具挡怪挡弹");sfx("meeting");
  if(save.level===0&&(!save.tutorialDone||save.tutorialReplay)){G.tut={step:0,t:0,moved:0};tutShow()}
  else{$("tutorial").classList.add("hidden");$("tutSkip").classList.add("hidden")}
@@ -1736,12 +1760,16 @@ const OBSTACLES=[
  {x:120,y:1610,w:300,h:125,type:"plantwall"},{x:590,y:1585,w:340,h:150,type:"cubicle"},
  {x:1095,y:1600,w:250,h:130,type:"cabinet"},{x:150,y:1945,w:320,h:125,type:"shelf"},
  {x:640,y:1920,w:360,h:155,type:"sofa"},{x:1120,y:1925,w:230,h:145,type:"cubicle"}];
+function curObstacles(){if(G&&G.obstacles)return G.obstacles;return OBSTACLES}
+function obstaclesFor(idx){const sc=SCALES[idx];if(idx===0)return OBSTACLES.slice();const out=OBSTACLES.slice();const types=["cubicle","meeting","sofa","cabinet","plantwall","board","shelf","cooler"];
+ for(let y=240;y<sc.h-220;y+=410)for(let x=130;x<sc.w-360;x+=470){if(x<1440&&y<2240)continue;out.push({x,y,w:320,h:140,type:types[(x+y)%types.length]})}
+ return out}
 const collR=e=>Math.min(e.r+5,47);
 /* P0-3 出生点清遮挡：开局20秒内，出生点35%屏宽(252px)内的家具不挡攻击（半透明显示），防第5章桌子挡起始武器 */
 function spawnGhost(o){if(!G||G.t>=P0.openDmgSec)return false;
  const cx=Math.max(o.x,Math.min(o.x+o.w,G.spawnX)),cy=Math.max(o.y,Math.min(o.y+o.h,G.spawnY));
  return Math.hypot(cx-G.spawnX,cy-G.spawnY)<P0.spawnClearR}
-function resolveObstacles(ent,r){for(let it=0;it<3;it++)for(const o of OBSTACLES){
+function resolveObstacles(ent,r){for(let it=0;it<3;it++)for(const o of curObstacles()){
   const ix=o.x-2,iy=o.y-2,iw=o.w+4,ih=o.h+4; /* v6：碰撞=视觉全尺寸，不再内缩（真机感知修复） */
   const cx=Math.max(ix,Math.min(ix+iw,ent.x)),cy=Math.max(iy,Math.min(iy+ih,ent.y));
   let dx=ent.x-cx,dy=ent.y-cy;const d2=dx*dx+dy*dy;
@@ -1757,7 +1785,7 @@ function segRectT(x1,y1,x2,y2,o,pad){pad=pad||0;
   else{let ta=(lo-p0)/d,tb=(hi-p0)/d;if(ta>tb)[ta,tb]=[tb,ta];
    t0=Math.max(t0,ta);t1=Math.min(t1,tb);if(t0>t1)return -1}}
  return t0}
-function losClear(x1,y1,x2,y2,pad){for(const o of OBSTACLES){if(spawnGhost(o))continue;
+function losClear(x1,y1,x2,y2,pad){for(const o of curObstacles()){if(spawnGhost(o))continue;
   if(segRectT(x1,y1,x2,y2,o,pad||0)>=0)return false}return true}
 function nearestVisible(x,y,maxD,preferBig){let best=null,bd=maxD,bs=-Infinity; /* v24修:v20 preferBig的bs=-1使普通索敌score=-d永不胜出,投射武器全哑火 */
  for(const e of G.enemies){if(e.dead)continue;const d=Math.hypot(e.x-x,e.y-y);
@@ -1771,14 +1799,14 @@ function pathNodes(r){
  const pad=r+16,nodes=[];
  const ptRectD=(x,y,o)=>{const cx=Math.max(o.x,Math.min(o.x+o.w,x)),cy=Math.max(o.y,Math.min(o.y+o.h,y));
   return Math.hypot(x-cx,y-cy)};
- for(const o of OBSTACLES)
+ for(const o of curObstacles())
   for(const[cx,cy]of[[o.x-pad,o.y-pad],[o.x+o.w+pad,o.y-pad],[o.x-pad,o.y+o.h+pad],[o.x+o.w+pad,o.y+o.h+pad]]){
    if(cx<46||cx>1394||cy<46||cy>2194)continue;
-   if(OBSTACLES.some(q=>ptRectD(cx,cy,q)<r+4))continue; /* 节点须距所有家具≥collR+4 */
+   if(curObstacles().some(q=>ptRectD(cx,cy,q)<r+4))continue; /* 节点须距所有家具≥collR+4 */
    if(nodes.some(n=>Math.hypot(n.x-cx,n.y-cy)<8))continue;
    nodes.push({x:cx,y:cy})}
  const edges=nodes.map(()=>[]);
- const segClear=(x1,y1,x2,y2)=>OBSTACLES.every(o=>spawnGhost(o)||segRectT(x1,y1,x2,y2,o,r*.55)<0);
+ const segClear=(x1,y1,x2,y2)=>curObstacles().every(o=>spawnGhost(o)||segRectT(x1,y1,x2,y2,o,r*.55)<0);
  for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
   if(segClear(nodes[i].x,nodes[i].y,nodes[j].x,nodes[j].y)){
    const d=Math.hypot(nodes[i].x-nodes[j].x,nodes[i].y-nodes[j].y);
@@ -1826,24 +1854,26 @@ function spawn(){if(G.enemies.length>=CFG.enemyCap)return;const c=waveCfg(G.wave
  if(G.company==="ad")mix=mix.map(([t,p])=>[t,t==="change"?p*2:p*.85]); /* 改稿循环：需求变更翻倍 */
  if(G.company==="startup"&&G.wave>=3)mix=[...mix.map(([t,p])=>[t,p*.92]),["partner",.08]];
  if(G.company==="ad"&&G.wave>=3)mix=[...mix.map(([t,p])=>[t,p*.92]),["clientBoss",.08]];
+ if(G.scaleIdx>=1)mix=[...mix,["okr",.10],["audit",.06]];
+ if(G.scaleIdx>=2)mix=[...mix,["layoff",.08]];
  let r=Math.random()*mix.reduce((a,x)=>a+x[1],0),type="kpi";for(const[t,p]of mix){if(r<p){type=t;break}r-=p}
  const a=rnd(0,Math.PI*2),d=560,e=ENEMIES[type];
  const nh=G.night?P0.nightHp:1;
  const ne={type,x:G.px+Math.cos(a)*d,y:G.py+Math.sin(a)*d,hp:e.hp*c.hpMul*nh,maxHp:e.hp*c.hpMul*nh,
   sp:e.sp*c.spMul*(G.night?P0.nightSp:1)*rnd(.85,1.15),r:e.r,flash:0,slow:0,kx:0,ky:0,wob:rnd(0,6),sayOff:rnd(0,7),saySeed:(Math.random()*9)|0};
- resolveObstacles(ne,collR(ne));G.enemies.push(ne)}
+ ne.x=Math.max(40,Math.min((G.worldW||1440)-40,ne.x));ne.y=Math.max(40,Math.min((G.worldH||2240)-40,ne.y));resolveObstacles(ne,collR(ne));G.enemies.push(ne)}
 function spawnBoss(){const e=ENEMIES.boss,L=LEVELS[G.level];
  const bhp=e.hp*L.bossHp*P0.bossHpMul*(G.night?P0.nightHp:1); /* P0-4 Boss血-30% */
  /* v17 出生点找空位：环形搜索距家具≥55px、有路径、y≥70 的点，防出生进家具/地图外 */
- const clearPt=(x,y)=>x>=70&&x<=1370&&y>=70&&y<=2170&&
-  OBSTACLES.every(o=>{const cx=Math.max(o.x,Math.min(o.x+o.w,x)),cy=Math.max(o.y,Math.min(o.y+o.h,y));
+ const clearPt=(x,y)=>x>=70&&x<=(G.worldW||1440)-70&&y>=70&&y<=(G.worldH||2240)-70&&
+  curObstacles().every(o=>{const cx=Math.max(o.x,Math.min(o.x+o.w,x)),cy=Math.max(o.y,Math.min(o.y+o.h,y));
    return Math.hypot(x-cx,y-cy)>=55});
  let bx=G.px,by=Math.max(70,G.py-520),found=false;
  outer:for(const d of[520,460,580,400,640,340])
   for(let i=0;i<24;i++){const a=-Math.PI/2+i/24*Math.PI*2;
    const x=G.px+Math.cos(a)*d,y=G.py+Math.sin(a)*d;
    if(clearPt(x,y)&&findPath(x,y,G.px,G.py,collR(e))){bx=x;by=y;found=true;break outer}}
- if(!found){bx=Math.max(70,Math.min(1370,bx));by=Math.max(70,Math.min(2170,by))}
+ if(!found){bx=Math.max(70,Math.min((G.worldW||1440)-70,bx));by=Math.max(70,Math.min((G.worldH||2240)-70,by))}
  const b={type:"boss",x:bx,y:by,hp:bhp,maxHp:bhp,sp:e.sp*(G.night?P0.nightSp:1),r:e.r,flash:0,slow:0,kx:0,ky:0,wob:0,bossT:0,fatigue:0,sayOff:rnd(0,5),saySeed:(Math.random()*9)|0};
  resolveObstacles(b,collR(b));G.enemies.push(b);
  setBgmMode("boss");banner("👔 "+(curCompany().bossName||L.boss)+"来了！",MEMES.lines.boss[Math.floor(Math.random()*MEMES.lines.boss.length)]+" · 上级压力拉满，别被抓到摸鱼");sfx("boss")}
@@ -1891,7 +1921,7 @@ function hurt(e,dmg,crit,kind){
   applyKnock(e,ka,(crit?110:55)*charKnockMul(curChar(),G.lv,G.charCard||0))}
  if(G.nums.length<30)G.nums.push({x:e.x+rnd(-14,14),y:e.y-34,v:Math.round(dmg),crit,t:.7});
  spawnHitFX(e,kind,crit);
- if(e.hp<=0&&!e.dead){e.dead=true;G.kills++;
+ if(e.hp<=0&&!e.dead){e.dead=true;G.kills++;if(G.rookies&&G.rookies.length){save.rookieXp=(save.rookieXp||0)+1;if(save.rookieXp>=(save.rookieLv||1)*60){save.rookieXp=0;save.rookieLv=(save.rookieLv||1)+1;toast("🧑‍🎓 新人升级 Lv."+save.rookieLv+"，伤害提升！")}};
   if(branchOf("plant")==="A"&&Math.hypot(e.x-G.px,e.y-G.py)<(G.aura||160)+e.r){healPlayer(.9);
    for(let i=0;i<3;i++)pushPart({kind:"leaf",x:e.x,y:e.y-30,vx:rnd(-120,120),vy:rnd(-160,-40),t:.6,r:8,rot:rnd(0,6),c:"#a7e8c5",g:200,flutter:1})}
   if(branchOf("badge996")==="A")G.badgeStacks=Math.min(10,(G.badgeStacks||0)+1);G.combo++;G.comboT=2.2;
@@ -1926,7 +1956,7 @@ function hit(e,base,kind){const s=stats(),crit=Math.random()<s.crit;
  if(kind==="headset"&&branchOf("headset")==="B"&&(e.freezeT||0)>0&&!e.dead){
   pushPart({ring:true,x:e.x,y:e.y-30,r:90,t:.25,c:"#b79cff"});
   for(const o of G.enemies)if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<90)hurt(o,base*.4,false,"headset")}
- if(kind==="tableflip"&&branchOf("tableflip")==="A"&&!e.dead&&OBSTACLES.some(o=>{
+ if(kind==="tableflip"&&branchOf("tableflip")==="A"&&!e.dead&&curObstacles().some(o=>{
   const cx=Math.max(o.x,Math.min(o.x+o.w,e.x)),cy=Math.max(o.y,Math.min(o.y+o.h,e.y));
   return Math.hypot(e.x-cx,e.y-cy)<80}))hurt(e,base*.5,false,"tableflip")} /* v17 巡视叠层压伤害，治挂机构筑碾压 */
 function nearest(x,y,maxD=9999){let best=null,bd=maxD;for(const e of G.enemies){if(e.dead)continue;
@@ -1970,7 +2000,7 @@ function fireWeapons(dt){const s=stats();
     const x=G.px+Math.cos(a)*R,y=G.py+Math.sin(a)*R;
     const wsk=WEAPON_SKINS[save.skins.weapon]||WEAPON_SKINS.default;
     const kcol=save.skins.weapon==="default"?["#ffd23f","#fffdf4","#2ec4b6","#ff8fab"][i%4]:[wsk.accent,wsk.sw[1],wsk.sw[2],"#fffdf4"][i%4];
-    const blocked=OBSTACLES.some(o=>!spawnGhost(o)&&x>o.x-8&&x<o.x+o.w+8&&y>o.y-8&&y<o.y+o.h+8);
+    const blocked=curObstacles().some(o=>!spawnGhost(o)&&x>o.x-8&&x<o.x+o.w+8&&y>o.y-8&&y<o.y+o.h+8);
     G.shots.push({orbit:true,blocked,x,y,r:20,t:.05,rot:G.t*(evo?4.2:2.6)+i/n*Math.PI*2+Math.PI/2,key:["摸","鱼","C","V","⌘","K","摸","鱼"][i%8],keyCol:kcol,evo});
     if(blocked&&Math.random()<.3)pushPart({kind:"spark",x,y,vx:rnd(-80,80),vy:rnd(-80,80),t:.16,r:13,rot:rnd(0,6),c:"#ffd23f",g:0});
     if(Math.random()<(evo?.3:.16))pushPart({kind:"keyghost",x,y,vx:0,vy:0,t:.24,r:17,rot:G.t*(evo?4.2:2.6)+i/n*Math.PI*2+Math.PI/2,key:["摸","鱼","C","V"][i%4],c:kcol,g:0});
@@ -2050,6 +2080,13 @@ function fireWeapons(dt){const s=stats();
     if(syn.includes("coffeepaper")){e.slow=1;e.slowMul=.4}
     const a=Math.atan2(e.y-G.py,e.x-G.px);applyKnock(e,a,(140+spec*35+(syn.includes("papersweep")?50:0))*charKnockMul(curChar()))}
    if(br==="B")G.pendingFx.push({t:.45,kind:"paperWave",R,dmg:dmg*.6})} /* v17 纸浪额外击退260→140同受约束 */
+  if(id==="monitor"||id==="massage"){const e=nearestVisible(G.px,G.py-60,id==="monitor"?700:420);
+   if(!e)retry=true;else{G.atkAt=AT;const a=Math.atan2((e.y-24)-(G.py-60),e.x-G.px);
+    const n=id==="monitor"?(br==="A"?3:2):1;
+    for(let i=0;i<n;i++){const sa=a+(i-(n-1)/2)*.14;
+     G.shots.push({x:G.px,y:G.py-60,vx:Math.cos(sa)*(id==="monitor"?780:900),vy:Math.sin(sa)*(id==="monitor"?780:900),r:id==="monitor"?16:11,t:id==="monitor"?.9:.45,dmg:dmg*(br==="B"&&id==="monitor"?1.4:1),pierce:id==="monitor"?2+lv+(br==="B"?2:0):0,kind:id,spin:rnd(0,6)})}
+    if(id==="massage"&&br==="B")healPlayer(.4);
+    if(id==="massage"&&br==="A")applyKnock(e,a,120)}}
   if(id==="wifi"){pushPart({kind:"wifipulse",x:G.px,y:G.py-150,vx:0,vy:0,t:.4,r:34,g:0});
    let from={x:G.px,y:G.py-70},hitSet=new Set(),chains=2+lv+spec*2+(syn.includes('livestream')?2:0);
    for(let i=0;i<chains;i++){const e=nearestVisible(from.x,from.y,330+spec*40,br==="B");
@@ -2063,7 +2100,7 @@ function fireWeapons(dt){const s=stats();
     const beams=br==="B"?1:1+(syn.includes("livestream")?1:0);
     for(let bi=0;bi<beams;bi++){const ba=Math.atan2((e.y-30)-(G.py-80),e.x-G.px)+(bi-(beams-1)/2)*.22;
     let ex=G.px+Math.cos(ba)*680,ey=(G.py-80)+Math.sin(ba)*680,hitObs=null;
-    for(const o of OBSTACLES){if(spawnGhost(o))continue;const tt=segRectT(G.px,G.py-80,ex,ey,o,2);
+    for(const o of curObstacles()){if(spawnGhost(o))continue;const tt=segRectT(G.px,G.py-80,ex,ey,o,2);
      if(tt>=0&&tt<1){ex=G.px+(ex-G.px)*tt;ey=(G.py-80)+(ey-(G.py-80))*tt;hitObs=o;break}}
     pushPart({line:true,laser:true,x:G.px,y:G.py-80,x2:ex,y2:ey,t:.3,c:"#7fd4f7"});
     if(hitObs)obstacleHitFX(hitObs,ex,ey,"stapler");
@@ -2083,7 +2120,7 @@ function gainXp(n){G.xp+=n*stats().xpMul;
  while(G.xp>=CFG.xpNeed(G.lv)){G.xp-=CFG.xpNeed(G.lv);G.lv++;showChoices();break}}
 function choiceState(isRefresh){return{weapons:G.weapons,passives:G.passives,evos:G.evos,weaponCards:G.weaponCards,
  branches:G.branches,pool:G.pool,charCard:G.charCard,charId:curChar(),coreWeapon:G.coreWeapon,
- weaponSlots:G.weaponSlots,evoWait:G.evoWait,refreshTier:G.refreshTier||0,isRefresh:!!isRefresh}}
+ weaponSlots:G.weaponSlots,scaleIdx:G.scaleIdx||0,evoWait:G.evoWait,refreshTier:G.refreshTier||0,isRefresh:!!isRefresh}}
 function choicePool(){return buildChoicePool(choiceState())}
 function drawChoices(isRefresh){
  const picks=drawChoicePicks(choiceState(isRefresh));G.curPicks=picks;
@@ -2161,7 +2198,7 @@ function endGame(winFlag){if(G.over||G.settled)return;pauseOpen=false;bgmPaused=
  G.shots=[];G.parts=[];G.nums=[];G.gems=[];G.drops=[];G.enemies=G.enemies.filter(e=>e.type==="boss"&&!e.dead);
  G.zone=null;G.zoneT=0;G.zoneWarn=null;G.zoneWarnT=0;G.zoneCd={};G.rootCd=0;G.joy=null;G.banner=null;G.combo=0;
  const coinMul=1+(save.meta.coin||0)*.06;
- G.earned=Math.round((G.coins+G.wave*4+(winFlag?85+G.level*55:0))*coinMul*(1+Math.max(0,rankOf(save.rankXp)-2)*.05)*(G.night?P0.nightReward:1));save.coins+=G.earned;
+ G.earned=Math.round(curScale().reward*(G.coins+G.wave*4+(winFlag?85+G.level*55:0))*coinMul*(1+Math.max(0,rankOf(save.rankXp)-2)*.05)*(G.night?P0.nightReward:1));save.coins+=G.earned;
  gainRankXp((winFlag?100:0)+(G.enemies.some(e=>e.type==="boss")||winFlag?30:0)+(G.dungeon&&winFlag?150:0),"end");
  if(winFlag&&G.company)save.companyCleared[G.company]=true;
  save.best=Math.max(save.best||0,G.wave);
@@ -2250,8 +2287,8 @@ function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;G.waveT+=dt;
  const rooted=!!G.zone;
  const sp=stats().speed*(rooted?0:1)*(G.enemies.some(o=>!o.dead&&ENEMIES[o.type].behavior==='slowAura'&&Math.hypot(o.x-G.px,o.y-G.py)<200)?.82:1);
  const steps=Math.max(1,Math.ceil(sp*dt/7)); /* 子步进防穿墙 */
- for(let i=0;i<steps;i++){G.px=Math.max(40,Math.min(1400,G.px+mx*sp*dt/steps));
-  G.py=Math.max(40,Math.min(2200,G.py+my*sp*dt/steps));
+ for(let i=0;i<steps;i++){G.px=Math.max(40,Math.min((G.worldW||1440)-40,G.px+mx*sp*dt/steps));
+  G.py=Math.max(40,Math.min((G.worldH||2240)-40,G.py+my*sp*dt/steps));
   const pp={x:G.px,y:G.py};resolveObstacles(pp,26);G.px=pp.x;G.py=pp.y}
  G.face=mx<0?-1:mx>0?1:(G.face||1);
  G.moving=ml>.1&&!G.zone;if(G.tut&&ml>.1)G.tut.moved=(G.tut.moved||0)+sp*dt;tutTick(dt);
@@ -2264,6 +2301,12 @@ function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;G.waveT+=dt;
    if(!G.patrol){G.patrol=true;banner("👔 老板巡视！","站着不动被盯上了 · 怪加速 伤害被压");sfx("boss")}
    else if(stk>(G.patrolStack||1))toast("👔 老板巡视×"+stk+" · 越站越危险，快动！");
    G.patrolStack=stk}} /* v17 叠层版：每4秒+1层(上限5)，怪速/接触伤逐层涨、玩家伤害逐层压，移动1秒全清 */
+ /* v29 带新人：跟随自动攻击，击杀养成；总监指挥全员冲刺 */
+ if(G.rookies)for(let i=0;i<G.rookies.length;i++){const r=G.rookies[i],tx=G.px+(i?78:-78),ty=G.py+64;
+  r.x+=(tx-r.x)*Math.min(1,dt*3.2);r.y+=(ty-r.y)*Math.min(1,dt*3.2);r.cd-=dt;
+  if(r.cd<=0){const e=nearestVisible(r.x,r.y-40,560);if(e){r.cd=.9;const a=Math.atan2((e.y-24)-(r.y-40),e.x-r.x);
+   G.shots.push({x:r.x,y:r.y-40,vx:Math.cos(a)*720,vy:Math.sin(a)*720,r:11,t:.8,dmg:(9+(save.rookieLv||1)*3)*(G.commandT>18?1.6:1),pierce:0,kind:"rookie",spin:0})}}}
+ if(G.rankIdx>=4){G.commandT-=dt;if(G.commandT<=0){G.commandT=20;G.burstT=Math.max(G.burstT||0,3);banner("📣 总监指挥：全员冲刺！","全队爆发3秒");sfx("evo")}}
  /* v20 角色觉醒 */
  G.awakenCd=Math.max(0,(G.awakenCd||0)-dt);
  if(curChar()==="veteran"&&(G.charCard||0)>=3&&G.zone&&!G.moving){G.stillZoneT=(G.stillZoneT||0)+dt;
@@ -2324,7 +2367,7 @@ function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;G.waveT+=dt;
  fireWeapons(dt);
  for(const sh of G.shots){if(sh.orbit){sh.t-=dt;continue}
   const px0=sh.x,py0=sh.y;sh.x+=sh.vx*dt;sh.y+=sh.vy*dt;sh.t-=dt;
-  let obsT=2,obsHit=null;for(const o of OBSTACLES){if(spawnGhost(o))continue;const tt=segRectT(px0,py0,sh.x,sh.y,o,sh.r*.35);
+  let obsT=2,obsHit=null;for(const o of curObstacles()){if(spawnGhost(o))continue;const tt=segRectT(px0,py0,sh.x,sh.y,o,sh.r*.35);
    if(tt>=0&&tt<obsT){obsT=tt;obsHit=o}}
   sh._obsT=obsHit?obsT:2;sh._obs=obsHit;sh._px0=px0;sh._py0=py0;
   sh.spin=(sh.spin||0)+dt*(sh.kind==="coffee"?7:14);
@@ -2430,7 +2473,7 @@ function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;G.waveT+=dt;
      for(let i=0;i<24&&!placed;i++){const a=baseA+(i%2?1:-1)*Math.ceil(i/2)*.26;
       const x=G.px+Math.cos(a)*420,y=G.py+Math.sin(a)*420;
       if(x<70||x>1370||y<70||y>2170)continue;
-      const clear=OBSTACLES.every(o=>{const cx=Math.max(o.x,Math.min(o.x+o.w,x)),cy=Math.max(o.y,Math.min(o.y+o.h,y));
+      const clear=curObstacles().every(o=>{const cx=Math.max(o.x,Math.min(o.x+o.w,x)),cy=Math.max(o.y,Math.min(o.y+o.h,y));
        return Math.hypot(x-cx,y-cy)>=55});
       if(clear&&losClear(x,y,G.px,G.py,collR(e)*.5)){e.x=x;e.y=y;e.kx=0;e.ky=0;e.path=null;placed=true}}
      if(placed&&e.type==="boss"){banner("👔 老板绕过来了！","别想靠家具躲老板");sfx("boss")}
@@ -2931,7 +2974,7 @@ function drawFloor(camX,camY){
  for(let x=ox+2;x<=720;x+=T){ctx.moveTo(x,0);ctx.lineTo(x,1280)}
  for(let y=oy+2;y<=1280;y+=T){ctx.moveTo(0,y);ctx.lineTo(720,y)}ctx.stroke();
  /* 场地外 + 墙体踢脚线 */
- const ax=-camX,ay=-camY,aw=1440,ah=2240;
+ const ax=-camX,ay=-camY,aw=(G&&G.worldW)||1440,ah=(G&&G.worldH)||2240;
  ctx.fillStyle=day?"rgba(146,104,48,.42)":"rgba(3,14,19,.62)";
  if(ax>0)ctx.fillRect(0,0,ax,1280);if(ax+aw<720)ctx.fillRect(ax+aw,0,720-ax-aw,1280);
  if(ay>0)ctx.fillRect(0,0,720,ay);if(ay+ah<1280)ctx.fillRect(0,ay+ah,720,1280-ay-ah);
@@ -2994,7 +3037,7 @@ function propRug(x,y,h){ctx.save();ctx.translate(x,y);
 /* ---- v5 环境：地面装饰（无碰撞）+ 障碍家具（有碰撞，纵深排序） ---- */
 function drawFloorDecor(camX,camY){
  /* 会议桌/沙发下地毯 */
- for(const o of OBSTACLES){if(o.type!=="meeting"&&o.type!=="sofa")continue;
+ for(const o of curObstacles()){if(o.type!=="meeting"&&o.type!=="sofa")continue;
   const x=o.x-camX-34,y=o.y-camY-26;if(x>760||x+o.w+68<-40||y>1320||y+o.h+52<-40)continue;
   ctx.save();ctx.globalAlpha=.34;pathRR(x,y,o.w+68,o.h+52,34);
   fs(o.type==="meeting"?"#3f7a72":"#8a5a6b",4);ctx.globalAlpha=.5;
@@ -3007,7 +3050,7 @@ function drawFloorDecor(camX,camY){
   const h=hash2(cx*5+3,cy*9+7);if(h<.42)continue;
   const wx=cx*CELL+95+(hash2(cx,cy)-.5)*110,wy=cy*CELL+95+(hash2(cy,cx)-.5)*110;
   if(wx<70||wx>1370||wy<70||wy>2170)continue;
-  let inside=false;for(const o of OBSTACLES)
+  let inside=false;for(const o of curObstacles())
    if(wx>o.x-16&&wx<o.x+o.w+16&&wy>o.y-16&&wy<o.y+o.h+16){inside=true;break}
   if(inside)continue;const x=wx-camX,y=wy-camY;ctx.save();ctx.globalAlpha=.5;
   if(h<.58){ctx.translate(x,y);ctx.rotate(h*9);pathRR(-17,-23,34,46,4);fs(CREAM,3);
@@ -3043,7 +3086,7 @@ function drawFloorDecor(camX,camY){
    line(kx+44,wy0+66,kx+44,wy0+40,INK,5);line(kx+44,wy0+66,kx+64,wy0+74,CORAL,5);
    circ(kx+44,wy0+66,5,INK,0)}
   ctx.restore()}
- const by=2240-camY;
+ const by=((G&&G.worldH)||2240)-camY;
  if(by>-60&&by<1400){const dx=620-camX;ctx.save();
   pathRR(dx,by-168,150,168,10);fs("#8a5a33",6);pathRR(dx+16,by-150,118,132,8);fs("#a8743f",4);
   circ(dx+118,by-84,8,YEL,3.4);pathRR(dx+34,by-138,82,44,6);fs(CREAM,3.4);
@@ -3447,7 +3490,7 @@ function draw(){ctx.save();ctx.clearRect(0,0,720,1280);
  const hurtAge=G.hurtAt!==undefined?AT-G.hurtAt:undefined;
  const lvlAge=G.lvlAt!==undefined?AT-G.lvlAt:undefined;
  for(const sh of G.shots)if(sh.y<G.py-6)drawShot(sh,X(sh.x),Y(sh.y));
- const ents=G.enemies.map(e=>({y:e.y,e})).concat([{y:G.py,player:true}],OBSTACLES.map(o=>({y:o.y+o.h,o}))).sort((a,b)=>a.y-b.y);
+ const ents=G.enemies.map(e=>({y:e.y,e})).concat([{y:G.py,player:true}],curObstacles().map(o=>({y:o.y+o.h,o}))).sort((a,b)=>a.y-b.y);
  for(const it of ents){
   if(it.o){drawObstacle(it.o,camX,camY);continue}
   if(it.player){
@@ -3456,7 +3499,8 @@ function draw(){ctx.save();ctx.clearRect(0,0,720,1280);
      if(G.evos.coffee)star(ex,ey,9,"#7fd4f7",a);else star(ex,ey,9,YEL,a)}}
    {const ac=CHARACTERS[curChar()].accent;ctx.save();ctx.globalAlpha=.5+Math.sin(AT*4)*.18;
     ctx.beginPath();ctx.ellipse(360,652,52+Math.sin(AT*4)*4,17,0,0,7);ctx.strokeStyle=ac;ctx.lineWidth=5;ctx.stroke();ctx.restore()}
-   drawCat(360,649,0.78,G.face||1,!!G.moving,hurtAge,lvlAge,G.atkAt!==undefined?AT-G.atkAt:undefined,G.mx||0,G.my||0);
+   if(G.rookies)for(const r of G.rookies){const rx=X(r.x),ry=Y(r.y);drawCat(rx,ry,.72,1,false,undefined,undefined);ctx.fillStyle="#173f3a";ctx.font="900 17px sans-serif";ctx.textAlign="center";ctx.fillText("🧑‍🎓"+r.name+" Lv."+(save.rookieLv||1),rx,ry-78)}
+ drawCat(360,649,0.78,G.face||1,!!G.moving,hurtAge,lvlAge,G.atkAt!==undefined?AT-G.atkAt:undefined,G.mx||0,G.my||0);
    if(G.charSayT>0&&G.charSayTxt){ctx.save();ctx.font="900 21px sans-serif";
     const tw=ctx.measureText(G.charSayTxt).width+34;
     poly([[348,512],[372,512],[360,532]],"rgba(255,253,244,.97)",3);
