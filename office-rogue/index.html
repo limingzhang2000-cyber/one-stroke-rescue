@@ -802,6 +802,43 @@ body:not(.day) #rankBar{background:linear-gradient(180deg,#fff3c4,#ffe08a);color
 #verTag{position:absolute;right:10px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:7;font-size:10px;font-weight:900;opacity:.55;pointer-events:none}
 body.inGame #verTag{display:none}
 #scales{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 8px}.scaleCard{padding:7px 2px;border-radius:14px;text-align:center;font-weight:900;font-size:12.5px;line-height:1.25}.scaleCard small{display:block;font-size:10px;margin-top:2px;font-weight:700}.scaleCard.sel{outline:3px solid #ff5d47;outline-offset:1px}.scaleCard.lock{opacity:.55;filter:grayscale(.6)}
+
+/* v30 内嵌公告中心：侧边收起+红点，远程JSON发布不用提审 */
+#annBtn{position:absolute;left:0;top:29.5%;z-index:8;display:flex;flex-direction:column;align-items:center;gap:2px;
+ padding:10px 7px 10px 9px;border:2px solid rgba(23,63,58,.85);border-left:none;border-radius:0 14px 14px 0;
+ background:linear-gradient(180deg,#fff6dc,#ffe9a8);color:#173f3a;font-weight:900;font-size:13px;line-height:1.15;
+ box-shadow:3px 4px 0 rgba(23,63,58,.45),inset 0 1.5px 0 rgba(255,255,255,.7);cursor:pointer}
+#annBtn .annIco{font-size:18px}
+#annBtn .annTxt{writing-mode:vertical-rl;letter-spacing:3px}
+body:not(.day) #annBtn{background:linear-gradient(180deg,#1a4550,#102f38);color:#ffe9a8;border-color:rgba(245,185,33,.65)}
+body.inGame #annBtn{display:none}
+#annDot{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;
+ background:#ff3b30;color:#fff;font-size:11px;font-weight:900;line-height:18px;text-align:center;
+ border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+#annPanel{position:absolute;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;
+ background:rgba(6,24,31,.62);backdrop-filter:blur(2px);padding:20px}
+#annPanel.hidden{display:none}
+.annCard{width:100%;max-width:400px;max-height:78%;display:flex;flex-direction:column;border-radius:24px;overflow:hidden;
+ background:linear-gradient(180deg,#fffef8,#fff3d2);border:3px solid #173f3a;box-shadow:0 18px 44px rgba(0,0,0,.4)}
+body:not(.day) .annCard{background:linear-gradient(180deg,#1a4550,#102f38);border-color:rgba(245,185,33,.65);color:#fff6dc}
+.annHead{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;
+ background:linear-gradient(180deg,#ff7a63,#ff5d47);color:#fff6dc}
+.annHead b{font-size:19px;letter-spacing:1px}
+.annHead small{display:block;font-size:11px;opacity:.9;font-weight:700}
+#annClose{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(0,0,0,.18);
+ color:#fff;font-size:17px;font-weight:900;cursor:pointer;flex:none}
+#annList{overflow-y:auto;padding:12px 14px;scrollbar-width:none}
+#annList::-webkit-scrollbar{display:none}
+.annItem{background:rgba(255,255,255,.65);border:2px solid rgba(23,63,58,.25);border-radius:16px;padding:12px 13px;margin-bottom:10px}
+body:not(.day) .annItem{background:rgba(255,246,220,.08);border-color:rgba(245,185,33,.35)}
+.annItem .annMeta{display:flex;gap:8px;align-items:center;font-size:11px;font-weight:800;opacity:.75;margin-bottom:5px}
+.annItem .annTag{background:#2ec4b6;color:#07332e;border-radius:99px;padding:2px 8px;opacity:1}
+.annItem .annNew{background:#ff3b30;color:#fff;border-radius:99px;padding:2px 8px;opacity:1}
+.annItem h3{margin:0 0 6px;font-size:16.5px;line-height:1.35}
+.annItem p{margin:0;font-size:13.5px;line-height:1.65;white-space:pre-line;font-weight:600}
+.annEmpty{text-align:center;padding:34px 10px;font-weight:800;opacity:.65;line-height:1.7}
+.annFoot{padding:10px 14px 14px}
+#annOk{width:100%}
 </style></head><body>
 <div id="wrap">
 <canvas id="cv" width="720" height="1280"></canvas>
@@ -811,7 +848,7 @@ body.inGame #verTag{display:none}
   <div class="bar" id="hpbar" style="margin-top:6px"><i id="hp"></i></div>
   <div class="row"><span class="pill" id="syn">文件归位 0/25</span><span class="pill" id="combo"></span><span class="pill" id="build"></span></div>
 </div>
-<div id="verTag">v29</div><div id="toast"></div><div id="zoneHud" class="hidden"></div>
+<div id="verTag">v30</div><div id="toast"></div><div id="zoneHud" class="hidden"></div>
 <button id="sndBtn" title="音效开关">🔊</button>
 <button id="setBtn" title="设置">⚙️</button>
 <button id="pauseBtn" title="暂停 / 设置" aria-label="暂停">⏸</button>
@@ -839,6 +876,12 @@ body.inGame #verTag{display:none}
   <div id="redeemHist"></div>
  </div>
  <button class="btn" id="settingsClose">完成</button>
+</div></div>
+<button id="annBtn" title="公告"><span class="annIco">📢</span><span class="annTxt">公告</span><span id="annDot" class="hidden">1</span></button>
+<div id="annPanel" class="hidden"><div class="annCard">
+ <div class="annHead"><div><b>📢 公司公告</b><small>更新通知都在这 · 不用等发版</small></div><button id="annClose" aria-label="关闭公告">✕</button></div>
+ <div id="annList"></div>
+ <div class="annFoot"><button class="btn" id="annOk">知道了</button></div>
 </div></div>
 <button id="modeBtn" title="白天/夜晚切换">🌙 夜晚</button>
 
@@ -3619,9 +3662,54 @@ addEventListener("keydown",e=>{if(G)G.keys[e.key.toLowerCase()]=true;
  if(G&&G.paused&&["1","2","3"].includes(e.key)){
   const b=document.querySelectorAll(".choice")[+e.key-1];if(b)b.click()}});
 addEventListener("keyup",e=>{if(G)G.keys[e.key.toLowerCase()]=false});
+
+/* ===== v30 内嵌公告中心 =====
+   发布方式：改 GitHub Pages 的 office-rogue/announce.json 并推送，玩家下次进大厅自动拉取，
+   不用重新打包提审。无公告不弹窗、侧边按钮收起无红点；新公告首次进大厅弹一次，关掉不再弹。
+   TapTap 内嵌动态 SDK 只有 Android/iOS/Unity/UE5 原生版，H5小游戏无此能力，故走远程JSON。 */
+const ANN_URL="https://limingzhang2000-cyber.github.io/one-stroke-rescue/office-rogue/announce.json";
+const ANN_DEFAULT=[{id:"v29-preview-20270102",title:"v29预告：换大公司！带新人打老板",
+ body:"各位打工人，v29在路上了！\n规模阶梯：小公司→中型公司→大厂→国企/外企，地图更大、办公用具升级。\n新怪：OKR怪、审计、裁员通知。\n新武器：双屏显示器、筋膜枪。\n组长起带新人队友一起打老板。\nv28审核中，过了就上线。\n兑换码 NIUNMA2027 金币+300，设置里兑换。",
+ date:"2027-01-02",tag:"更新预告",popup:true}];
+let annItems=ANN_DEFAULT.slice(),annLoaded=false;
+save.annSeen=Array.isArray(save.annSeen)?save.annSeen:[];
+save.annPopped=Array.isArray(save.annPopped)?save.annPopped:[];
+const annUnread=()=>annItems.filter(a=>a&&a.id&&!save.annSeen.includes(a.id));
+function annRenderDot(){const n=annUnread().length,d=$("annDot");
+ d.textContent=n>9?"9+":String(n);d.classList.toggle("hidden",n===0)}
+function annRenderList(){const box=$("annList");box.textContent="";
+ if(!annItems.length){const e=document.createElement("div");e.className="annEmpty";
+  e.textContent="暂无公告\n有更新会在这里通知你";box.appendChild(e);return}
+ annItems.forEach(a=>{const it=document.createElement("div");it.className="annItem";
+  const meta=document.createElement("div");meta.className="annMeta";
+  if(a.tag){const t=document.createElement("span");t.className="annTag";t.textContent=a.tag;meta.appendChild(t)}
+  if(!save.annSeen.includes(a.id)){const t=document.createElement("span");t.className="annNew";t.textContent="NEW";meta.appendChild(t)}
+  const dt=document.createElement("span");dt.textContent=a.date||"";meta.appendChild(dt);it.appendChild(meta);
+  const h=document.createElement("h3");h.textContent=a.title||"公告";it.appendChild(h);
+  const p=document.createElement("p");p.textContent=a.body||"";it.appendChild(p);box.appendChild(it)})}
+function annOpen(){annRenderList();$("annPanel").classList.remove("hidden")}
+function annClose(){annItems.forEach(a=>{if(a&&a.id&&!save.annSeen.includes(a.id))save.annSeen.push(a.id)});
+ persist();$("annPanel").classList.add("hidden");annRenderDot()}
+$("annBtn").onclick=()=>{audioInit();annOpen()};
+$("annClose").onclick=annClose;$("annOk").onclick=annClose;
+$("annPanel").addEventListener("click",e=>{if(e.target===$("annPanel"))annClose()});
+async function annFetch(){try{
+  const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),4500);
+  const r=await fetch(ANN_URL+"?t="+Date.now(),{cache:"no-store",signal:ctl.signal});
+  clearTimeout(timer);if(!r.ok)throw new Error("http "+r.status);
+  const j=await r.json();const list=Array.isArray(j)?j:(j.announcements||[]);
+  const today=new Date().toISOString().slice(0,10);
+  annItems=list.filter(a=>a&&a.id&&a.title&&(!a.expires||a.expires>=today));
+ }catch(e){/* 离线/失败：用内置默认公告，不打扰玩家 */}
+ annLoaded=true;annRenderDot();
+ const fresh=annItems.filter(a=>a.popup!==false&&!save.annPopped.includes(a.id));
+ if(fresh.length&&!document.body.classList.contains("inGame")&&$("lobby")&&!$("lobby").classList.contains("hidden")){
+  fresh.forEach(a=>save.annPopped.push(a.id));persist();annOpen()}}
+annRenderDot();annFetch();
+
 renderLobby();requestAnimationFrame(loop);
 window.__officeTest={get G(){return G},set G(v){G=v},get save(){return save},P0,bossVuln,OBSTACLES,ZONES,LEVELS,CHAR_SKINS,WEAPON_SKINS,CHARACTERS,charUnlocked,charDmgMul,charHealMul,charFreezeRadius,healPlayer,applyMode,
- resolveObstacles,losClear,segRectT,spawnGhost,newGame,update,draw,fireWeapons,stats,renderLobby,endGame,showChoices,audioInit,setBgmMode,applyAudioSettings,getAudioState:()=>({ctx:AC?AC.state:null,musicOn,sndOn,bgmMode,bgmStep,musicVol:save.musicVol,sfxVol:save.sfxVol,musicGain:musicGain?musicGain.gain.value:null,sfxGain:sfxGain?sfxGain.gain.value:null,timer:!!bgmTimer}),drawChoices,spawnBoss,spawn,hurt,hit,enemyWaypoint,findPath,applyKnock,waveCfg,charKnockMul,charXpMul,charZoneMul,CHAR_CARDS,CHAR_AFFINITY,charAffinityMul,charDmgMul,choicePool,applyChoice,tutNext,tutEnd,WEAPON_CARDS,WEAPON_BRANCHES,CHAR_AWAKEN,SYNERGIES,activeSynergies,buildChoicePool,drawChoicePicks,CHAR_WEAPON,GAME_EVENTS,triggerEvent,ENEMIES,showRewardAd,initRewardAd,COMPANIES,RANKS,rankOf,companyUnlocked,gainRankXp,REDEEM_CODES,redeemCode,openPause,closeSettings,quitToLobby,settleQuitCoins,exitGame,onAppHide,onAppShow,detectTapEnv,get bgHidden(){return bgHidden},get exitTried(){return exitTried},get pauseOpen(){return pauseOpen}};
+ resolveObstacles,losClear,segRectT,spawnGhost,newGame,update,draw,fireWeapons,stats,renderLobby,endGame,showChoices,audioInit,setBgmMode,applyAudioSettings,getAudioState:()=>({ctx:AC?AC.state:null,musicOn,sndOn,bgmMode,bgmStep,musicVol:save.musicVol,sfxVol:save.sfxVol,musicGain:musicGain?musicGain.gain.value:null,sfxGain:sfxGain?sfxGain.gain.value:null,timer:!!bgmTimer}),drawChoices,spawnBoss,spawn,hurt,hit,enemyWaypoint,findPath,applyKnock,waveCfg,charKnockMul,charXpMul,charZoneMul,CHAR_CARDS,CHAR_AFFINITY,charAffinityMul,charDmgMul,choicePool,applyChoice,tutNext,tutEnd,WEAPON_CARDS,WEAPON_BRANCHES,CHAR_AWAKEN,SYNERGIES,activeSynergies,buildChoicePool,drawChoicePicks,CHAR_WEAPON,GAME_EVENTS,triggerEvent,ENEMIES,showRewardAd,initRewardAd,COMPANIES,RANKS,rankOf,companyUnlocked,gainRankXp,REDEEM_CODES,redeemCode,openPause,closeSettings,quitToLobby,settleQuitCoins,exitGame,onAppHide,onAppShow,detectTapEnv,get bgHidden(){return bgHidden},get exitTried(){return exitTried},get pauseOpen(){return pauseOpen},annOpen,annClose,annFetch,get annItems(){return annItems},set annItems(v){annItems=v},get annLoaded(){return annLoaded}};
 }
 
 </script>
