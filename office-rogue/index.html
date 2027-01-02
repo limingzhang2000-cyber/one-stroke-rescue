@@ -887,7 +887,7 @@ body:not(.day) .monCard{background:linear-gradient(180deg,#1e4a55,#12303a);color
   <div class="bar" id="hpbar" style="margin-top:6px"><i id="hp"></i></div>
   <div class="row"><span class="pill" id="syn">文件归位 0/25</span><span class="pill" id="combo"></span><span class="pill" id="build"></span></div>
 </div>
-<div id="verTag">v40</div><div id="toast"></div><div id="zoneHud" class="hidden"></div>
+<div id="verTag">v41</div><div id="toast"></div><div id="zoneHud" class="hidden"></div>
 <button id="sndBtn" title="音效开关">🔊</button>
 <button id="setBtn" title="设置">⚙️</button>
 <button id="pauseBtn" title="暂停 / 设置" aria-label="暂停">⏸</button>
@@ -1025,14 +1025,14 @@ const WEAPONS={
  projector:{name:"投影仪激光",icon:"🔦",tag:"效率",desc:"激光横扫一条线，家具能挡光",dmg:44,cd:1.7,max:5},
  robot:{name:"扫地机器人",icon:"🤖",tag:"摸鱼",desc:"工位搭子绕场撞怪捡文件",dmg:24,cd:.45,max:5},
  /* v19 角色专属武器：仅对应角色可抽/开局可选，本人使用伤害+35%形态强化 */
- recliner:{name:"带薪躺椅",icon:"🛋️",tag:"摸鱼",desc:"老油条专属·躺椅光环减速掉血，区域内翻倍",dmg:12,cd:.5,max:5,charOnly:"veteran"},
- badge996:{name:"996工牌",icon:"🪪",tag:"效率",desc:"卷王专属·高速连射工牌，越打越快",dmg:8,cd:.18,max:5,charOnly:"grinder"},
- headset:{name:"降噪耳机",icon:"🎧",tag:"摸鱼",desc:"i人专属·声波环击退冻结近身怪",dmg:26,cd:1.5,max:5,charOnly:"introvert"},
- tableflip:{name:"掀桌子",icon:"🪑",tag:"效率",desc:"暴躁专属·掀桌大范围击退爆发",dmg:50,cd:2.0,max:5,charOnly:"hothead"},
+ recliner:{name:"带薪躺椅",icon:"🛋️",tag:"摸鱼",desc:"老油条专属·抛物线甩咸鱼抱枕砸出躺平区，区内怪减速掉血，站区内增伤",dmg:28,cd:1.6,max:5,charOnly:"veteran"},
+ badge996:{name:"996工牌",icon:"🪪",tag:"效率",desc:"卷王专属·高速连射工牌，每第5发大工牌穿透爆炸，连续命中叠考勤层提射速",dmg:7,cd:.2,max:5,charOnly:"grinder"},
+ headset:{name:"降噪耳机",icon:"🎧",tag:"摸鱼",desc:"i人专属·向最远怪发射声波锥穿透一排并冻结，越远越痛贴脸变弱",dmg:30,cd:1.4,max:5,charOnly:"introvert"},
+ tableflip:{name:"掀桌子",icon:"🪑",tag:"效率",desc:"暴躁专属·朝怪最密方向扇形抡桌板横扫，强击退撞墙二次伤害，血越低越快越痛",dmg:40,cd:1.6,max:5,charOnly:"hothead"},
  monitor:{name:"双屏显示器",icon:"🖥️",tag:"效率",desc:"中型公司设备·双屏代码弹穿透一排",dmg:34,cd:1.1,max:5,scaleReq:1},
  massage:{name:"筋膜枪",icon:"🔫",tag:"摸鱼",desc:"大厂福利·高频震击近身怪",dmg:14,cd:.28,max:5,scaleReq:2},
  balm:{name:"风油精",icon:"🧴",tag:"提神",desc:"涂一涂瞬间清醒，薄荷绿雾震开精神污染",dmg:20,cd:.95,max:5},
- thermos:{name:"枸杞保温杯",icon:"🍵",desc:"养生专属·蒸汽光环掉血并持续回血",tag:"摸鱼",dmg:15,cd:.55,max:5,charOnly:"wellness"},
+ thermos:{name:"枸杞保温杯",icon:"🍵",desc:"养生专属·枸杞弹弹跳打3个怪，击杀回血，克精神怪",tag:"提神",dmg:24,cd:1.1,max:5,charOnly:"wellness"},
  /* v33 一期 蓝色中级6把（碎片合成解锁，强度约白+20%或多一个小机制） */
  boba:{name:"珍珠奶茶",icon:"🧋",tag:"提神",desc:"扔奶茶杯溅射，珍珠弹跳打3个怪 · 三分糖去冰，续命",dmg:34,cd:1.0,max:5,quality:"blue"},
  mouse:{name:"无线鼠标",icon:"🖱️",tag:"效率",desc:"鼠标快速点射最近怪，移动时射速更快 · 点点点，需求全点掉",dmg:13,cd:.28,max:5,quality:"blue"},
@@ -1156,7 +1156,7 @@ const SKILLS={
  toilet:{name:"带薪拉屎",icon:"🚽",desc:"隐身4秒怪不索敌，移速+30%，现身第一击必暴击，区域效果翻倍",cd:30,attr:"moyu",charOnly:"veteran",unlock:"摸鱼老油条专属"},
  rage:{name:"加班狂暴",icon:"🌙",desc:"6秒攻速+80%、经验翻倍，代价每秒掉1%生命",cd:32,attr:"coffee",charOnly:"grinder",unlock:"卷王专属"},
  muteUlt:{name:"已读不回·终极版",icon:"🔇",desc:"全场冻结3.5秒，冻结怪受击额外+25%",cd:36,attr:"moyu",charOnly:"introvert",unlock:"社恐i人专属"},
- tableSlam:{name:"掀桌子",icon:"🪑",desc:"全屏冲击波大伤害+击退贴墙，血越低伤害越高",cd:40,attr:"efficiency",charOnly:"hothead",unlock:"暴躁老哥专属"},
+ tableSlam:{name:"掀桌狂怒",icon:"🪑",desc:"全屏冲击波大伤害+击退贴墙，血越低伤害越高",cd:40,attr:"efficiency",charOnly:"hothead",unlock:"暴躁老哥专属"},
  goji:{name:"枸杞回春",icon:"🧘",desc:"回25%生命+净化定身减速，溢出转护盾，5秒回血翻倍",cd:34,attr:"coffee",charOnly:"wellness",unlock:"养生达人专属"},
  burst:{name:"奶茶续命爆发",icon:"☕",desc:"5秒伤害攻速大涨",cd:28,attr:"coffee",unlock:"默认解锁"},
  mute:{name:"已读不回",icon:"🔇",desc:"半径内冻结3秒（i人范围+50%）",cd:34,attr:"moyu",unlock:"默认解锁"},
@@ -1234,14 +1234,14 @@ const WEAPON_BRANCHES={
  plant:[{id:"A",name:"光合作用",icon:"🌿",desc:"质变·光环内击杀回血爆叶"},{id:"B",name:"毒藤缠绕",icon:"🌱",desc:"质变·光环边缘定身圈，贴边怪被缠住"}],
  projector:[{id:"A",name:"PPT爆炸",icon:"💥",desc:"质变·激光扫过目标0.7秒后延迟爆炸"},{id:"B",name:"聚焦光束",icon:"🔦",desc:"质变·锁定单目标持续灼烧，单体伤害+35%"}],
  robot:[{id:"A",name:"自动巡逻",icon:"🤖",desc:"质变·脱离环绕全场巡逻捡文件"},{id:"B",name:"涡轮冲撞",icon:"💨",desc:"质变·周期冲锋击退一排怪"}],
- recliner:[{id:"A",name:"躺平结界",icon:"🛋️",desc:"质变·静止时光环翻倍"},{id:"B",name:"滑行躺椅",icon:"🛋️",desc:"质变·移动时光环扩大并留减速尾迹"}],
- badge996:[{id:"A",name:"连打卡",icon:"🪪",desc:"质变·击杀叠射速层，越打越快"},{id:"B",name:"考勤冲刺",icon:"⏰",desc:"质变·每5发一枚大工牌穿透爆炸"}],
- headset:[{id:"A",name:"静音领域",icon:"🎧",desc:"质变·声波环挡远程弹幕"},{id:"B",name:"降噪爆鸣",icon:"🔊",desc:"质变·冻结怪被声波命中时小范围爆炸"}],
- tableflip:[{id:"A",name:"连环掀桌",icon:"🪑",desc:"质变·击退撞墙/家具二次伤害"},{id:"B",name:"掀桌地震",icon:"🌋",desc:"质变·掀桌后留裂地减速掉血区"}],
+ recliner:[{id:"A",name:"躺平结界",icon:"🛋️",desc:"质变·躺平区扩大，静止站区内区域伤害翻倍"},{id:"B",name:"滑行躺椅",icon:"🛋️",desc:"质变·移动时抱枕砸区扩大并在脚下留减速尾迹"}],
+ badge996:[{id:"A",name:"连打卡",icon:"🪪",desc:"质变·击杀叠射速层，越打越快"},{id:"B",name:"考勤冲刺",icon:"⏰",desc:"质变·大工牌更大，穿透爆炸范围翻倍"}],
+ headset:[{id:"A",name:"静音领域",icon:"🎧",desc:"质变·声波锥挡远程弹幕，锥角扩大"},{id:"B",name:"降噪爆鸣",icon:"🔊",desc:"质变·冻结怪被声波命中时小范围爆炸"}],
+ tableflip:[{id:"A",name:"连环掀桌",icon:"🪑",desc:"质变·击退撞墙/家具爆炸，溅射周围怪"},{id:"B",name:"掀桌地震",icon:"🌋",desc:"质变·掀桌后留裂地减速掉血区"}],
  monitor:[{id:"A",name:"三屏环绕",icon:"🖥️",desc:"质变·三发扇形代码弹"},{id:"B",name:"4K聚焦",icon:"🎯",desc:"质变·单发伤害+40%穿透+2"}],
  massage:[{id:"A",name:"深层震击",icon:"🔫",desc:"质变·震击附带击退"},{id:"B",name:"热敷模式",icon:"♨️",desc:"质变·命中回少量血"}],
  balm:[{id:"A",name:"清凉领域",icon:"🍃",desc:"质变·绿雾范围+40%并减速怪，伤害-10%"},{id:"B",name:"提神醒脑",icon:"💡",desc:"质变·对🧠精神怪额外+40%，范围-15%"}],
- thermos:[{id:"A",name:"续命蒸汽",icon:"🍵",desc:"质变·溢出回血转护盾(上限25%生命)"},{id:"B",name:"枸杞喷泉",icon:"⛲",desc:"质变·周期蒸汽喷泉回血并击退近身怪"}],
+ thermos:[{id:"A",name:"续命蒸汽",icon:"🍵",desc:"质变·溢出回血转护盾(上限25%生命)，击杀回血翻倍"},{id:"B",name:"枸杞喷泉",icon:"⛲",desc:"质变·周期蒸汽喷泉回血并击退近身怪，枸杞弹跳+1"}],
  boba:[{id:"A",name:"全糖珍珠",icon:"🧋",desc:"质变·珍珠弹跳+2次，单发伤害-10%"},{id:"B",name:"芋泥波波",icon:"🍠",desc:"质变·溅射范围+50%并减速"}],
  mouse:[{id:"A",name:"连点器",icon:"🖱️",desc:"质变·射速再+35%，单发伤害-15%"},{id:"B",name:"静音点击",icon:"🔇",desc:"质变·命中概率定身0.5秒"}],
  pins:[{id:"A",name:"满地图钉",icon:"📌",desc:"质变·图钉区范围+40%持续更久"},{id:"B",name:"扎心图钉",icon:"💢",desc:"质变·图钉区伤害+60%，范围-20%"}],
@@ -1266,7 +1266,12 @@ const SYNERGIES=[
  {id:"mintcoffee",a:"balm",b:"coffee",need:3,name:"提神双倍",icon:"🧴",desc:"风油精与冰美式伤害+15%，绿雾附带冰镇减速",line:"风油精配冰美式，精神污染退散！"},
  {id:"coffeepaper",a:"printer",b:"coffee",need:4,name:"咖啡渍周报",icon:"☕",desc:"纸浪附带冰镇减速，冰美式溅射扩大",line:"咖啡渍周报，老板看不懂！"},
  {id:"doublecup",a:"boba",b:"coffee",need:3,name:"续命双杯",icon:"🧋",desc:"珍珠奶茶与冰美式伤害+15%，珍珠弹跳+1",line:"续命双杯，今天谁也别想让我倒下！"},
- {id:"colorpaper",a:"colorPrinter",b:"printer",need:3,name:"彩打周报",icon:"🌈",desc:"彩色打印机与周报纸浪伤害+15%",line:"彩打周报，老板眼前一亮！"}];
+ {id:"colorpaper",a:"colorPrinter",b:"printer",need:3,name:"彩打周报",icon:"🌈",desc:"彩色打印机与周报纸浪伤害+15%",line:"彩打周报，老板眼前一亮！"},
+ {id:"lazybot",a:"recliner",b:"robot",need:3,name:"躺着也有人干活",icon:"🛋️",desc:"扫地机器人经过躺平区加速，撞击带减速",line:"躺着也有人干活，这才是摸鱼！"},
+ {id:"keybadge",a:"badge996",b:"keyboard",need:3,name:"打卡机配键盘",icon:"🪪",desc:"键帽命中给工牌叠考勤层，射速越打越快",line:"打卡机配键盘，考勤拉满！"},
+ {id:"offline",a:"headset",b:"wifi",need:3,name:"离线模式",icon:"🔇",desc:"声波冻结的怪被WiFi跳链必暴击",line:"离线模式，谁也别想@我！"},
+ {id:"pinflip",a:"tableflip",b:"stapler",need:3,name:"钉死再掀",icon:"📌",desc:"被订书钉定身的怪吃掀桌伤害+50%、击退翻倍",line:"钉死再掀，看你还改不改！"},
+ {id:"garden",a:"thermos",b:"plant",need:3,name:"养生花园",icon:"🍵",desc:"枸杞弹跳+1，保温杯回血翻倍",line:"养生花园，活到退休金！"}];
 const activeSynergies=weapons=>SYNERGIES.filter(sy=>(weapons[sy.a]||0)>=sy.need&&(weapons[sy.b]||0)>=sy.need).map(sy=>sy.id);
 const hasSyn=(weapons,id)=>activeSynergies(weapons).includes(id);
 /* v20 卡池分层：构筑期普通72/质变18/角色10，聚焦期84/11/5；每屏至少2普通、专属(质变+角色)最多1；
@@ -1387,7 +1392,7 @@ function waveCfg(w,lvIdx){const L=LEVELS[lvIdx||0]||LEVELS[0];
   for(const t of newTypes)mix.push([t,share/newTypes.length])}
  return{rate:Math.min(4.0,(.62+w*.175)*L.rate*1.15*(w===L.waves?.55:1)),hpMul:(1+(w-1)*.23)*L.hp,spMul:(1+(w-1)*.024)*(L.spMul||1),dmgMul:L.dmgMul||1,mix}} /* v18 波次血成长+23%/波、刷怪更密、章节怪速怪伤陡增 */
 function weaponDps(id,lv,evo,spec){const w=WEAPONS[id];const mult=(1+(lv-1)*.38)*(evo?2.1:1)*(1+.20*(spec||0));
- const targets={coffee:evo?3.4:1.2,keyboard:2.6,stapler:2.2,printer:3.2,wifi:2.4,plant:3.5,projector:3,robot:2.2,recliner:2.7,badge996:1.25,headset:3.6,tableflip:3.6,thermos:3.8,boba:2.6,mouse:1.2,pins:2.8,napPillow:3.2,powerbank:.6,express:3,colorPrinter:3.4,headphonePro:3.4,chair:2.4,foldPhone:2.6,hotpot:3.2}[id]||2;
+ const targets={coffee:evo?3.4:1.2,keyboard:2.6,stapler:2.2,printer:3.2,wifi:2.4,plant:3.5,projector:3,robot:2.2,recliner:3.2,badge996:1.5,headset:2.6,tableflip:2.4,thermos:3.0,boba:2.6,mouse:1.2,pins:2.8,napPillow:3.2,powerbank:.6,express:3,colorPrinter:3.4,headphonePro:3.4,chair:2.4,foldPhone:2.6,hotpot:3.2}[id]||2;
  return w.dmg*mult/w.cd*targets*.47} /* v5 障碍挡弹折损 */
 /* ===== 无头平衡模拟（与游戏同公式） ===== */
 function mulberry(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);
@@ -1476,6 +1481,7 @@ save.skins.owned=save.skins.owned||{};
 save.company=COMPANIES[save.company]?save.company:"moyu";save.scale=SCALES.some(x=>x.id===save.scale)?save.scale:"small";save.rookieLv=save.rookieLv||1;save.rookieXp=save.rookieXp||0;
 save.rankXp=save.rankXp||0;save.resumeFrag=save.resumeFrag||0;save.companyCleared=save.companyCleared||{};
 save.char=CHARACTERS[save.char]?save.char:"veteran";save.charsOwned=save.charsOwned||{};
+if(save.startWeapon!=="coffee")save.startWeapon="char"; /* v41 默认开局专属武器，武器页可切回冰美式 */
 /* v33 一期存档：品质碎片/已合成武器/怪物图鉴 */
 save.frag=Object.assign({blue:0,purple:0,orange:0,red:0},save.frag||{});
 save.weaponOwned=save.weaponOwned||{};save.codex=save.codex||{};save.codex.seen=save.codex.seen||{};
@@ -1886,7 +1892,7 @@ function renderLobby(){const _scrolls={};document.querySelectorAll(".tabPage").f
   return `<button class="charCard ${sel?"sel":""} ${un?"":"lock"}" data-char="${id}">
    <span class="portrait">${charPortrait(c)}</span>
    <span class="skTx">${c.name}<span class="ptag">${c.tag}</span>
-   <small class="quote">“${c.quote}”</small><small>${c.skill}</small></span>
+   <small class="quote">“${c.quote}”</small><small>${c.skill}</small><small>🎯 默认武器 ${WEAPONS[CHAR_WEAPON[id]].icon} ${WEAPONS[CHAR_WEAPON[id]].name}：${WEAPONS[CHAR_WEAPON[id]].desc}</small></span>
    <span class="skCd">${sel?"出战中":un?"点我出战":c.cost?c.cost+"金币<br>购买":"🔒<br>"+c.unlock}</span></button>`}).join("");
  document.querySelectorAll("[data-char]").forEach(b=>b.onclick=()=>{const id=b.dataset.char,c=CHARACTERS[id];
   if(!charUnlocked(id)){if(c.cost){if(save.coins<c.cost)return toast("金币不够啦，养生达人要"+c.cost+"金币");
@@ -1904,9 +1910,10 @@ function renderLobby(){const _scrolls={};document.querySelectorAll(".tabPage").f
    else toast("通关第1章解锁深夜加班副本")}
   else if(i<save.unlocked){save.level=i;persist();renderLobby()}else toast("通关上一章解锁")});
  const cwId=CHAR_WEAPON[save.char];
- $("weapons").innerHTML=`<div class="pageHint" style="text-align:left;margin-bottom:8px"><b>🎯 起始武器</b>：
-  <button data-startw="coffee" class="${save.startWeapon!=="char"?"sel":""}">☕ 冰美式（通用）</button>
+ $("weapons").innerHTML=`<div class="pageHint" style="text-align:left;margin-bottom:8px"><b>🎯 起始武器</b>（默认带角色专属，五人五样）：
   <button data-startw="char" class="${save.startWeapon==="char"?"sel":""}">${WEAPONS[cwId].icon} ${WEAPONS[cwId].name}（${CHARACTERS[save.char].name}专属，本人伤害+35%）</button>
+  <button data-startw="coffee" class="${save.startWeapon!=="char"?"sel":""}">☕ 切回冰美式（通用）</button>
+  <br><small>${WEAPONS[cwId].icon} ${WEAPONS[cwId].name}：${WEAPONS[cwId].desc} · ${WATTR_NAME[WEAPONS[cwId].attr]}</small>
   <br>武器槽：基础4槽，局内三选一可扩到6槽；大厅金币解锁永久+1槽（当前永久${save.slotUnlock||0}槽）
   <button data-slotbuy="1">${(save.slotUnlock||0)>=2?"槽位已满":((save.slotUnlock||0)?1600:800)+"金币解锁+1槽"}</button></div>`
   +Object.entries(WEAPONS).filter(([id,w])=>(w.quality==="white"||save.weaponOwned[id])&&(!w.charOnly||w.charOnly===save.char)).map(([id,w])=>{const lv=save.weaponLv[id]||0;
@@ -1967,7 +1974,7 @@ function renderLobby(){const _scrolls={};document.querySelectorAll(".tabPage").f
 function newGame(){const m=save.meta,L=LEVELS[save.level];
  G={t:0,company:save.company,level:save.level,night:save.level===NIGHT_IDX||save.mode==="night",dungeon:save.level===NIGHT_IDX,wave:1,waveT:0,spawnT:0,eliteDone:false /* spawnT=0但刷怪被t>=3门控，3秒一到首刷 */,over:false,paused:false,revived:false,char:save.char,refreshFree:1,refreshAd:3,refreshTier:0,branches:{},pool:newPoolState(),zonesFx:[],pendingFx:[],enemyZones:[],beams:[],enemyRootT:0,slipT:0,overShield:0,awakenCd:0,badgeStacks:0,badgeShotN:0,robotPatrol:null,robotRamT:0,thermosT:0,stillZoneT:0,invisible:false,doubled:false,settled:false,
   px:SCALES[scaleIdxOf(save.scale)].w/2,py:SCALES[scaleIdxOf(save.scale)].h/2,spawnX:SCALES[scaleIdxOf(save.scale)].w/2,spawnY:SCALES[scaleIdxOf(save.scale)].h/2,scaleIdx:scaleIdxOf(save.scale),worldW:SCALES[scaleIdxOf(save.scale)].w,worldH:SCALES[scaleIdxOf(save.scale)].h,obstacles:obstaclesFor(scaleIdxOf(save.scale)),rookies:[],commandT:20,vx:0,vy:0,hp:CFG.player.hp+(m.hp||0)*8+(save.char==="wellness"?35:0),lv:1,xp:0,kills:0,files:0,coins:0,
-  weapons:{[save.startWeapon==="char"?CHAR_WEAPON[save.char]:"coffee"]:1},weaponCards:{},fragDrops:[],fragRun:{blue:0,purple:0,orange:0,red:0},charge:0,hotpotT:0,chairPos:null,coreWeapon:save.startWeapon==="char"?CHAR_WEAPON[save.char]:null,weaponSlots:4+(save.slotUnlock||0),synergies:[],eventT:32,eventMul:1,eventMulT:0,blackoutT:0,evos:{},evoWait:{},passives:{},timers:{},enemies:[],shots:[],gems:[],parts:[],nums:[],drops:[],combo:0,comboT:0,banner:null,joy:null,keys:{},
+  weapons:{[save.startWeapon==="coffee"?"coffee":CHAR_WEAPON[save.char]]:1},weaponCards:{},fragDrops:[],fragRun:{blue:0,purple:0,orange:0,red:0},charge:0,hotpotT:0,chairPos:null,coreWeapon:save.startWeapon==="coffee"?"coffee":CHAR_WEAPON[save.char],weaponSlots:4+(save.slotUnlock||0),synergies:[],eventT:32,eventMul:1,eventMulT:0,blackoutT:0,evos:{},evoWait:{},passives:{},timers:{},enemies:[],shots:[],gems:[],parts:[],nums:[],drops:[],combo:0,comboT:0,banner:null,joy:null,keys:{},
   charCard:0,charDmg:0,charSayT:0,charSayTxt:"",charSayCd:0,zone:null,zoneT:0,zoneCd:{},zoneWarn:null,zoneWarnT:0,rootCd:0,memeT:38,skillCd:0,burstT:0,freezeT:0,shieldT:0,robotA:0,robot:null,robotPos:null,blockedToast:false,skill:effSkill(),stealthT:0,critNext:false,rageT:0,muteUltT:0,vacShield:0,vacT:0,clone:null,decoy:null,expressBox:null,resignT:0,healBoostT:0};
  {const ri=rankOf(save.rankXp);G.hp+=ri*10;G.rankIdx=ri;
  const rn=ri>=3?2:ri>=2?1:0;for(let i=0;i<rn;i++)G.rookies.push({x:G.px+(i?70:-70),y:G.py+60,cd:0,name:i?"小李":"小王",lv:save.rookieLv||1})}
@@ -1986,7 +1993,7 @@ function banner(main,sub){G.banner={main,sub:sub||"",t:2.1}}
 /* ===== v18 第一关教学：分步引导，实际操作推进，可跳过，只首次/重看出现 ===== */
 const TUT_STEPS=[
  {hand:"👆",title:"按住屏幕拖动走位",sub:"手指往哪拖，人就往哪走，先走几步试试"},
- {hand:"☕",title:"武器自动攻击",sub:"你只管走位躲怪，冰美式会自己泼向KPI怪"},
+ {hand:"🎯",title:"武器自动攻击",sub:"你只管走位躲怪，角色专属武器会自己打怪，五人打法各不同"},
  {hand:"📁",title:"捡文件经验升级",sub:"升级后三选一强化，带角色名的专属卡最贴你的打法"},
  {hand:"🚽",title:"区域有增益但会定身",sub:"厕所/茶水间增益强，进区前红圈预警0.9秒，退出可取消"},
  {hand:"👔",title:"活到最后一波打组长",sub:"上级一层层来：组长→主管→经理→总监→副总→大老板。家具能挡怪挡弹，绕着桌子打！"}];
@@ -2023,7 +2030,7 @@ function damagePlayer(n){if(G.shieldT>0)return;
 function stats(){const p=G.passives,tags={},z=G.zone?G.zone.id:null;
  const zm=(1+(save.meta.zone||0)*.06)*charZoneMul(curChar(),G.lv,G.charCard||0)*((G.stealthT||0)>0&&G.zone?2:1); /* v36 带薪拉屎站区域效果翻倍 */
  for(const id in G.weapons)tags[WEAPONS[id].tag]=(tags[WEAPONS[id].tag]||0)+1;
- return{dmg:G.dmgMul*(1+.02*(G.charCard||0))*(1+(p.caffeine||0)*.12)*(z==="toilet"?1+.6*zm:z==="bossroom"?1+1*zm:1)*(G.burstT>0?1.8:1)*((G.resignT||0)>0?1.3:1),
+ return{dmg:G.dmgMul*((G.lieBuffT||0)>G.t?1.18:1)*(1+.02*(G.charCard||0))*(1+(p.caffeine||0)*.12)*(z==="toilet"?1+.6*zm:z==="bossroom"?1+1*zm:1)*(G.burstT>0?1.8:1)*((G.resignT||0)>0?1.3:1),
   haste:(1+(p.haste||0)*.10)*((G.hotpotT||0)>0?1.25:1)*(curChar()==="grinder"&&(G.charCard||0)>=3?1+.6*Math.min(1,G.xp/CFG.xpNeed(G.lv)):1)*((tags["效率"]||0)>=2?1.15:1)*(z==="toilet"?1+.4*zm:1)*(G.burstT>0?1.6:1)*((G.rageT||0)>0?1.8:1),
   speed:CFG.player.speed*G.speedMul*(1+(p.speed||0)*.08)*charSpeedMul(curChar())*((G.stealthT||0)>0?1.3:1)*(curChar()==="grinder"&&(G.charCard||0)>=3?.9:1),
   pickup:CFG.player.pickup*(1+(p.magnet||0)*.35),
@@ -2209,7 +2216,10 @@ function hurt(e,dmg,crit,kind){
   applyKnock(e,ka,(crit?110:55)*charKnockMul(curChar(),G.lv,G.charCard||0))}
  if(G.nums.length<30)G.nums.push({x:e.x+rnd(-14,14),y:e.y-34,v:Math.round(dmg),crit,gold:!!e._gold,t:.7});e._gold=false;
  spawnHitFX(e,kind,crit);
- if(e.hp<=0&&!e.dead){e.dead=true;G.kills++;if(G.rookies&&G.rookies.length){save.rookieXp=(save.rookieXp||0)+1;if(save.rookieXp>=(save.rookieLv||1)*60){save.rookieXp=0;save.rookieLv=(save.rookieLv||1)+1;toast("🧑‍🎓 新人升级 Lv."+save.rookieLv+"，伤害提升！")}};
+ if(e.hp<=0&&!e.dead){e.dead=true;G.kills++;
+  if(kind==="thermos"){if(G.t>(G.gojiWin||0)){G.gojiWin=G.t+1;G.gojiN=0}
+   if((G.gojiN||0)<3){G.gojiN=(G.gojiN||0)+1;const hn=(branchOf("thermos")==="A"?2:1)*((G.synergies||[]).includes("garden")?2:1);
+    healPlayer(hn);if(G.nums.length<30)G.nums.push({x:G.px+rnd(-16,16),y:G.py-120,v:"🍵+"+hn,crit:false,t:.7,word:true})}}if(G.rookies&&G.rookies.length){save.rookieXp=(save.rookieXp||0)+1;if(save.rookieXp>=(save.rookieLv||1)*60){save.rookieXp=0;save.rookieLv=(save.rookieLv||1)+1;toast("🧑‍🎓 新人升级 Lv."+save.rookieLv+"，伤害提升！")}};
   if(branchOf("plant")==="A"&&Math.hypot(e.x-G.px,e.y-G.py)<(G.aura||160)+e.r){healPlayer(.9);
    for(let i=0;i<3;i++)pushPart({kind:"leaf",x:e.x,y:e.y-30,vx:rnd(-120,120),vy:rnd(-160,-40),t:.6,r:8,rot:rnd(0,6),c:"#a7e8c5",g:200,flutter:1})}
   if(branchOf("badge996")==="A")G.badgeStacks=Math.min(10,(G.badgeStacks||0)+1);G.combo++;G.comboT=2.2;
@@ -2237,6 +2247,8 @@ function hurt(e,dmg,crit,kind){
   if(e.type==="boss")shake=14;
   if(e.type==="boss")win()}}
 function hit(e,base,kind){const s=stats();let crit=Math.random()<s.crit;
+ if(kind==="wifi"&&(G.synergies||[]).includes("offline")&&(e.freezeT||0)>0)crit=true; /* v41 离线模式冻结必暴 */
+ if(kind==="badge996"){G.badgeHeat=Math.min(20,(G.badgeHeat||0)+1);G.badgeHeatT=G.t+2} /* 考勤层 */
  if(G.critNext){crit=true;G.critNext=false} /* v36 带薪拉屎现身第一击必暴击 */
  const vuln=e.type==="boss"?1+bossVuln(e.bossT||0):1; /* P0-4 60秒后易伤递增 */
  const cm=charDmgMul(curChar(),G.hp/G.maxHp,Math.hypot(e.x-G.px,e.y-G.py),G.lv,G.charCard||0),
@@ -2255,7 +2267,8 @@ function hit(e,base,kind){const s=stats();let crit=Math.random()<s.crit;
   for(const o of G.enemies)if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<90)hurt(o,base*.4,false,"headset")}
  if(kind==="tableflip"&&branchOf("tableflip")==="A"&&!e.dead&&curObstacles().some(o=>{
   const cx=Math.max(o.x,Math.min(o.x+o.w,e.x)),cy=Math.max(o.y,Math.min(o.y+o.h,e.y));
-  return Math.hypot(e.x-cx,e.y-cy)<80}))hurt(e,base*.5,false,"tableflip")} /* v17 巡视叠层压伤害，治挂机构筑碾压 */
+  return Math.hypot(e.x-cx,e.y-cy)<80})){pushPart({ring:true,x:e.x,y:e.y-30,r:95,t:.28,c:"#ff8a5c"});
+  for(const o of G.enemies)if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<95)hurt(o,base*.5,false,"tableflip")}} /* v17 巡视叠层压伤害，治挂机构筑碾压 */
 function nearest(x,y,maxD=9999){let best=null,bd=maxD;for(const e of G.enemies){if(e.dead)continue;
  const d=Math.hypot(e.x-x,e.y-y);if(d<bd){bd=d;best=e}}return best}
 /* v19 随机事件10种：有好有坏有抉择，不冤死 */
@@ -2311,6 +2324,7 @@ function fireWeapons(dt){const s=stats();
     if(blocked&&Math.random()<.3)pushPart({kind:"spark",x,y,vx:rnd(-80,80),vy:rnd(-80,80),t:.16,r:13,rot:rnd(0,6),c:"#ffd23f",g:0});
     if(Math.random()<(evo?.3:.16))pushPart({kind:"keyghost",x,y,vx:0,vy:0,t:.24,r:17,rot:G.t*(evo?4.2:2.6)+i/n*Math.PI*2+Math.PI/2,key:["摸","鱼","C","V"][i%4],c:kcol,g:0});
     if(!blocked&&G.timers[id]<=0)for(const e of G.enemies)if(!e.dead&&Math.hypot(e.x-x,e.y-y)<e.r+22&&losClear(G.px,G.py,e.x,e.y,0)){hit(e,dmg*.55,"keyboard");
+     if(syn.includes("keybadge")){G.badgeHeat=Math.min(20,(G.badgeHeat||0)+1);G.badgeHeatT=G.t+2}
      if(br==="A"&&Math.random()<.25){const ma=Math.atan2(e.y-y,e.x-x);
       G.shots.push({x,y,vx:Math.cos(ma)*700,vy:Math.sin(ma)*700,r:12,t:.6,dmg:dmg*.5,pierce:1,kind:"keyboard",spin:0})}
      if(syn.includes("keystaple")&&Math.random()<.18){const a2=Math.atan2(e.y-G.py,e.x-G.px);
@@ -2335,7 +2349,7 @@ function fireWeapons(dt){const s=stats();
      pushPart({ring:true,x:G.robot.x,y:G.robot.y,r:80,t:.25,c:"#bfe9ff"})}}
    if(!G.robot)G.robot={x:tx,y:ty,vx:0,vy:0};
    const rb=G.robot,dx=tx-rb.x,dy=ty-rb.y,dist=Math.hypot(dx,dy);
-   const maxSp=(dist>600?800:dist>300?640:540)+spec*80+(syn.includes('papersweep')?90:0); /* 玩家移速255+轨道切向约370，机器人上限须更高才能跟上；远距离加速追赶但不瞬移 */
+   const maxSp=(dist>600?800:dist>300?640:540)+spec*80+(syn.includes('papersweep')?90:0)+(syn.includes("lazybot")&&G.zonesFx.some(z=>z.kind==="lie"&&Math.hypot(rb.x-z.x,rb.y-z.y)<z.r)?170:0); /* 玩家移速255+轨道切向约370，机器人上限须更高才能跟上；远距离加速追赶但不瞬移 */
    const want=dist>1?Math.min(maxSp,dist*6):0;
    const dvx=dist>1?dx/dist*want:0,dvy=dist>1?dy/dist*want:0;
    const k=Math.min(1,dt*8);rb.vx+=(dvx-rb.vx)*k;rb.vy+=(dvy-rb.vy)*k;
@@ -2343,7 +2357,7 @@ function fireWeapons(dt){const s=stats();
    const rp={x:rb.x,y:rb.y};resolveObstacles(rp,30);rb.x=rp.x;rb.y=rp.y;G.robotPos=rp;
    if(Math.random()<.4)pushPart({x:rp.x+rnd(-18,18),y:rp.y+14,vx:rnd(-30,30),vy:rnd(-50,-10),t:.4,c:"#bfe9ff",r:rnd(3,6),g:-40});
    for(const g of G.gems)if(Math.hypot(g.x-rp.x,g.y-rp.y)<(br==="A"?220:120)+spec*60){g.x+=(rp.x-g.x)*dt*5;g.y+=(rp.y-g.y)*dt*5}}
-  if(id==="thermos"&&G.timers[id]<=0)healPlayer(.6+spec*.3);
+  if(id==="thermos"&&G.timers[id]<=0)healPlayer((.3+spec*.15)*(syn.includes("garden")?2:1));
   if(id==="chair"){if(!G.chairPos)G.chairPos={x:G.px-90,y:G.py+50};
    const ca=G.t*(br==="A"?1.5:1.05),ctx2=G.px+Math.cos(ca)*(150+lv*10),cty=G.py+Math.sin(ca)*(115+lv*8);
    const cp=G.chairPos,cdx=ctx2-cp.x,cdy=cty-cp.y,cdist=Math.hypot(cdx,cdy);
@@ -2351,26 +2365,68 @@ function fireWeapons(dt){const s=stats();
    resolveObstacles(cp,32);
    if(Math.random()<.35)pushPart({x:cp.x+rnd(-20,20),y:cp.y+16,vx:rnd(-30,30),vy:rnd(-40,-10),t:.4,c:"#c3b2ff",r:rnd(3,6),g:-30})}
   if(G.timers[id]>0)continue;
-  if(id==="recliner"||id==="thermos"){let R=(id==="recliner"?150:135)+lv*14+spec*22+(own?25:0);
-   if(id==="recliner"&&br==="A"&&!G.moving)R*=1.7;
-   if(id==="recliner"&&br==="B"&&G.moving){R*=1.3;G.zonesFx.push({x:G.px,y:G.py,r:90,t:1.6,kind:"slow"})}
-   G.aura=R;
-   if(id==="thermos"&&br==="B"){G.thermosT=(G.thermosT||0)-w.cd;
+  if(id==="recliner"){/* v41 抛物线甩咸鱼抱枕砸怪最密处→躺平区 */
+   let best=null,bs=-1;
+   for(const e of G.enemies){if(e.dead)continue;const d=Math.hypot(e.x-G.px,e.y-G.py);if(d>600)continue;
+    let cnt=0;for(const o of G.enemies)if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<130)cnt++;
+    const sc=cnt*1000-d;if(sc>bs){bs=sc;best=e}}
+   if(!best)retry=true;else{G.atkAt=AT;sfx("shoot");
+    const R=110+lv*10+spec*16+(own?12:0)+(br==="A"?38:0)+(br==="B"&&G.moving?32:0);
+    G.shots.push({kind:"pillow",x:G.px,y:G.py-70,sx:G.px,sy:G.py-70,tx:best.x,ty:best.y,
+     vx:0,vy:0,t:.55,dur:.55,r:20,dmg,zoneR:R,zoneDps:dmg*.42,spin:0});
+    pushPart({ring:true,x:best.x,y:best.y,r:R,t:.3,c:"#2ec4b6"});
+    if(br==="B"&&G.moving)G.zonesFx.push({x:G.px,y:G.py,r:92,t:1.6,kind:"slow"})}}
+  if(id==="thermos"){/* v41 枸杞弹弹跳3跳递减+击杀回血；B分支蒸汽喷泉 */
+   if(br==="B"){G.thermosT=(G.thermosT||0)-w.cd;
     if(G.thermosT<=0){G.thermosT=5;healPlayer(6);pushPart({ring:true,x:G.px,y:G.py,r:170,t:.3,c:"#a7e8c5"});
      for(const e of G.enemies)if(!e.dead&&Math.hypot(e.x-G.px,e.y-G.py)<190)applyKnock(e,Math.atan2(e.y-G.py,e.x-G.px),150)}}
-   for(const e of G.enemies)if(!e.dead&&Math.hypot(e.x-G.px,e.y-G.py)<R+e.r&&losClear(G.px,G.py,e.x,e.y,0)){
-    e.slow=1;e.slowMul=id==="recliner"?.45:.6;hit(e,dmg*(G.zone&&id==="recliner"?2:1),id)}}
+   const e=nearestVisible(G.px,G.py-60,640);
+   if(!e)retry=true;else{G.atkAt=AT;sfx("shoot");const a=Math.atan2((e.y-24)-(G.py-60),e.x-G.px);
+    G.shots.push({x:G.px,y:G.py-60,vx:Math.cos(a)*660,vy:Math.sin(a)*660,r:15,t:1,dmg,pierce:0,kind:id,
+     chain:2+(br==="B"?1:0)+(syn.includes("garden")?1:0),decay:.75,spin:rnd(0,6)})}}
   if(id==="badge996"){const e=nearestVisible(G.px,G.py-60,640);
    if(!e)retry=true;else{G.atkAt=AT;if((G.badgeShotN||0)%3===0)sfx("shoot");const a=Math.atan2((e.y-24)-(G.py-60),e.x-G.px);G.badgeShotN=(G.badgeShotN||0)+1;
-    const big=br==="B"&&G.badgeShotN%5===0;
-    G.shots.push({x:G.px,y:G.py-60,vx:Math.cos(a)*760,vy:Math.sin(a)*760,r:big?22:12,t:.8,dmg:dmg*(big?2.2:1),pierce:big?4:0,splash:big?80:0,kind:id,spin:rnd(0,6)})}}
-  if(id==="headset"||id==="tableflip"){const R=(id==="headset"?170:190)+lv*16+spec*26+(own?30:0);
-   pushPart({ring:true,x:G.px,y:G.py,r:R,t:.3,c:id==="headset"?"#b79cff":"#ff5d47"});shake=Math.max(shake,id==="tableflip"?6:3);
-   for(const e of G.enemies)if(!e.dead&&Math.hypot(e.x-G.px,e.y-G.py)<R+e.r&&losClear(G.px,G.py,e.x,e.y,0)){
-    hit(e,dmg,id);const a=Math.atan2(e.y-G.py,e.x-G.px);
-    applyKnock(e,a,(id==="tableflip"?220:150)*charKnockMul(curChar()));
-    if(id==="headset")e.freezeT=Math.max(e.freezeT||0,.5+spec*.2)}
-   if(id==="tableflip"&&br==="B")G.zonesFx.push({x:G.px,y:G.py,r:R,t:2.2,kind:"crack",dps:dmg*.35})}
+    const big=G.badgeShotN%5===0; /* v41 每第5发大工牌为开局机制，B分支再放大 */
+    G.shots.push({x:G.px,y:G.py-60,vx:Math.cos(a)*780,vy:Math.sin(a)*780,r:big?(br==="B"?27:22):12,t:.8,
+     dmg:dmg*(big?(br==="B"?2.6:2.1):1),pierce:big?(br==="B"?6:4):0,splash:big?(br==="B"?150:82):0,kind:id,big,spin:rnd(0,6)})}}
+  if(id==="headset"){/* v41 远程声波锥穿透：索敌最远怪，扇形40°冻结 */
+   let best=null,bs=-1;
+   for(const e of G.enemies){if(e.dead)continue;const d=Math.hypot(e.x-G.px,e.y-G.py);
+    if(d>780||!losClear(G.px,G.py-60,e.x,e.y,4))continue;
+    const sc=d+(d>300?260:0);if(sc>bs){bs=sc;best=e}}
+   if(!best)retry=true;else{G.atkAt=AT;sfx("shoot");
+    const a=Math.atan2(best.y-(G.py-60),best.x-G.px),half=br==="A"?.52:.36,R=620+lv*32+spec*40+(own?40:0);
+    pushPart({kind:"sonic",x:G.px,y:G.py-60,a,half,R,t:.5,r:10,c:"#b79cff",vx:0,vy:0,g:0});
+    for(const e of G.enemies){if(e.dead)continue;const d=Math.hypot(e.x-G.px,e.y-G.py);if(d>R+e.r)continue;
+     let da=Math.atan2(e.y-(G.py-60),e.x-G.px)-a;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;
+     if(Math.abs(da)>half+Math.atan2(e.r,Math.max(60,d)))continue;
+     if(!losClear(G.px,G.py-60,e.x,e.y,4))continue;
+     e.freezeT=Math.max(e.freezeT||0,.4+spec*.12);
+     hit(e,dmg*(d<120?.6:1),id);
+     pushPart({kind:"star",x:e.x,y:e.y-56,vx:rnd(-40,40),vy:-70,t:.5,r:9,rot:rnd(0,6),c:"#b79cff",g:0})}}}
+  if(id==="tableflip"){/* v41 近身扇形130°抡桌板：朝怪最密方向，强击退撞墙二次 */
+   const R=200+lv*12+spec*18+(own?16:0);let bestA=null,bs=0;
+   for(const e of G.enemies){if(e.dead)continue;const d=Math.hypot(e.x-G.px,e.y-G.py);if(d>R+90)continue;
+    const a=Math.atan2(e.y-G.py,e.x-G.px);let cnt=0;
+    for(const o of G.enemies){if(o.dead)continue;const od=Math.hypot(o.x-G.px,o.y-G.py);if(od>R+o.r)continue;
+     let da=Math.atan2(o.y-G.py,o.x-G.px)-a;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;
+     if(Math.abs(da)<1.13)cnt++}
+    if(cnt>bs){bs=cnt;bestA=a}}
+   if(bestA===null)retry=true;else{G.atkAt=AT;sfx("shoot");shake=Math.max(shake,5);
+    pushPart({kind:"tablesweep",x:G.px,y:G.py,a:bestA,R,t:.45,r:10,c:"#ff8a5c",vx:0,vy:0,g:0});
+    for(const e of G.enemies){if(e.dead)continue;const d=Math.hypot(e.x-G.px,e.y-G.py);if(d>R+e.r)continue;
+     let da=Math.atan2(e.y-G.py,e.x-G.px)-bestA;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;
+     if(Math.abs(da)>1.13+Math.atan2(e.r,Math.max(60,d)))continue;
+     if(!losClear(G.px,G.py,e.x,e.y,0))continue;
+     const pinned=syn.includes("pinflip")&&(e.freezeT||0)>0;
+     hit(e,dmg*(pinned?1.5:1),id);
+     applyKnock(e,Math.atan2(e.y-G.py,e.x-G.px),265*charKnockMul(curChar())*(pinned?2:1));
+     if(!e.dead&&curObstacles().some(o=>{const cx=Math.max(o.x,Math.min(o.x+o.w,e.x)),
+       cy=Math.max(o.y,Math.min(o.y+o.h,e.y));return Math.hypot(e.x-cx,e.y-cy)<72})){
+      hurt(e,dmg*.4,false,id);
+      if(G.nums.length<30)G.nums.push({x:e.x,y:e.y-72,v:"撞墙!",crit:false,t:.65,word:true})}
+     pushPart({kind:"spark",x:e.x,y:e.y-36,vx:rnd(-160,160),vy:rnd(-160,-30),t:.3,r:13,rot:rnd(0,6),c:"#e07856",g:420})}
+    if(br==="B")G.zonesFx.push({x:G.px,y:G.py,r:R*.82,t:2.2,kind:"crack",dps:dmg*.3})}}
   if(id==="coffee"){const n=br==="B"?1:evo?3:1+Math.floor(lv/3);
    if(!nearestVisible(G.px,G.py-60,620,br==="B"))retry=true;else{G.atkAt=AT;sfx("shoot");
    for(let i=0;i<n;i++){const e=nearestVisible(G.px,G.py-60,620,br==="B");if(!e)break;
@@ -2433,6 +2489,7 @@ function fireWeapons(dt){const s=stats();
   if(id==="robot"&&G.robotPos){const rp=G.robotPos;
    for(const e of G.enemies)
     if(!e.dead&&Math.hypot(e.x-rp.x,e.y-rp.y)<e.r+38+spec*8&&losClear(rp.x,rp.y,e.x,e.y,0)){hit(e,dmg,"robot");
+     if(syn.includes("lazybot")){e.slow=1;e.slowMul=Math.min(e.slowMul||1,.5)}
      if(syn.includes("papersweep"))pushPart({ring:true,paper:true,x:rp.x,y:rp.y,r:70,t:.25,c:"#fffdf4"})}}
 
   if(id==="boba"||id==="express"||id==="mouse"||id==="foldPhone"){const e=nearestVisible(G.px,G.py-60,id==="mouse"?620:640);
@@ -2480,7 +2537,8 @@ function fireWeapons(dt){const s=stats();
   if(id==="hotpot"){const R=(150+lv*15+spec*22)*(br==="A"?1.4:1);
    G.zonesFx.push({x:G.px,y:G.py,r:R,t:3,kind:"hotpot",dps:dmg*(br==="B"?1.6:1)});
    G.hotpotT=3;pushPart({ring:true,x:G.px,y:G.py,r:R,t:.32,c:"#ff5d47"});sfx("shoot")}
-  G.timers[id]=retry?.18:w.cd/s.haste/(id==="badge996"&&br==="A"?1+.06*(G.badgeStacks||0):1)
+  G.timers[id]=retry?.18:w.cd/s.haste/(id==="badge996"?1+.015*(G.badgeHeat||0)+(br==="A"?.06*(G.badgeStacks||0):0):1)
+   /(id==="tableflip"?1+.45*(1-G.hp/G.maxHp):1)
    /(id==="mouse"?(G.moving?1.55:1)*(br==="A"?1.35:1):1)/(id==="powerbank"&&br==="A"?1.65:1)}}
 function gainXp(n){G.xp+=n*stats().xpMul;
  while(G.xp>=CFG.xpNeed(G.lv)){G.xp-=CFG.xpNeed(G.lv);G.lv++;showChoices();break}}
@@ -2639,7 +2697,7 @@ function castSkill(){if(!G||G.paused||G.over||G.skillCd>0)return;
   banner("🔇 已读不回·终极版","全场冻结"+fn+"只怪3.5秒 · 冻结怪受击+25%");skillFx("#f04a7d",30);
   pushPart({ring:true,x:G.px,y:G.py-40,r:620,t:.45,c:"#f04a7d"})}
  else if(id==="tableSlam"){const hpFrac=G.hp/G.maxHp,base=150*(1+(1-hpFrac)*1.1);shake=Math.max(shake,14);charSay("需求再改第八版？掀桌子！");
-  banner("🪑 掀桌子！","全屏冲击波 · 血越低伤害越高");
+  banner("🪑 掀桌狂怒！","全屏冲击波 · 血越低伤害越高");
   for(const e of alive()){skillHit(e,base,sk.attr,true);applyKnock(e,Math.atan2(e.y-G.py,e.x-G.px),e.type==="boss"?120:420)}
   skillFx("#f2994a",36,"paper");pushPart({ring:true,x:G.px,y:G.py-40,r:700,t:.5,c:"#f2994a"})}
  else if(id==="goji"){const before=G.hp;G.hp=Math.min(G.maxHp,G.hp+G.maxHp*.25);
@@ -2753,11 +2811,15 @@ function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;G.waveT+=dt;
    pushPart({ring:true,x:G.px,y:G.py,r:110,t:.3,c:"#3fe0c8"});charSay("别靠近我！")}}
  if(curChar()==="hothead"&&(G.charCard||0)>=3&&G.hp/G.maxHp<.3&&G.hp>2)G.hp-=.8*dt; /* 暴走持续掉血取舍 */
  if(branchOf("badge996")==="A")G.badgeStacks=Math.max(0,(G.badgeStacks||0)-dt*.5);
+ if(G.t>(G.badgeHeatT||0))G.badgeHeat=0; /* v41 考勤层断打清零 */
  /* v20 区域/延迟效果：冰面/电场/裂地/尾迹 + PPT爆炸/纸浪回程 */
  for(const z of G.zonesFx){z.t-=dt;
+  if(z.kind==="lie"&&Math.hypot(G.px-z.x,G.py-z.y)<z.r)G.lieBuffT=G.t+.25; /* 站躺平区增伤 */
+  const zdps=z.dps*(z.kind==="lie"&&branchOf("recliner")==="A"&&!G.moving&&Math.hypot(G.px-z.x,G.py-z.y)<z.r?2:1);
   for(const e of G.enemies)if(!e.dead&&Math.hypot(e.x-z.x,e.y-z.y)<z.r+e.r){
-   e.slow=Math.max(e.slow,.2);e.slowMul=Math.min(e.slowMul||1,z.kind==="ice"?.35:.55);
-   if(z.dps){e.hp-=z.dps*dt;if(e.hp<=0&&!e.dead)hurt(e,1,false,"plant")}}}
+   e.slow=Math.max(e.slow,.2);e.slowMul=Math.min(e.slowMul||1,z.kind==="ice"?.35:z.kind==="lie"?.45:.55);
+   if(z.kind==="lie"&&Math.random()<dt*2)pushPart({kind:"star",x:e.x+rnd(-16,16),y:e.y-58,vx:14,vy:-46,t:.8,r:8,rot:0,c:"#2ec4b6",g:0});
+   if(zdps){e.hp-=zdps*dt;if(e.hp<=0&&!e.dead)hurt(e,1,false,z.kind==="lie"?"recliner":"plant")}}}
  G.zonesFx=G.zonesFx.filter(z=>z.t>0);
  for(const fx of G.pendingFx){fx.t-=dt;if(fx.t>0)continue;
   if(fx.kind==="pptBoom"){pushPart({ring:true,x:fx.x,y:fx.y-30,r:110,t:.3,c:"#ff5d47"});shake=Math.max(shake,4);
@@ -2824,12 +2886,24 @@ function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;G.waveT+=dt;
  G.eventT-=dt;if(G.eventT<=0&&!G.over){G.eventT=rnd(40,55);triggerEvent()}
  fireWeapons(dt);
  for(const sh of G.shots){if(sh.orbit){sh.t-=dt;continue}
+  if(sh.kind==="pillow"){sh.t-=dt;const pr=Math.max(0,Math.min(1,1-sh.t/sh.dur));
+   sh.x=sh.sx+(sh.tx-sh.sx)*pr;sh.y=sh.sy+(sh.ty-sh.sy)*pr;sh.arc=Math.sin(pr*Math.PI)*150;sh.spin+=dt*9;
+   if(sh.t<=0){shake=Math.max(shake,4);sfx("hit");
+    pushPart({ring:true,x:sh.tx,y:sh.ty,r:sh.zoneR,t:.32,c:"#2ec4b6"});
+    for(let i=0;i<12;i++){const a=rnd(0,6.28),v=rnd(120,340);
+     pushPart({kind:i%2?"leaf":"star",x:sh.tx,y:sh.ty-24,vx:Math.cos(a)*v,vy:Math.sin(a)*v-110,t:rnd(.4,.7),r:rnd(7,12),rot:rnd(0,6),c:i%2?"#a7e8c5":"#2ec4b6",g:480,flutter:1})}
+    for(const e of G.enemies)if(!e.dead&&Math.hypot(e.x-sh.tx,e.y-sh.ty)<sh.zoneR+e.r)hit(e,sh.dmg,"recliner");
+    G.zonesFx.push({x:sh.tx,y:sh.ty,r:sh.zoneR,t:2.5,kind:"lie",dps:sh.zoneDps});
+    if(G.nums.length<30)G.nums.push({x:sh.tx,y:sh.ty-70,v:"💤躺平区",crit:false,t:.8,word:true})}
+   continue}
   const px0=sh.x,py0=sh.y;sh.x+=sh.vx*dt;sh.y+=sh.vy*dt;sh.t-=dt;
   let obsT=2,obsHit=null;for(const o of curObstacles()){if(spawnGhost(o))continue;const tt=segRectT(px0,py0,sh.x,sh.y,o,sh.r*.35);
    if(tt>=0&&tt<obsT){obsT=tt;obsHit=o}}
   sh._obsT=obsHit?obsT:2;sh._obs=obsHit;sh._px0=px0;sh._py0=py0;
   sh.spin=(sh.spin||0)+dt*(sh.kind==="coffee"?7:14);
   if(sh.kind==="coffee"&&Math.random()<.8)pushPart({kind:Math.random()<.4?"shard":"drop",x:sh.x,y:sh.y,vx:rnd(-45,45),vy:rnd(10,80),t:.34,r:rnd(3,7),rot:rnd(0,6),c:Math.random()<.4?"#bfe9ff":"#8a5a33",g:560});
+  if(sh.kind==="thermos"&&Math.random()<.85)pushPart({kind:"leaf",x:sh.x,y:sh.y,vx:rnd(-35,35),vy:rnd(-70,-15),t:.42,r:rnd(6,10),rot:rnd(0,6),c:Math.random()<.5?"#a7e8c5":"#ff8fab",g:-25,flutter:1});
+  if(sh.kind==="badge996"&&sh.big&&Math.random()<.9)pushPart({kind:"spark",x:sh.x,y:sh.y,vx:rnd(-60,60),vy:rnd(-60,60),t:.22,r:15,rot:rnd(0,6),c:"#ffd23f",g:0});
   if(sh.kind==="stapler"&&Math.random()<.9){const sa=Math.atan2(sh.vy,sh.vx);pushPart({kind:"spark",x:sh.x-Math.cos(sa)*16,y:sh.y-Math.sin(sa)*16,vx:-sh.vx*.12,vy:-sh.vy*.12,t:.18,r:20,rot:sa,c:"#ffe9a8",g:0})}
   if(sh.hostile&&sh.homing&&sh.t>sh.homing){const ha=Math.atan2(G.py-sh.y,G.px-sh.x),ca=Math.atan2(sh.vy,sh.vx);
     let da=ha-ca;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;const na=ca+Math.max(-1.6*dt,Math.min(1.6*dt,da)),spd=Math.hypot(sh.vx,sh.vy);
@@ -2851,6 +2925,7 @@ function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;G.waveT+=dt;
     if(sh.iceField)G.zonesFx.push({x:e.x,y:e.y,r:95,t:2,kind:"ice"});
     if(sh.poison){e.poisonT=2;e.poisonDps=sh.dmg*.3}
     hit(e,sh.dmg,sh.kind);
+    if(sh.big&&G.nums.length<30)G.nums.push({x:e.x,y:e.y-76,v:"已打卡",crit:false,t:.65,word:true});
     if(sh.slowHit){e.slow=1;e.slowMul=.5}
     if(sh.gemChance&&Math.random()<sh.gemChance)G.gems.push({x:e.x+rnd(-40,40),y:e.y+rnd(-30,30),xp:2,ph:Math.random()*6.28});
     if(sh.splash){pushPart({ring:true,frost:true,x:e.x,y:e.y-30,r:sh.splash,t:.32,c:"#7fd4f7"});
@@ -2866,6 +2941,7 @@ function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;G.waveT+=dt;
       for(const o of G.enemies)if(o!==e&&!o.dead&&!(sh.hitSet&&sh.hitSet.has(o))){
        const dd=Math.hypot(o.x-e.x,o.y-e.y);if(dd<nbd){nbd=dd;nb=o}}
       if(nb){const ca=Math.atan2(nb.y-e.y,nb.x-e.x);sh.vx=Math.cos(ca)*620;sh.vy=Math.sin(ca)*620;
+       if(sh.decay)sh.dmg*=sh.decay; /* v41 枸杞弹跳伤害递减 */
        sh.x=e.x;sh.y=e.y-24;sh.t=Math.max(sh.t,.55)}else sh.t=0}
     else if(sh.pierce>0)sh.pierce--;else sh.t=0;break}}
   if(sh._obs&&sh.t>0&&!enemyHit){const hx=sh._px0+(sh.x-sh._px0)*sh._obsT,hy=sh._py0+(sh.y-sh._py0)*sh._obsT;
@@ -4118,8 +4194,22 @@ function drawShot(sh,x,y){
   line(-13,11,-9,15,"#8d99a6",4);line(13,11,9,15,"#8d99a6",4);
   circ(0,-6.5,2.6,CORAL,0);ctx.restore()}
  else if(sh.kind==="badge996"){ctx.save();ctx.translate(x,y);ctx.rotate((sh.spin||0)*2);
+  const bs=sh.big?1.55:1;ctx.scale(bs,bs);
+  if(sh.big){ctx.strokeStyle="#ffd23f";ctx.lineWidth=5;pathRR(-16,-21,32,42,7);ctx.stroke()}
   pathRR(-13,-18,26,36,5);fs("#fffdf4",3.6);circ(0,-6,6,"#ffd9b3",2.6);
   line(-7,6,7,6,CORAL,4);line(-7,13,4,13,TEAL,3);ctx.restore()}
+ else if(sh.kind==="pillow"){gshadow(x,y+(sh.arc||0)+14,30);
+  ctx.save();ctx.translate(x,y-(sh.arc||0));ctx.rotate(sh.spin||0);
+  pathRR(-30,-17,60,34,15);fs(LG(0,-17,0,17,[[0,"#7fe0d2"],[1,"#2ec4b6"]]),4);
+  ctx.fillStyle="#173f3a";ctx.font="900 19px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText("🐟咸鱼",0,1);ctx.restore()}
+ else if(sh.kind==="thermos"){ctx.save();ctx.translate(x,y);
+  glowCirc(0,0,40,"rgba(167,232,197,.8)",.4);
+  circ(0,0,14,"#e84a35",3.6);circ(-4,-5,4.4,"rgba(255,255,255,.85)",0);
+  ell(8,-14,6,10,"#43c184",2.6,.7);
+  ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=3.4;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(-6,-18);ctx.quadraticCurveTo(-12,-30,-5,-40);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(5,-18);ctx.quadraticCurveTo(0,-32,7,-42);ctx.stroke();ctx.restore()}
  else if(sh.hostile&&(sh.kind==="mail"||sh.kind==="change"||sh.kind==="pm"||sh.kind==="printer")){
   ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(AT*9+x)*.25);
   if(sh.kind==="mail"){pathRR(-19,-13,38,26,5);fs("#fffdf4",3.6);
@@ -4166,6 +4256,23 @@ function drawParts(X,Y){for(const p of G.parts){const x=X(p.x),y=Y(p.y);
    ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+Math.cos(ba)*26,by+Math.sin(ba)*26);
    ctx.strokeStyle=YEL;ctx.lineWidth=3.2;ctx.stroke()}
   circ(x2,y2,8,YEL,3);circ(x,y,6,TEAL,3);ctx.restore()}
+ else if(p.kind==="sonic"){const pr=1-p.t/.5;ctx.save();ctx.translate(x,y);ctx.rotate(p.a);
+  ctx.globalAlpha=Math.max(.35,1-pr)*.95;
+  for(let i=0;i<4;i++){const rr=p.R*(.25+.75*pr)*(0.45+i*.18);
+   ctx.beginPath();ctx.arc(0,0,rr,-p.half,p.half);
+   ctx.strokeStyle=i%2?"#b79cff":"#7b61c9";ctx.lineWidth=7-i;ctx.lineCap="round";ctx.stroke()}
+  ctx.font="900 26px sans-serif";ctx.textAlign="center";
+  ctx.fillText("🔇",p.R*.55*pr+40,-24);ctx.fillText("♪",p.R*.4*pr+26,30);
+  ctx.restore();ctx.globalAlpha=1}
+ else if(p.kind==="tablesweep"){const pr=1-p.t/.45;ctx.save();ctx.translate(x,y);ctx.rotate(p.a);
+  ctx.globalAlpha=Math.max(0,1-pr)*.9;
+  ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,p.R,-1.13+pr*1.5,-1.13+pr*1.5+.85);ctx.closePath();
+  ctx.fillStyle="rgba(255,138,92,.42)";ctx.fill();
+  ctx.beginPath();ctx.arc(0,0,p.R,-1.13+pr*1.5,-1.13+pr*1.5+.85);
+  ctx.strokeStyle="#ff5d47";ctx.lineWidth=9;ctx.lineCap="round";ctx.stroke();
+  const ta=-.72+pr*1.5;ctx.save();ctx.translate(Math.cos(ta)*p.R*.86,Math.sin(ta)*p.R*.86);
+  ctx.rotate(ta+pr*2.4);ctx.font="900 54px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText("🪑",0,0);ctx.restore();ctx.restore();ctx.globalAlpha=1}
  else if(p.kind==="dust"){const pr=1-p.t/(p.t0||.3);
   ctx.save();ctx.globalAlpha=.20*Math.sin(Math.min(1,pr)*Math.PI);
   ell(x,y,p.r*(0.7+pr*.8),p.r*.34*(0.7+pr*.5),"#d9c084",0);ctx.restore()}
@@ -4387,6 +4494,15 @@ function draw(){ctx.save();ctx.clearRect(0,0,720,1280);
   glowCirc(fx,fy,46,FRAG_INFO[f.q].color,.4);ctx.save();ctx.translate(fx,fy);ctx.rotate(Math.PI/4);
   pathRR(-13,-13,26,26,6);fs(FRAG_INFO[f.q].color,3.4);ctx.restore();
   ctx.fillStyle="#fff";ctx.font="900 15px sans-serif";ctx.textAlign="center";ctx.fillText("×"+f.n,fx,fy+30)}
+ for(const z of G.zonesFx){const zx=X(z.x),zy=Y(z.y);if(zx<-260||zx>980||zy<-260||zy>1540)continue;
+  const zc={lie:"#2ec4b6",ice:"#7fd4f7",crack:"#e07856",pins:"#ff5d47",hotpot:"#ff8a5c",field:"#ffd23f",slow:"#7fd4f7"}[z.kind]||"#2ec4b6";
+  ctx.save();ctx.globalAlpha=.20+Math.sin(AT*5+z.x)*.05;
+  ctx.beginPath();ctx.ellipse(zx,zy,z.r,z.r*.82,0,0,7);ctx.fillStyle=zc;ctx.fill();
+  ctx.globalAlpha=.9;ctx.setLineDash([16,11]);ctx.lineDashOffset=-AT*36;
+  ctx.beginPath();ctx.ellipse(zx,zy,z.r,z.r*.82,0,0,7);ctx.strokeStyle=zc;ctx.lineWidth=5;ctx.stroke();ctx.setLineDash([]);
+  ctx.font="900 23px sans-serif";ctx.textAlign="center";ctx.fillStyle="#fff";
+  ctx.fillText(z.kind==="lie"?"💤 躺平区 Zzz":z.kind==="crack"?"🌋 裂地":z.kind==="pins"?"📌 图钉区":z.kind==="hotpot"?"🍜 火锅圈":z.kind==="ice"?"🧊 冰面":"",zx,zy+8);
+  ctx.restore()}
  if(G.weapons.chair&&G.chairPos){const cx=X(G.chairPos.x),cy=Y(G.chairPos.y);
   gshadow(cx,cy+22,26);ctx.save();ctx.translate(cx,cy);
   pathRR(-24,-52,48,52,16);fs("#7b61c9",4);pathRR(-28,-8,56,20,9);fs("#9a84e0",4);
