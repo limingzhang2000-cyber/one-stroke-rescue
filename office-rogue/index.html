@@ -789,6 +789,18 @@ body.inGame #toast{top:calc(208px + var(--capTop) + env(safe-area-inset-top))}
  border-color:rgba(157,143,208,.5);box-shadow:0 3px 0 rgba(15,12,34,.85)}
 .levelCard.nightCard.lock small{color:#7e72ad}
 .levelCard.nightCard.lock .stars{color:#6b5fa3}
+
+/* v28 真机四修：隐藏副本昼夜/选中紫金不被覆盖/职级卡对比/滚动锚定 */
+body.day .levelCard.nightCard{display:none!important}
+body .levelCard.nightCard.sel,body.day .levelCard.nightCard.sel{background:linear-gradient(135deg,#6d4bc4,#3b2a6e 55%,#241a4d)!important;color:#fff3c4!important;border-color:#ffd23f!important}
+body .levelCard.nightCard.sel small{color:#e8dcff!important}
+body .levelCard.nightCard.sel .stars{color:#ffd23f!important}
+#rankBar{color:#173f3a!important}
+#rankBar small{color:#6b5a38!important}
+body:not(.day) #rankBar{background:linear-gradient(180deg,#fff3c4,#ffe08a);color:#173f3a!important}
+.tabPage{overflow-anchor:none;overscroll-behavior:contain}
+#verTag{position:absolute;right:10px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:7;font-size:10px;font-weight:900;opacity:.55;pointer-events:none}
+body.inGame #verTag{display:none}
 </style></head><body>
 <div id="wrap">
 <canvas id="cv" width="720" height="1280"></canvas>
@@ -798,7 +810,7 @@ body.inGame #toast{top:calc(208px + var(--capTop) + env(safe-area-inset-top))}
   <div class="bar" id="hpbar" style="margin-top:6px"><i id="hp"></i></div>
   <div class="row"><span class="pill" id="syn">文件归位 0/25</span><span class="pill" id="combo"></span><span class="pill" id="build"></span></div>
 </div>
-<div id="toast"></div><div id="zoneHud" class="hidden"></div>
+<div id="verTag">v28</div><div id="toast"></div><div id="zoneHud" class="hidden"></div>
 <button id="sndBtn" title="音效开关">🔊</button>
 <button id="setBtn" title="设置">⚙️</button>
 <button id="pauseBtn" title="暂停 / 设置" aria-label="暂停">⏸</button>
@@ -1648,7 +1660,9 @@ function renderLobby(){const _scrolls={};document.querySelectorAll(".tabPage").f
   return `<button data-meta="${k}">${m.name} Lv.${lv}<br>${m.desc}<br>${lv>=10?"MAX":cost+"金币"}</button>`}).join("");
  document.querySelectorAll("[data-meta]").forEach(b=>b.onclick=()=>{const k=b.dataset.meta,lv=save.meta[k]||0,cost=40*(lv+1)*(lv+1);
   if(lv<10&&save.coins>=cost){save.coins-=cost;save.meta[k]=lv+1;persist();renderLobby()}else toast("金币不够啦")});
- document.querySelectorAll(".tabPage").forEach(pg=>{if(_scrolls[pg.dataset.page])pg.scrollTop=_scrolls[pg.dataset.page]})} /* v27 选择后保持滚动位置，不跳回顶部 */
+ const _restore=()=>document.querySelectorAll(".tabPage").forEach(pg=>{const v=_scrolls[pg.dataset.page];if(v&&Math.abs(pg.scrollTop-v)>1)pg.scrollTop=v});
+ _restore();requestAnimationFrame(_restore);setTimeout(_restore,60);setTimeout(_restore,180);
+ if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".tabPage"))document.activeElement.blur()} /* v28 选择后保持滚动：同步+rAF+延迟三重恢复，防iOS焦点滚动跳顶 */
 function newGame(){const m=save.meta,L=LEVELS[save.level];
  G={t:0,company:save.company,level:save.level,night:save.level===NIGHT_IDX||save.mode==="night",dungeon:save.level===NIGHT_IDX,wave:1,waveT:0,spawnT:0,eliteDone:false /* spawnT=0但刷怪被t>=3门控，3秒一到首刷 */,over:false,paused:false,revived:false,char:save.char,refreshFree:1,refreshAd:3,refreshTier:0,branches:{},pool:newPoolState(),zonesFx:[],pendingFx:[],overShield:0,awakenCd:0,badgeStacks:0,badgeShotN:0,robotPatrol:null,robotRamT:0,thermosT:0,stillZoneT:0,invisible:false,doubled:false,settled:false,
   px:720,py:1120,spawnX:720,spawnY:1120,vx:0,vy:0,hp:CFG.player.hp+(m.hp||0)*8+(save.char==="wellness"?35:0),lv:1,xp:0,kills:0,files:0,coins:0,
