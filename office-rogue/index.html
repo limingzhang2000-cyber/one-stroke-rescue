@@ -306,6 +306,14 @@ body:not(.inGame) #sndBtn{right:12px;top:12px;width:38px;height:38px;font-size:1
 .levelCard .stars{position:absolute;right:12px;top:13px;float:none}
 .levelCard.nightCard{padding-right:54px}
 .levelCard{padding-right:46px}.levelCard small{margin-right:-34px}
+/* ===== v17 toast层级/位置 + HUD胶囊不竖字 ===== */
+#toast{z-index:30;top:153px;font-size:13.5px;max-width:calc(100% - 24px);white-space:normal;text-align:center;line-height:1.35}
+body.inGame #toast{top:174px} /* 躲HUD+Boss血条 */
+#hud .row{flex-wrap:nowrap;align-items:center}
+#hud .pill{white-space:nowrap;flex:none;line-height:1.5}
+#hud .row .pill{font-size:13px;padding:2px 10px}
+#build{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:center}
+#syn,#combo{flex:none}
 </style></head><body>
 <div id="wrap">
 <canvas id="cv" width="720" height="1280"></canvas>
@@ -400,7 +408,7 @@ const P0={rootWarn:.9,rootDur:.8,rootDmgMul:.4,rootCd:5,
  openNoSpawn:3,openDmgMul:.75,openDmgSec:20,firstLevelBy:40,spawnClearR:252,
  bossHpMul:.7,bossVulnStart:60,
  nightHp:1.10,nightDmg:1.05,nightSp:1.05,nightReward:1.25};
-const bossVuln=t=>t<P0.bossVulnStart?0:Math.min(.05*Math.floor((t-P0.bossVulnStart)/10),.5);
+const bossVuln=t=>t<P0.bossVulnStart?0:Math.min(.05*(Math.floor((t-P0.bossVulnStart)/10)+1),.5); /* v17 60秒即+5%，与横幅档位对齐 */
 const WEAPONS={
  coffee:{name:"冰美式",icon:"☕",tag:"咖啡因",desc:"早八续命，泼向最近的KPI",dmg:26,cd:.75,max:5},
  keyboard:{name:"键盘飞键",icon:"⌨️",tag:"效率",desc:"键帽环绕护体",dmg:17,cd:.32,max:5},
@@ -436,9 +444,9 @@ const LEVELS=[
  {name:"开放工位",sub:"周一综合症发作",waves:12,hp:1,rate:1,boss:"老板巡视",bossHp:1},
  {name:"会议迷宫",sub:"会开完了活还没干",waves:12,hp:1.25,rate:1.12,boss:"会议主席",bossHp:1.5,meeting:.16},
  {name:"茶水间保卫战",sub:"奶茶续命保卫战",waves:13,hp:1.55,rate:1.22,boss:"行政主管",bossHp:1.9,mail:.14},
- {name:"打印机机房",sub:"周报卡纸，小猪妖式加班",waves:13,hp:1.9,rate:1.3,boss:"IT总监",bossHp:2.5,elite:true},
- {name:"老板办公室",sub:"画饼现场，谨防吃饼",waves:14,hp:2.3,rate:1.38,boss:"副总裁",bossHp:3.2},
- {name:"年终述职",sub:"离职幻想 vs 年终奖",waves:14,hp:2.8,rate:1.48,boss:"大老板",bossHp:4.2,elite:true},
+ {name:"打印机机房",sub:"周报卡纸，小猪妖式加班",waves:13,hp:1.7,rate:1.3,spMul:1.12,dmgMul:1.25,boss:"IT总监",bossHp:2.5,elite:true},
+ {name:"老板办公室",sub:"画饼现场，谨防吃饼",waves:14,hp:2.0,rate:1.38,spMul:1.18,dmgMul:1.40,boss:"副总裁",bossHp:3.2},
+ {name:"年终述职",sub:"离职幻想 vs 年终奖",waves:14,hp:2.3,rate:1.48,spMul:1.25,dmgMul:1.55,boss:"大老板",bossHp:4.2,elite:true},
  {name:"深夜加班",sub:"隐藏副本 · 凌晨三点的办公室",waves:10,hp:2.05,rate:1.26,boss:"凌晨三点大老板",bossHp:3.0,night:true,mail:.1,elite:true}];
 const NIGHT_IDX=6;
 const WEAPON_EVO_INFO={coffee:"Lv.5+奶茶续命Lv.2 → 冰美式续命风暴",keyboard:"Lv.5+摸鱼手速Lv.2 → Ctrl+C/V风暴",
@@ -458,25 +466,25 @@ const SKILLS={
  mute:{name:"已读不回",icon:"🔇",desc:"全场冻结3秒",cd:34},
  dash:{name:"卡点下班冲刺",icon:"🏃",desc:"冲刺清怪+护盾",cd:24}};
 const CHARACTERS={
- veteran:{name:"摸鱼老油条",tag:"稳健摸鱼",quote:"活可以慢慢干，鱼必须趁热摸。",skill:"区域增益翻倍 · 定身时长减半",unlock:"默认解锁",vest:"#0e8f83",vestD:"#0a6e64",tie:"#ff5d47",hair:"#26222e",accent:"#ffd23f",style:"messy"},
- grinder:{name:"卷王",tag:"肝帝构筑",quote:"你们先下班，我把明天也干了。",skill:"经验+30% · 三选一多刷新1次 · 移速-10%",unlock:"通关第2章解锁",chapter:1,vest:"#22304a",vestD:"#141c2e",tie:"#ffd23f",hair:"#10131f",accent:"#ff5d47",style:"headband"},
- introvert:{name:"社恐i人",tag:"拉扯走位",quote:"别拉我开会，我在工位也能输出。",skill:"离怪越远伤害越高（300px外+40%，贴脸-20%）· 已读不回冻结范围+50%",unlock:"通关第3章解锁",chapter:2,vest:"#7b61c9",vestD:"#5a439e",tie:"#3fe0c8",hair:"#3a2b52",accent:"#3fe0c8",style:"hood"},
- hothead:{name:"暴躁老哥",tag:"残血反杀",quote:"需求再改第八版，我就掀桌子了。",skill:"血越低伤害越高（最高+80%）· 击退翻倍 · 回血减半",unlock:"通关第4章解锁",chapter:3,vest:"#c0392b",vestD:"#922b21",tie:"#26222e",hair:"#e84a35",accent:"#ffd23f",style:"spiky"},
- wellness:{name:"养生达人",tag:"苟住续命",quote:"枸杞保温杯，活到退休金。",skill:"生命+45 · 回血与护盾+50%（减伤+2）· 茶水间回血翻倍 · 伤害-10%",unlock:"800金币购买",cost:800,vest:"#2f9e6e",vestD:"#1e7a52",tie:"#ffb3c7",hair:"#5b3a22",accent:"#a7e8c5",style:"leaf"}};
+ veteran:{name:"摸鱼老油条",tag:"稳健摸鱼",quote:"活可以慢慢干，鱼必须趁热摸。",skill:"区域增益×1.6 · 定身时长减半",unlock:"默认解锁",vest:"#0e8f83",vestD:"#0a6e64",tie:"#ff5d47",hair:"#26222e",accent:"#ffd23f",style:"messy"},
+ grinder:{name:"卷王",tag:"肝帝构筑",quote:"你们先下班，我把明天也干了。",skill:"经验+20% · 三选一多刷新1次 · 移速-10%",unlock:"通关第2章解锁",chapter:1,vest:"#22304a",vestD:"#141c2e",tie:"#ffd23f",hair:"#10131f",accent:"#ff5d47",style:"headband"},
+ introvert:{name:"社恐i人",tag:"拉扯走位",quote:"别拉我开会，我在工位也能输出。",skill:"离怪越远伤害越高（300px外+30%，贴脸-20%）· 已读不回冻结范围+50%",unlock:"通关第3章解锁",chapter:2,vest:"#7b61c9",vestD:"#5a439e",tie:"#3fe0c8",hair:"#3a2b52",accent:"#3fe0c8",style:"hood"},
+ hothead:{name:"暴躁老哥",tag:"残血反杀",quote:"需求再改第八版，我就掀桌子了。",skill:"血越低伤害越高（最高+55%）· 击退×1.5 · 回血减半",unlock:"通关第4章解锁",chapter:3,vest:"#c0392b",vestD:"#922b21",tie:"#26222e",hair:"#e84a35",accent:"#ffd23f",style:"spiky"},
+ wellness:{name:"养生达人",tag:"苟住续命",quote:"枸杞保温杯，活到退休金。",skill:"生命+35 · 回血与护盾+50%（减伤+2）· 茶水间回血翻倍 · 伤害-10%",unlock:"800金币购买",cost:800,vest:"#2f9e6e",vestD:"#1e7a52",tie:"#ffb3c7",hair:"#5b3a22",accent:"#a7e8c5",style:"leaf"}};
 /* 角色技能纯函数（游戏与无头验证共用） */
 const charSpeedMul=id=>id==="grinder"?.9:1;
-const charXpMul=id=>id==="grinder"?1.3:1;
+const charXpMul=id=>id==="grinder"?1.2:1;
 const charRootMul=id=>id==="veteran"?.5:1;
-const charZoneMul=id=>id==="veteran"?2:1;
+const charZoneMul=id=>id==="veteran"?1.6:1;
 const charHealMul=(id,tea)=>id==="hothead"?.5:id==="wellness"?(tea?2:1.5):1;
 const charShieldMul=id=>id==="wellness"?1.5:1;
-const charKnockMul=id=>id==="hothead"?2:1;
+const charKnockMul=id=>id==="hothead"?1.5:1;
 const charFreezeRadius=id=>id==="introvert"?780:520;
 function charDmgMul(id,hpFrac,dist){let m=1;
  if(id==="wellness")m*=.9;
- if(id==="hothead")m*=1+.8*(1-Math.max(0,Math.min(1,hpFrac===undefined?1:hpFrac)));
+ if(id==="hothead")m*=1+.55*(1-Math.max(0,Math.min(1,hpFrac===undefined?1:hpFrac)));
  if(id==="introvert"&&dist!==undefined){const d=Math.max(0,dist);
-  m*=d>=300?1.4:d<=80?.8:.8+(d-80)/220*.6}
+  m*=d>=300?1.3:d<=80?.8:.8+(d-80)/220*.5}
  return m}
 const ZONES=[
  {id:"toilet",name:"厕所·带薪拉屎",icon:"🚽",x:36,y:330,w:300,h:128,color:"#7fd4f7",dur:6,cd:30,desc:"伤害+60% 攻速+40% 减伤+6"},
@@ -509,7 +517,7 @@ function waveCfg(w,lvIdx){const L=LEVELS[lvIdx||0]||LEVELS[0];
  if(L.meeting)mix=mix.map(([t,p])=>[t,t==="meeting"?p+L.meeting:p*(1-L.meeting)]);
  if(L.mail)mix=mix.map(([t,p])=>[t,t==="mail"?p+L.mail:p*(1-L.mail)]);
  if(L.night)mix=[["kpi",.3],["meeting",.24],["change",.2],["mail",.26]];
- return{rate:Math.min(3.4,(.55+w*.15)*L.rate),hpMul:(1+(w-1)*.25)*L.hp,spMul:1+(w-1)*.018,mix}}
+ return{rate:Math.min(3.4,(.55+w*.15)*L.rate*1.15*(w===L.waves?.55:1)),hpMul:(1+(w-1)*.18)*L.hp,spMul:(1+(w-1)*.018)*(L.spMul||1),dmgMul:L.dmgMul||1,mix}} /* v17 方案B：波次血成长+18%、刷怪×1.15/Boss波×0.55、章节怪速怪伤缩放 */
 function weaponDps(id,lv,evo){const w=WEAPONS[id];const mult=(1+(lv-1)*.38)*(evo?2.1:1);
  const targets={coffee:evo?3.4:1.2,keyboard:2.6,stapler:2.2,printer:3.2,wifi:2.4,plant:3.5,projector:3,robot:2.2}[id];
  return w.dmg*mult/w.cd*targets*.47} /* v5 障碍挡弹折损 */
@@ -518,9 +526,9 @@ function mulberry(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imu
  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function simulateRun(seed,strategy,lvIdx,charId){charId=charId||"veteran";const L=LEVELS[lvIdx||0]||LEVELS[0];
  const effLv=L.night?2:(lvIdx||0); /* 隐藏副本按通关第2章的养成进度估 */
- const rnd=mulberry(seed);let hp=CFG.player.hp+effLv*28+(charId==="wellness"?45:0),lv=1,xp=0,kills=0,time=0,firstLv=null,evolved=0;
+ const rnd=mulberry(seed);let hp=CFG.player.hp+effLv*28+(charId==="wellness"?35:0),lv=1,xp=0,kills=0,time=0,firstLv=null,evolved=0;
  const weapons={coffee:1},passives={};let dmgMul=(1+effLv*.18)*1.10*1.04,hasteMul=1.04;
- const cAvg={veteran:1.12,grinder:1,introvert:1.10,hothead:1.18,wellness:.9}[charId]||1;dmgMul*=cAvg; /* 养成+区域/技能/武器锻造均值 */
+ const cAvg={veteran:1.08,grinder:1,introvert:1.07,hothead:1.13,wellness:.9}[charId]||1;dmgMul*=cAvg; /* 养成+区域/技能/武器锻造均值 */
  const pick=arr=>arr[Math.floor(rnd()*arr.length)];
  function levelUp(){lv++;if(firstLv===null)firstLv=time;
   const evo=EVOS.find(e=>weapons[e.from]>=5&&(passives[e.need]||0)>=2&&!weapons[e.from+"E"]);
@@ -561,7 +569,7 @@ function simulateRun(seed,strategy,lvIdx,charId){charId=charId||"veteran";const 
    const pressure=Math.min(14,simulateRun._pool/avgHp);
    const avoid=(strategy==="random"?.805:.885)*(charId==="grinder"?.975:charId==="introvert"?1.02:1); /* v5 障碍掩护 */
    hp-=pressure*1.05*(1-avoid)*.5*(w===L.waves?1.5:1)*(charId==="wellness"?.94:1);
-   if(charId==="wellness")hp=Math.min(CFG.player.hp+effLv*28+45+(passives.armor||0)*25,hp+.07); /* 茶水间/养生被动/事件回血均值 */
+   if(charId==="wellness")hp=Math.min(CFG.player.hp+effLv*28+35+(passives.armor||0)*25,hp+.07); /* 茶水间/养生被动/事件回血均值 */
    if(charId==="hothead")hp=Math.min(CFG.player.hp+effLv*28+(passives.armor||0)*25,hp+.02);
    if(kills>0&&Math.floor(kills)%25===0)hp=Math.min(CFG.player.hp+ (passives.armor||0)*25,hp+.4);
    if(hp<=0){simulateRun._pool=0;return{win:false,wave:w,time:Math.round(time),lv,kills:Math.round(kills),firstLv,evolved}}
@@ -648,22 +656,32 @@ modeBtn.onclick=()=>{save.mode=save.mode==="day"?"night":"day";save.modeChosen=t
 applyMode();
 const forgeCost=lv=>60*(lv+1)*(lv+1);
 const nightUnlocked=()=>save.unlocked>=2;
-function charPortrait(c){const hairTop=c.style==="spiky"
- ?`<path d="M22 30l6-14 7 10 6-16 7 12 7-10 4 16q-18-8-37 2z" fill="${c.hair}" stroke="#12262e" stroke-width="3"/>`
+function charPortrait(c){
+ /* v17 卡片头像与战斗剪影同步：体型/发型/配件各不同 */
+ const body={messy:[10,66,60,22],headband:[22,52,36,34],hood:[14,58,52,28],spiky:[6,68,68,24],leaf:[12,62,56,26]}[c.style]||[16,56,48,28];
+ const hr={messy:20,headband:17,hood:18,spiky:19,leaf:19}[c.style]||19;
+ const hairTop=c.style==="spiky"
+ ?`<path d="M20 34l3-20 8 12 5-22 8 14 7-18 7 16 6-12 2 24q-23-10-46 6z" fill="${c.hair}" stroke="#12262e" stroke-width="3"/>`
  :c.style==="hood"
- ?`<path d="M18 44q-4-30 22-32t22 32l-9 2q2-22-13-22t-13 22z" fill="${c.vestD}" stroke="#12262e" stroke-width="3"/>`
- :`<path d="M21 34q2-20 19-20t19 20l-7-6-6 5-6-7-7 6-6-5z" fill="${c.hair}" stroke="#12262e" stroke-width="3"/>`;
- const acc=c.style==="headband"?`<rect x="21" y="25" width="38" height="8" rx="4" fill="${c.accent}" stroke="#12262e" stroke-width="3"/><circle cx="40" cy="29" r="3.4" fill="#fff"/>`
- :c.style==="leaf"?`<path d="M52 16q10-8 14 2-8 7-14-2z" fill="#43c184" stroke="#12262e" stroke-width="2.6"/><rect x="56" y="52" width="13" height="20" rx="4" fill="#ff8fab" stroke="#12262e" stroke-width="3"/>`
- :c.style==="hood"?`<rect x="15" y="36" width="9" height="16" rx="4" fill="${c.accent}" stroke="#12262e" stroke-width="3"/><rect x="56" y="36" width="9" height="16" rx="4" fill="${c.accent}" stroke="#12262e" stroke-width="3"/>`
- :c.style==="spiky"?`<path d="M27 40l10 4M53 40l-10 4" stroke="#12262e" stroke-width="3.6" stroke-linecap="round"/>`
- :`<rect x="55" y="52" width="15" height="18" rx="3" fill="#fffdf4" stroke="#12262e" stroke-width="3"/><rect x="54" y="48" width="17" height="6" rx="3" fill="#173f3a"/>`;
- return `<svg viewBox="0 0 80 80"><path d="M16 80q4-24 24-24t24 24z" fill="${c.vest}" stroke="#12262e" stroke-width="3.4"/>
- <path d="M33 58h14l-3 22h-8z" fill="#fffdf4"/><path d="M37 58h6l-1 16-2 4-2-4z" fill="${c.tie}" stroke="#12262e" stroke-width="2"/>
- <circle cx="40" cy="38" r="19" fill="#ffd9b3" stroke="#12262e" stroke-width="3.4"/>${hairTop}
- <circle cx="33" cy="39" r="2.6" fill="#12262e"/><circle cx="47" cy="39" r="2.6" fill="#12262e"/>
- <circle cx="33" cy="40" r="7" fill="none" stroke="#12262e" stroke-width="2.4"/><circle cx="47" cy="40" r="7" fill="none" stroke="#12262e" stroke-width="2.4"/>
- <path d="M35 49q5 3 10 0" fill="none" stroke="#12262e" stroke-width="2.6" stroke-linecap="round"/>${acc}</svg>`}
+ ?`<path d="M14 50q-6-36 26-38t26 38l-10 3q3-27-16-27t-16 27z" fill="${c.vestD}" stroke="#12262e" stroke-width="3"/><path d="M24 34l6 10 6-9 6 10 5-9 5 8 3-12q-15-7-31 2z" fill="${c.hair}"/>`
+ :c.style==="headband"
+ ?`<path d="M22 36q0-22 18-22t18 22q-18-8-36 0z" fill="${c.hair}" stroke="#12262e" stroke-width="3"/><path d="M20 30q-14 2-16 14l10 2q2-8 8-10z" fill="${c.accent}" stroke="#12262e" stroke-width="2.6"/>`
+ :c.style==="leaf"
+ ?`<circle cx="40" cy="10" r="9" fill="${c.hair}" stroke="#12262e" stroke-width="3"/><path d="M21 34q3-18 19-18t19 18q-19-7-38 0z" fill="${c.hair}" stroke="#12262e" stroke-width="3"/>`
+ :`<path d="M20 36q1-22 20-22t20 22l-8-7-7 6-6-8-7 7-7-6z" fill="${c.hair}" stroke="#12262e" stroke-width="3"/><path d="M42 14q10-8 16 0" fill="none" stroke="${c.hair}" stroke-width="4" stroke-linecap="round"/>`;
+ const acc=c.style==="headband"?`<rect x="21" y="27" width="38" height="8" rx="4" fill="${c.accent}" stroke="#12262e" stroke-width="3"/><circle cx="40" cy="31" r="3.4" fill="#fff"/><rect x="6" y="58" width="20" height="15" rx="3" fill="#33454f" stroke="#12262e" stroke-width="2.6"/>`
+ :c.style==="leaf"?`<path d="M47 8q10-7 13 2-8 6-13-2z" fill="#43c184" stroke="#12262e" stroke-width="2.6"/><rect x="31" y="54" width="18" height="24" rx="5" fill="#ff8fab" stroke="#12262e" stroke-width="3"/><path d="M31 62h18" stroke="#e85d8a" stroke-width="3"/>`
+ :c.style==="hood"?`<rect x="13" y="38" width="10" height="18" rx="4" fill="${c.accent}" stroke="#12262e" stroke-width="3"/><rect x="57" y="38" width="10" height="18" rx="4" fill="${c.accent}" stroke="#12262e" stroke-width="3"/><ellipse cx="40" cy="76" rx="30" ry="5" fill="none" stroke="#b79cff" stroke-width="3" stroke-dasharray="6 5"/>`
+ :c.style==="spiky"?`<path d="M26 42l11 4M54 42l-11 4" stroke="#12262e" stroke-width="3.8" stroke-linecap="round"/><rect x="33" y="53" width="14" height="7" rx="2" fill="#fff" stroke="#12262e" stroke-width="2.4"/>`
+ :`<rect x="56" y="54" width="16" height="20" rx="3" fill="#fffdf4" stroke="#12262e" stroke-width="3"/><rect x="55" y="50" width="18" height="6" rx="3" fill="#173f3a"/><text x="12" y="24" font-size="13" font-weight="900" fill="#7b61c9">Z</text>`;
+ const belly=c.style==="messy"?`<ellipse cx="40" cy="72" rx="17" ry="9" fill="${c.vest}" stroke="#12262e" stroke-width="2.6"/>`:"";
+ const tang=c.style==="leaf"?`<path d="M32 62h16M32 70h16" stroke="#a7e8c5" stroke-width="3.4"/>`:"";
+ return `<svg viewBox="0 0 80 80"><path d="M${body[0]} 80q2-${body[3]} ${body[2]/2} -${body[3]}t${body[2]/2} ${body[3]}z" fill="${c.vest}" stroke="#12262e" stroke-width="3.4"/>
+ <path d="M33 60h14l-3 20h-8z" fill="#fffdf4"/><path d="M37 60h6l-1 14-2 4-2-4z" fill="${c.tie}" stroke="#12262e" stroke-width="2"/>${belly}${tang}
+ <circle cx="40" cy="40" r="${hr}" fill="#ffd9b3" stroke="#12262e" stroke-width="3.4"/>${hairTop}
+ <circle cx="33" cy="41" r="2.6" fill="#12262e"/><circle cx="47" cy="41" r="2.6" fill="#12262e"/>
+ <circle cx="33" cy="42" r="7" fill="none" stroke="#12262e" stroke-width="2.4"/><circle cx="47" cy="42" r="7" fill="none" stroke="#12262e" stroke-width="2.4"/>
+ <path d="M35 51q5 3 10 0" fill="none" stroke="#12262e" stroke-width="2.6" stroke-linecap="round"/>${acc}</svg>`}
 function renderLobby(){const mq=$("memeQuote");if(mq)mq.textContent="💬 "+MEMES.quotes[new Date().getDate()%MEMES.quotes.length];$("coins").textContent=`🪙 金币 ${save.coins}`;
  $("stars").textContent=`★ ${Object.values(save.stars).reduce((a,b)=>a+b,0)}/${LEVELS.length*3} · 已解锁 ${save.unlocked} 章`;
  const CL=LEVELS[save.level],CS=SKILLS[save.skill];
@@ -721,7 +739,7 @@ function renderLobby(){const mq=$("memeQuote");if(mq)mq.textContent="💬 "+MEME
   if(lv<10&&save.coins>=cost){save.coins-=cost;save.meta[k]=lv+1;persist();renderLobby()}else toast("金币不够啦")})}
 function newGame(){const m=save.meta,L=LEVELS[save.level];
  G={t:0,level:save.level,night:save.level===NIGHT_IDX||save.mode==="night",dungeon:save.level===NIGHT_IDX,wave:1,waveT:0,spawnT:0,eliteDone:false /* spawnT=0但刷怪被t>=3门控，3秒一到首刷 */,over:false,paused:false,revived:false,char:save.char,rerolls:save.char==="grinder"?3:2,doubled:false,settled:false,
-  px:720,py:1120,spawnX:720,spawnY:1120,vx:0,vy:0,hp:CFG.player.hp+(m.hp||0)*8+(save.char==="wellness"?45:0),lv:1,xp:0,kills:0,files:0,coins:0,
+  px:720,py:1120,spawnX:720,spawnY:1120,vx:0,vy:0,hp:CFG.player.hp+(m.hp||0)*8+(save.char==="wellness"?35:0),lv:1,xp:0,kills:0,files:0,coins:0,
   weapons:{coffee:1},evos:{},evoWait:{},passives:{},timers:{},enemies:[],shots:[],gems:[],parts:[],nums:[],drops:[],combo:0,comboT:0,banner:null,joy:null,keys:{},
   zone:null,zoneT:0,zoneCd:{},zoneWarn:null,zoneWarnT:0,rootCd:0,memeT:38,skillCd:0,burstT:0,freezeT:0,shieldT:0,robotA:0,robot:null,robotPos:null,blockedToast:false};
  G.maxHp=G.hp;G.dmgMul=1+(m.dmg||0)*.03;G.speedMul=1+(m.speed||0)*.02;G.xpMul=1+(m.xp||0)*.04;
@@ -754,7 +772,7 @@ const OBSTACLES=[
  {x:575,y:500,w:95,h:115,type:"cooler"},{x:835,y:455,w:410,h:195,type:"meeting"},
  {x:110,y:880,w:340,h:155,type:"sofa"},{x:615,y:855,w:335,h:150,type:"cubicle"},
  {x:1115,y:880,w:230,h:135,type:"cabinet"},{x:150,y:1265,w:330,h:125,type:"board"},
- {x:700,y:1225,w:410,h:195,type:"meeting"},{x:1200,y:1260,w:95,h:115,type:"cooler"},
+ {x:700,y:1225,w:410,h:195,type:"meeting"},{x:1240,y:1260,w:95,h:115,type:"cooler"}, /* v17 缝90→130px，Boss可过 */
  {x:120,y:1610,w:300,h:125,type:"plantwall"},{x:590,y:1585,w:340,h:150,type:"cubicle"},
  {x:1095,y:1600,w:250,h:130,type:"cabinet"},{x:150,y:1945,w:320,h:125,type:"shelf"},
  {x:640,y:1920,w:360,h:155,type:"sofa"},{x:1120,y:1925,w:230,h:145,type:"cubicle"}];
@@ -784,20 +802,53 @@ function losClear(x1,y1,x2,y2,pad){for(const o of OBSTACLES){if(spawnGhost(o))co
 function nearestVisible(x,y,maxD){let best=null,bd=maxD;
  for(const e of G.enemies){if(e.dead)continue;const d=Math.hypot(e.x-x,e.y-y);
   if(d<bd&&losClear(x,y,e.x,e.y,4)){bd=d;best=e}}return best}
-function enemyWaypoint(e){ /* 视线被挡：选总路程最短的障碍拐角（持久5秒防横跳） */
- if(losClear(e.x,e.y,G.px,G.py,collR(e)*.5)){e.wp=null;return null}
- if(e.wp&&G.t<(e.wpUntil||0)&&Math.hypot(e.wp.x-e.x,e.wp.y-e.y)>22)return e.wp;
- let best=null,bs=1e18;const pad=collR(e)+16;
- for(const o of OBSTACLES){if(segRectT(e.x,e.y,G.px,G.py,o,0)<0)continue;
+/* v17 Boss/敌人寻路：家具拐角图 + Dijkstra（旧版只看单件家具拐角，窄缝处无限循环卡死） */
+const _pathCache={};
+function pathNodes(r){
+ const key=Math.round(r);if(_pathCache[key])return _pathCache[key];
+ const pad=r+16,nodes=[];
+ const ptRectD=(x,y,o)=>{const cx=Math.max(o.x,Math.min(o.x+o.w,x)),cy=Math.max(o.y,Math.min(o.y+o.h,y));
+  return Math.hypot(x-cx,y-cy)};
+ for(const o of OBSTACLES)
   for(const[cx,cy]of[[o.x-pad,o.y-pad],[o.x+o.w+pad,o.y-pad],[o.x-pad,o.y+o.h+pad],[o.x+o.w+pad,o.y+o.h+pad]]){
-   if(cx<50||cx>1390||cy<50||cy>2190)continue;
-   let inside=false;for(const q of OBSTACLES)
-    if(cx>q.x-8&&cx<q.x+q.w+8&&cy>q.y-8&&cy<q.y+q.h+8){inside=true;break}
-   if(inside)continue;
-   if(Math.hypot(cx-e.x,cy-e.y)<36)continue; /* 已到拐角，选下一个防原地卡死 */
-   const sc=Math.hypot(cx-e.x,cy-e.y)+Math.hypot(G.px-cx,G.py-cy);
-   if(sc<bs){bs=sc;best={x:cx,y:cy}}}}
- e.wp=best;e.wpUntil=G.t+5;return best}
+   if(cx<46||cx>1394||cy<46||cy>2194)continue;
+   if(OBSTACLES.some(q=>ptRectD(cx,cy,q)<r+4))continue; /* 节点须距所有家具≥collR+4 */
+   if(nodes.some(n=>Math.hypot(n.x-cx,n.y-cy)<8))continue;
+   nodes.push({x:cx,y:cy})}
+ const edges=nodes.map(()=>[]);
+ const segClear=(x1,y1,x2,y2)=>OBSTACLES.every(o=>spawnGhost(o)||segRectT(x1,y1,x2,y2,o,r*.55)<0);
+ for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
+  if(segClear(nodes[i].x,nodes[i].y,nodes[j].x,nodes[j].y)){
+   const d=Math.hypot(nodes[i].x-nodes[j].x,nodes[i].y-nodes[j].y);
+   edges[i].push([j,d]);edges[j].push([i,d])}}
+ return _pathCache[key]={nodes,edges,segClear}}
+function findPath(x1,y1,x2,y2,r){
+ const{nodes,edges,segClear}=pathNodes(r);
+ if(segClear(x1,y1,x2,y2))return[{x:x2,y:y2}];
+ const N=nodes.length,dist=new Array(N).fill(1e18),prev=new Array(N).fill(-1),done=new Array(N).fill(false);
+ for(let i=0;i<N;i++)if(segClear(x1,y1,nodes[i].x,nodes[i].y))
+  dist[i]=Math.hypot(nodes[i].x-x1,nodes[i].y-y1);
+ for(let it=0;it<N;it++){let u=-1,bd=1e18;
+  for(let i=0;i<N;i++)if(!done[i]&&dist[i]<bd){bd=dist[i];u=i}
+  if(u<0)break;done[u]=true;
+  for(const[v,d]of edges[u])if(dist[u]+d<dist[v]){dist[v]=dist[u]+d;prev[v]=u}}
+ let best=-1,bs=1e18;
+ for(let i=0;i<N;i++)if(dist[i]<1e17&&segClear(nodes[i].x,nodes[i].y,x2,y2)){
+  const sc=dist[i]+Math.hypot(x2-nodes[i].x,y2-nodes[i].y);
+  if(sc<bs){bs=sc;best=i}}
+ if(best<0)return null;
+ const path=[];for(let i=best;i>=0;i=prev[i])path.unshift(nodes[i]);
+ path.push({x:x2,y:y2});return path}
+function enemyWaypoint(e){
+ if(losClear(e.x,e.y,G.px,G.py,collR(e)*.5)){e.path=null;return null}
+ if(e.path&&e.path.length){
+  while(e.path.length&&Math.hypot(e.path[0].x-e.x,e.path[0].y-e.y)<26)e.path.shift();
+  if(e.path.length&&G.t<(e.pathUntil||0))return e.path[0]}
+ const path=findPath(e.x,e.y,G.px,G.py,collR(e));
+ e.path=path;e.pathUntil=G.t+2.5;
+ if(path&&path.length){while(path.length&&Math.hypot(path[0].x-e.x,path[0].y-e.y)<26)path.shift();
+  return path[0]||null}
+ return null}
 function obstacleHitFX(o,x,y,kind){o.hitAt=AT;o.hitX=x;o.hitY=y;sfx("hit");shake=Math.max(shake,2.5);
  if(!G.blockedToast){G.blockedToast=true;toast("家具挡住了攻击！绕过去打")}
  if(G.nums.length<30)G.nums.push({x,y:y-18,v:"挡住了",crit:false,t:.7,word:true});
@@ -817,7 +868,17 @@ function spawn(){if(G.enemies.length>=CFG.enemyCap)return;const c=waveCfg(G.wave
  resolveObstacles(ne,collR(ne));G.enemies.push(ne)}
 function spawnBoss(){const e=ENEMIES.boss,L=LEVELS[G.level];
  const bhp=e.hp*L.bossHp*P0.bossHpMul*(G.night?P0.nightHp:1); /* P0-4 Boss血-30% */
- const b={type:"boss",x:G.px,y:G.py-520,hp:bhp,maxHp:bhp,sp:e.sp*(G.night?P0.nightSp:1),r:e.r,flash:0,slow:0,kx:0,ky:0,wob:0,bossT:0,fatigue:0,sayOff:rnd(0,5),saySeed:(Math.random()*9)|0};
+ /* v17 出生点找空位：环形搜索距家具≥55px、有路径、y≥70 的点，防出生进家具/地图外 */
+ const clearPt=(x,y)=>x>=70&&x<=1370&&y>=70&&y<=2170&&
+  OBSTACLES.every(o=>{const cx=Math.max(o.x,Math.min(o.x+o.w,x)),cy=Math.max(o.y,Math.min(o.y+o.h,y));
+   return Math.hypot(x-cx,y-cy)>=55});
+ let bx=G.px,by=Math.max(70,G.py-520),found=false;
+ outer:for(const d of[520,460,580,400,640,340])
+  for(let i=0;i<24;i++){const a=-Math.PI/2+i/24*Math.PI*2;
+   const x=G.px+Math.cos(a)*d,y=G.py+Math.sin(a)*d;
+   if(clearPt(x,y)&&findPath(x,y,G.px,G.py,collR(e))){bx=x;by=y;found=true;break outer}}
+ if(!found){bx=Math.max(70,Math.min(1370,bx));by=Math.max(70,Math.min(2170,by))}
+ const b={type:"boss",x:bx,y:by,hp:bhp,maxHp:bhp,sp:e.sp*(G.night?P0.nightSp:1),r:e.r,flash:0,slow:0,kx:0,ky:0,wob:0,bossT:0,fatigue:0,sayOff:rnd(0,5),saySeed:(Math.random()*9)|0};
  resolveObstacles(b,collR(b));G.enemies.push(b);
  banner(L.boss+"！",MEMES.lines.boss[Math.floor(Math.random()*MEMES.lines.boss.length)]+" · 别被抓到摸鱼");sfx("boss")}
 function pushPart(o){if(G.parts.length>340)G.parts.splice(0,G.parts.length-340);G.parts.push(o)}
@@ -848,9 +909,16 @@ function spawnHitFX(e,kind,crit){
   for(let i=0;i<7;i++){const a=i/7*6.28,v=rnd(200,360);
    pushPart({kind:"star",x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,t:rnd(.4,.65),r:rnd(8,14),rot:rnd(0,6),c:i%2?"#ffd23f":"#ff5d47",g:520})}
   shake=Math.max(shake,3)}}
+/* v17 击退方案B：冲量55/暴击110、单怪冷却0.35s(窗口内25%)、速度上限160、抗性 需求变更50%/精英75%/Boss90%、静止巡视时-60% */
+function applyKnock(e,ang,impulse){
+ const resist=e.type==="boss"?.9:e.type==="printer"?.75:e.type==="change"?.5:0;
+ let f=(1-resist)*(G.patrol?.4:1);
+ if(G.t<(e.kbCdUntil||0))f*=.25;else e.kbCdUntil=G.t+.35;
+ e.kx+=Math.cos(ang)*impulse*f;e.ky+=Math.sin(ang)*impulse*f;
+ const sp=Math.hypot(e.kx,e.ky);if(sp>160){e.kx*=160/sp;e.ky*=160/sp}}
 function hurt(e,dmg,crit,kind){e.hp-=dmg;e.flash=.09;sfx(crit?"crit":"hit");
- if(e.type!=="boss"&&e.type!=="printer"){const ka=Math.atan2(e.y-G.py,e.x-G.px);
-  const kb=(crit?190:95)*charKnockMul(curChar());e.kx+=Math.cos(ka)*kb;e.ky+=Math.sin(ka)*kb}
+ {const ka=Math.atan2(e.y-G.py,e.x-G.px);
+  applyKnock(e,ka,(crit?110:55)*charKnockMul(curChar()))}
  if(G.nums.length<30)G.nums.push({x:e.x+rnd(-14,14),y:e.y-34,v:Math.round(dmg),crit,t:.7});
  spawnHitFX(e,kind,crit);
  if(e.hp<=0&&!e.dead){e.dead=true;G.kills++;G.combo++;G.comboT=2.2;
@@ -871,7 +939,7 @@ function hurt(e,dmg,crit,kind){e.hp-=dmg;e.flash=.09;sfx(crit?"crit":"hit");
   if(e.type==="boss")win()}}
 function hit(e,base,kind){const s=stats(),crit=Math.random()<s.crit;
  const vuln=e.type==="boss"?1+bossVuln(e.bossT||0):1; /* P0-4 60秒后易伤递增 */
- hurt(e,base*s.dmg*charDmgMul(curChar(),G.hp/G.maxHp,Math.hypot(e.x-G.px,e.y-G.py))*vuln*(crit?1.6:1)*rnd(.9,1.1),crit,kind)}
+ hurt(e,base*s.dmg*charDmgMul(curChar(),G.hp/G.maxHp,Math.hypot(e.x-G.px,e.y-G.py))*vuln*Math.pow(.72,G.patrolStack||0)*(crit?1.6:1)*rnd(.9,1.1),crit,kind)} /* v17 巡视叠层压伤害，治挂机构筑碾压 */
 function nearest(x,y,maxD=9999){let best=null,bd=maxD;for(const e of G.enemies){if(e.dead)continue;
  const d=Math.hypot(e.x-x,e.y-y);if(d<bd){bd=d;best=e}}return best}
 function fireWeapons(dt){const s=stats();
@@ -906,12 +974,12 @@ function fireWeapons(dt){const s=stats();
    for(const g of G.gems)if(Math.hypot(g.x-rp.x,g.y-rp.y)<120){g.x+=(rp.x-g.x)*dt*5;g.y+=(rp.y-g.y)*dt*5}}
   if(G.timers[id]>0)continue;
   if(id==="coffee"){const n=evo?3:1+Math.floor(lv/3);
-   if(!nearest(G.px,G.py-60,620))retry=true;else{G.atkAt=AT;sfx("shoot");
-   for(let i=0;i<n;i++){const e=nearest(G.px,G.py-60,620);if(!e)break;
+   if(!nearestVisible(G.px,G.py-60,620))retry=true;else{G.atkAt=AT;sfx("shoot");
+   for(let i=0;i<n;i++){const e=nearestVisible(G.px,G.py-60,620);if(!e)break;
     const a=Math.atan2((e.y-24)-(G.py-60),e.x-G.px)+rnd(-.07,.07);
     G.shots.push({x:G.px,y:G.py-60,vx:Math.cos(a)*640,vy:Math.sin(a)*640,r:17,t:1,dmg,pierce:0,kind:"coffee",splash:evo?85:0,evo,spin:rnd(0,6)});
     for(let k=0;k<4;k++)pushPart({kind:"drop",x:G.px,y:G.py-66,vx:Math.cos(a)*rnd(60,180)+rnd(-50,50),vy:Math.sin(a)*rnd(60,180)-70,t:.35,r:rnd(3,6),c:"#8a5a33",g:600})}}}
-  if(id==="stapler"){const e=nearest(G.px,G.py-60,700);
+  if(id==="stapler"){const e=nearestVisible(G.px,G.py-60,700);
    if(!e)retry=true;else{G.atkAt=AT;sfx("shoot");const a=Math.atan2((e.y-24)-(G.py-60),e.x-G.px);
     G.shots.push({x:G.px,y:G.py-60,vx:Math.cos(a)*820,vy:Math.sin(a)*820,r:15,t:.9,dmg,pierce:2+lv,kind:"stapler",spin:rnd(0,6)});
     for(let k=0;k<5;k++){const sa=a+rnd(-.5,.5);pushPart({kind:"spark",x:G.px,y:G.py-64,vx:Math.cos(sa)*rnd(160,320),vy:Math.sin(sa)*rnd(160,320),t:.16,r:13,rot:sa,c:"#ffd23f",g:0})}}}
@@ -921,13 +989,13 @@ function fireWeapons(dt){const s=stats();
    for(let i=0;i<16;i++){const a=i/16*6.28+rnd(-.15,.15),v=rnd(280,460);
     pushPart({kind:"paper",x:G.px,y:G.py-40,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,t:rnd(.55,.95),r:rnd(11,18),rot:rnd(0,6),c:"#fffdf4",g:320,flutter:1})}
    for(const e of G.enemies)if(!e.dead&&Math.hypot(e.x-G.px,e.y-G.py)<R+e.r&&losClear(G.px,G.py,e.x,e.y,0)){hit(e,dmg,"printer");
-    const a=Math.atan2(e.y-G.py,e.x-G.px);e.kx+=Math.cos(a)*260;e.ky+=Math.sin(a)*260}}
+    const a=Math.atan2(e.y-G.py,e.x-G.px);applyKnock(e,a,140*charKnockMul(curChar()))}} /* v17 纸浪额外击退260→140同受约束 */
   if(id==="wifi"){pushPart({kind:"wifipulse",x:G.px,y:G.py-150,vx:0,vy:0,t:.4,r:34,g:0});
    let from={x:G.px,y:G.py-70},hitSet=new Set(),chains=2+lv;
    for(let i=0;i<chains;i++){const e=nearestVisible(from.x,from.y,330);
     if(!e||hitSet.has(e))break;hitSet.add(e);
     pushPart({line:true,x:from.x,y:from.y,x2:e.x,y2:e.y-34,t:.27,c:"#ffd23f"});hit(e,dmg,"wifi");from={x:e.x,y:e.y-34}}}
-  if(id==="projector"){const e=nearest(G.px,G.py-60,680);
+  if(id==="projector"){const e=nearestVisible(G.px,G.py-60,680);
    if(!e)retry=true;else{G.atkAt=AT;sfx("shoot");
     let ex=e.x,ey=e.y-30,hitObs=null;
     for(const o of OBSTACLES){if(spawnGhost(o))continue;const tt=segRectT(G.px,G.py-80,ex,ey,o,2);
@@ -1081,6 +1149,15 @@ function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;G.waveT+=dt;
   const pp={x:G.px,y:G.py};resolveObstacles(pp,26);G.px=pp.x;G.py=pp.y}
  G.face=mx<0?-1:mx>0?1:(G.face||1);
  G.moving=ml>.1&&!G.zone;
+ /* v17 静止惩罚「老板巡视」：静止>2s预警、>3s触发(怪速+25%/击退-60%/接触伤+50%)，移动满1s解除 */
+ if(ml>.1){G.moveT=(G.moveT||0)+dt;G.stillT=0;G.patrolWarned=false;
+  if(G.patrol&&G.moveT>=1){G.patrol=false;G.patrolStack=0;toast("老板巡视结束，继续摸鱼")}}
+ else{G.moveT=0;if(!G.zone)G.stillT=(G.stillT||0)+dt;
+  if(G.stillT>2&&!G.patrol&&!G.patrolWarned){G.patrolWarned=true;toast("⚠️ 老板要巡视了，动一动！")}
+  if(G.stillT>3){const stk=Math.min(5,1+Math.floor((G.stillT-3)/4));
+   if(!G.patrol){G.patrol=true;banner("👔 老板巡视！","站着不动被盯上了 · 怪加速 伤害被压");sfx("boss")}
+   else if(stk>(G.patrolStack||1))toast("👔 老板巡视×"+stk+" · 越站越危险，快动！");
+   G.patrolStack=stk}} /* v17 叠层版：每4秒+1层(上限5)，怪速/接触伤逐层涨、玩家伤害逐层压，移动1秒全清 */
  /* P0-2 区域定身：靠近110px内先0.9秒红圈预警（可退出取消），进区且预警走完才定身固定0.8秒；
     期间受伤-60%（见敌人接触伤害），结束进入5秒全局冷却+控制保护，任何区域都不再定身、不叠加 */
  for(const z of ZONES)G.zoneCd[z.id]=Math.max(0,(G.zoneCd[z.id]||0)-dt);
@@ -1153,7 +1230,7 @@ function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;G.waveT+=dt;
      "易伤+"+Math.round(bossVuln(e.bossT)*100)+"% · 趁现在猛打");sfx("drop")}}
   const wp=enemyWaypoint(e),tx=wp?wp.x:G.px,ty=wp?wp.y:G.py;
   const a=Math.atan2(ty-e.y,tx-e.x);
-  let v=ENEMIES[e.type].sp*waveCfg(G.wave,G.level).spMul*(e.slow>0?.55:1)*(G.night?P0.nightSp:1);
+  let v=ENEMIES[e.type].sp*waveCfg(G.wave,G.level).spMul*(e.slow>0?.55:1)*(G.night?P0.nightSp:1)*(1+.25*(G.patrolStack||0));
   if(G.freezeT>0||(e.freezeT||0)>0)v=0;else if(G.zone&&G.zone.id==="meeting")v*=curChar()==="veteran"?.2:.45;
   else if(G.zone&&G.zone.id==="bossroom")v*=1.22;
   if(G.zone&&G.zone.id==="toilet"&&Math.hypot(e.x-G.px,e.y-G.py)<190)v*=.35; /* 厕所门口不敢进 */
@@ -1161,11 +1238,25 @@ function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;G.waveT+=dt;
   const esteps=3;
   for(let i=0;i<esteps;i++){e.x+=((Math.cos(a)-Math.sin(a)*zig)*v+e.kx)*dt/esteps;
    e.y+=((Math.sin(a)+Math.cos(a)*zig)*v+e.ky)*dt/esteps;resolveObstacles(e,collR(e))}
-  e.kx*=.86;e.ky*=.86;
+  const kbDecay=Math.pow(.86,dt*60);e.kx*=kbDecay;e.ky*=kbDecay; /* v17 击退衰减帧率无关 */
   e.x=Math.max(36,Math.min(1404,e.x));e.y=Math.max(36,Math.min(2204,e.y));
+  /* v17 卡死兜底：Boss/精英1.5秒位移<2px且距玩家>90px → 传送到玩家420px外视线通畅点+横幅 */
+  if((e.type==="boss"||e.type==="printer")&&!(e.freezeT>0)){
+   if(e.stuckX===undefined||Math.hypot(e.x-e.stuckX,e.y-e.stuckY)>=2){e.stuckX=e.x;e.stuckY=e.y;e.stuckT=0}
+   else{e.stuckT=(e.stuckT||0)+dt;
+    if(e.stuckT>=1.5&&Math.hypot(e.x-G.px,e.y-G.py)>90){
+     const baseA=Math.atan2(e.y-G.py,e.x-G.px);let placed=false;
+     for(let i=0;i<24&&!placed;i++){const a=baseA+(i%2?1:-1)*Math.ceil(i/2)*.26;
+      const x=G.px+Math.cos(a)*420,y=G.py+Math.sin(a)*420;
+      if(x<70||x>1370||y<70||y>2170)continue;
+      const clear=OBSTACLES.every(o=>{const cx=Math.max(o.x,Math.min(o.x+o.w,x)),cy=Math.max(o.y,Math.min(o.y+o.h,y));
+       return Math.hypot(x-cx,y-cy)>=55});
+      if(clear&&losClear(x,y,G.px,G.py,collR(e)*.5)){e.x=x;e.y=y;e.kx=0;e.ky=0;e.path=null;placed=true}}
+     if(placed&&e.type==="boss"){banner("👔 老板绕过来了！","别想靠家具躲老板");sfx("boss")}
+     e.stuckX=e.x;e.stuckY=e.y;e.stuckT=0}}}
   if(Math.hypot(e.x-G.px,e.y-G.py)<e.r+CFG.player.r&&losClear(e.x,e.y,G.px,G.py,0)&&G.t>=(G.hurtT||0)){
-   G.hurtT=G.t+.45;G.hurtAt=AT;sfx("hurt");G.combo=0;
-   if(G.shieldT<=0)G.hp-=Math.max(1,(ENEMIES[e.type].dmg*(G.night?P0.nightDmg:1)-s.armor)
+   G.hurtT=G.t+.35; /* v17 接触冷却0.45→0.35 */G.hurtAt=AT;sfx("hurt");G.combo=0;
+   if(G.shieldT<=0)G.hp-=Math.max(1,(ENEMIES[e.type].dmg*waveCfg(G.wave,G.level).dmgMul*(1+.5*(G.patrolStack||0))*(G.night?P0.nightDmg:1)-s.armor)
     *(G.t<P0.openDmgSec?P0.openDmgMul:1) /* P0-3 前20秒敌伤-25% */
     *(G.zone?P0.rootDmgMul:1)); /* P0-2 定身期间受伤-60% */
    shake=Math.max(shake,5);
@@ -1243,31 +1334,50 @@ function drawWorker(x,y,s,face,moving,hurtAge,lvlAge,atkAge,mx,my){
  let jump=0;if(lvlAge!==undefined&&lvlAge<.7)jump=Math.sin(lvlAge/.7*Math.PI)*30;
  const atk=atkAge!==undefined&&atkAge<.3?Math.sin(atkAge/.3*Math.PI):0;
  const hurt=hurtAge!==undefined&&hurtAge<.35;
- ctx.save();ctx.translate(x,y);ctx.scale(face*s,s);gshadow(0,6,42);
+ const ch0=CHARACTERS[curChar()]||CHARACTERS.veteran;
+ /* v17 剪影差异化：体型/站姿/头身比/步频参数表（只改视觉不改判定半径） */
+ const SH={veteran:{sx:1.14,sy:.92,lean:.10,tw:38,hr:35,step:11},
+  grinder:{sx:.92,sy:1.09,lean:-.07,tw:29,hr:32,step:15},
+  introvert:{sx:.92,sy:.94,lean:.13,tw:34,hr:33,step:10},
+  hothead:{sx:1.17,sy:1.03,lean:-.04,tw:42,hr:34,step:13},
+  wellness:{sx:1.09,sy:.97,lean:.02,tw:37,hr:34,step:9}}[ch0.style]||{sx:1,sy:1,lean:0,tw:32,hr:34,step:12.5};
+ ctx.save();ctx.translate(x,y);
+ if(ch0.style==="hood"){const rr=62+Math.sin(AT*2.6)*5; /* i人结界圈呼吸缩放 */
+  ctx.globalAlpha=.5;ctx.beginPath();ctx.ellipse(0,4,rr,rr*.34,0,0,7);
+  ctx.strokeStyle="#b79cff";ctx.lineWidth=4.4;ctx.setLineDash([10,8]);ctx.lineDashOffset=-AT*26;ctx.stroke();
+  ctx.setLineDash([]);ctx.globalAlpha=1}
+ ctx.scale(face*s*SH.sx,s*SH.sy);gshadow(0,6,42);
  ctx.translate(0,-bob-jump);
- ctx.rotate((mx||0)*face*.07+(moving?Math.sin(AT*12.5)*.03:0)+(hurt?Math.sin(hurtAge*24)*.09:0)+atk*.14);
+ ctx.rotate(SH.lean+(mx||0)*face*.07+(moving?Math.sin(AT*SH.step)*.03:0)+(hurt?Math.sin(hurtAge*24)*.09:0)+atk*.14);
  const sq=1+(moving?Math.sin(AT*25)*.03:Math.sin(AT*2.4)*.012)-atk*.04;ctx.scale(1,sq);
  const csk=(typeof save!=="undefined"&&CHAR_SKINS[save.skins.char])||CHAR_SKINS.default;
- const ch=CHARACTERS[curChar()]||CHARACTERS.veteran;
- const skin="#ffd9b3",hair=ch.hair,vest=ch.vest,vestD=ch.vestD,pants="#26354f";
+ const ch=ch0;
+ /* v17 皮肤战斗生效：非默认皮肤配色覆盖服装/领带/发色，角色剪影与配件保留 */
+ const useSkin=typeof save!=="undefined"&&save.skins.char!=="default";
+ const skin="#ffd9b3",hair=useSkin?csk.hair:ch.hair,vest=useSkin?csk.vest:ch.vest,
+  vestD=useSkin?csk.vestD:ch.vestD,pants="#26354f";
+ const TW=SH.tw;
  /* 腿：短粗跨步 + 大鞋 */
  const stride=moving?walk*16:0,liftL=moving?Math.max(0,walk)*9:0,liftR=moving?Math.max(0,-walk)*9:0;
  for(const[hx,fx,lift]of[[-12,-stride,liftR],[12,stride,liftL]]){
   const kx=(hx+fx)/2+4,ky=-25-lift*.4;
   limb(hx,-48,kx,ky,pants,17);limb(kx,ky,fx,-6-lift,pants,14);
-  ell(fx+6,-4-lift,16,8,"#5b3a22",4.5);ell(fx+16,-5-lift,7,6,"#7a4a28",3.4)}
+  ell(fx+6,-4-lift,ch.style==="messy"?19:16,8,ch.style==="messy"?"#2ec4b6":"#5b3a22",4.5);ell(fx+16,-5-lift,7,6,ch.style==="messy"?"#7ff0dd":"#7a4a28",3.4)}
  /* 左臂：马甲袖 + 粗手臂摆动 */
  const armSwing=moving?-walk*14:Math.sin(AT*2.4)*3;
- const lax=-28,lay=-86,lex=lax-10+armSwing*.5,ley=lay+22,lhx=lex+armSwing*.7,lhy=ley+20;
+ const lax=-TW+4,lay=-86,lex=lax-10+armSwing*.5,ley=lay+22,lhx=lex+armSwing*.7,lhy=ley+20;
  limb(lax,lay,lex,ley,vest,16);limb(lex,ley,lhx,lhy,skin,12);circ(lhx,lhy,8.5,skin,4);
  circ(lex+(lhx-lex)*.72,ley+(lhy-ley)*.72,6,INK,3);circ(lex+(lhx-lex)*.72,ley+(lhy-ley)*.72,3.4,"#fff",0);
  /* 躯干：青绿马甲大色块（白衬衫只留中缝，不再融背景） */
- pathRR(-32,-98,64,54,17);fs(vest,6);
- ctx.globalAlpha=.22;pathRR(13,-98,19,54,10);fs("#063f39",0);ctx.globalAlpha=1;
+ pathRR(-TW,-98,TW*2,54,17);fs(vest,6);
+ ctx.globalAlpha=.22;pathRR(TW-19,-98,19,54,10);fs("#063f39",0);ctx.globalAlpha=1;
  poly([[-14,-98],[14,-98],[10,-44],[-10,-44]],CREAM,4);
  poly([[-14,-98],[-4,-98],[-10,-44],[-19,-44]],vestD,3.4);
  poly([[14,-98],[4,-98],[10,-44],[19,-44]],vestD,3.4);
  circ(-22,-72,3,YEL,2.4);circ(22,-72,3,YEL,2.4);circ(-22,-58,3,YEL,2.4);circ(22,-58,3,YEL,2.4);
+ if(ch.style==="messy")ell(0,-52,24,15,vest,4); /* 老油条肚腩 */
+ if(ch.style==="leaf")for(const by of[-88,-74,-60]){line(-9,by,9,by,"#a7e8c5",4);circ(0,by,3.4,"#1e7a52",2)} /* 养生唐装盘扣 */
+ if(ch.style==="headband")poly([[TW-16,-92],[TW-4,-92],[TW-10,-80]],"#fff",3); /* 卷王口袋巾 */
  pathRR(-29,-88,13,11,2);fs("#fff6dc",3);line(-24,-88,-23,-95,CORAL,3.6);
  ctx.globalAlpha=.5;line(-28,-94,-28,-52,"#7ff0dd",4.4);ctx.globalAlpha=1;
  poly([[-14,-98],[0,-85],[14,-98],[7,-98],[0,-90],[-7,-98]],"#e8e2d2",3.4);
@@ -1288,23 +1398,50 @@ function drawWorker(x,y,s,face,moving,hurtAge,lvlAge,atkAge,mx,my){
  else if(atk>0){rex=28+atk*16;rey=-90-atk*8;rhx=rex+17+atk*14;rhy=rey-6-atk*16}
  else if(sip){rex=37;rey=-80;rhx=17;rhy=-110}
  else{rex=37;rey=-76+(moving?walk*5:0);rhx=43;rhy=-58+(moving?walk*7:Math.sin(AT*2.4)*2)}
- limb(28,-88,rex,rey,vest,16);limb(rex,rey,rhx,rhy,skin,12);circ(rhx,rhy,8.5,skin,4);
- if(atk<.35&&!(lvlAge!==undefined&&lvlAge<.7))drawCup(rhx+5,rhy-10,.78,sip?-.5:-.1);
+ limb(TW-4,-88,rex,rey,vest,ch.style==="spiky"?19:16);limb(rex,rey,rhx,rhy,skin,12);circ(rhx,rhy,8.5,skin,4);
+ if(ch.style==="headband"){ctx.save();ctx.translate(lhx-4,lhy+8);ctx.rotate(-.18);
+  pathRR(-17,-12,34,24,4);fs("#33454f",4);pathRR(-13,-8,26,16,2);fs("#bfe9ff",0);
+  line(-9,-2,7,-2,"#2d9cdb",3);line(-9,4,3,4,"#2d9cdb",3);ctx.restore();
+  if(moving){ctx.globalAlpha=.65;for(let i=0;i<3;i++)line(-TW-16,-96+i*20,-TW-40-i*8,-96+i*20,"#7fd4f7",4.4);ctx.globalAlpha=1}}
+ if(ch.style==="leaf"){pathRR(-13,-72,26,34,8);fs("#ff8fab",4.4);pathRR(-13,-80,26,11,5);fs("#e85d8a",3.6);
+  circ(0,-54,6,"#fff",2.6);line(-13,-44,13,-44,"#e85d8a",3.4)} /* 养生双手抱大保温杯 */
+ if(ch.style==="messy"&&!moving&&atk===0){ctx.fillStyle="#7b61c9";ctx.font="900 19px sans-serif";
+  ctx.fillText("Z",36,-158+Math.sin(AT*2.4)*3);ctx.font="900 14px sans-serif";ctx.fillText("z",47,-170+Math.sin(AT*2.4+1)*3)}
+ if(atk<.35&&!(lvlAge!==undefined&&lvlAge<.7)&&ch.style!=="leaf")drawCup(rhx+5,rhy-10,ch.style==="messy"?1.05:.78,sip?-.5:-.1);
  if(atk>0){ctx.globalAlpha=atk*.75;for(let i=0;i<3;i++)
   line(rhx-8-i*9,rhy-14+i*11,rhx-30-i*11,rhy-18+i*11,YEL,4.4);ctx.globalAlpha=1}
  /* 头：二头身大头 + 块面乱发 + 大眼镜 + 黑眼圈 */
  const hy=-126,hairLag=moving?Math.sin(AT*12.5-1.1)*2.4:Math.sin(AT*2.4-1)*1.2;
- ell(-33,hy+3,7,9.5,skin,4);ell(33,hy+3,7,9.5,skin,4);
- circ(0,hy,34,skin,6);
+ ell(-SH.hr+1,hy+3,7,9.5,skin,4);ell(SH.hr-1,hy+3,7,9.5,skin,4);
+ circ(0,hy,SH.hr,skin,6);
  ctx.save();ctx.translate(0,hairLag*.5);
- ctx.beginPath();ctx.arc(0,hy-3,34.5,Math.PI*.97,Math.PI*2.03);
- ctx.lineTo(29,hy-14);ctx.lineTo(19,hy-25);ctx.lineTo(10,hy-14);ctx.lineTo(1,hy-24);
- ctx.lineTo(-9,hy-13);ctx.lineTo(-19,hy-24);ctx.lineTo(-29,hy-13);ctx.closePath();fs(hair,5);
- ctx.beginPath();ctx.moveTo(2,hy-35);ctx.quadraticCurveTo(12,hy-52,24,hy-47);
- ctx.strokeStyle=hair;ctx.lineWidth=6.4;ctx.lineCap="round";ctx.stroke();
- ell(-30,hy-7,6.5,13,hair,0);ell(30,hy-7,6.5,13,hair,0);
- ctx.globalAlpha=.55;ctx.beginPath();ctx.arc(-9,hy-16,18,Math.PI*1.15,Math.PI*1.55);
- ctx.strokeStyle="#6b6478";ctx.lineWidth=5;ctx.lineCap="round";ctx.stroke();ctx.globalAlpha=1;ctx.restore();
+ if(ch.style==="headband"){ /* 卷王背头：平滑后梳 */
+  ctx.beginPath();ctx.arc(0,hy-4,SH.hr+.5,Math.PI*.98,Math.PI*2.02);
+  ctx.quadraticCurveTo(20,hy-22,0,hy-20);ctx.quadraticCurveTo(-20,hy-22,-29,hy-12);ctx.closePath();fs(hair,5);
+  ctx.globalAlpha=.6;line(-22,hy-26,16,hy-31,"#5a6478",4);line(-24,hy-19,18,hy-23,"#5a6478",3.4);ctx.globalAlpha=1}
+ else if(ch.style==="hood"){ /* i人长刘海遮半眼 */
+  ctx.beginPath();ctx.arc(0,hy-2,SH.hr+.5,Math.PI*.95,Math.PI*2.05);
+  ctx.lineTo(26,hy+6);ctx.lineTo(14,hy-4);ctx.lineTo(4,hy+8);ctx.lineTo(-6,hy-3);ctx.lineTo(-16,hy+7);ctx.lineTo(-27,hy-2);
+  ctx.closePath();fs(hair,5)}
+ else if(ch.style==="leaf"){ /* 养生丸子头 */
+  ctx.beginPath();ctx.arc(0,hy-4,SH.hr+.5,Math.PI*1.02,Math.PI*1.98);
+  ctx.quadraticCurveTo(0,hy-16,-30,hy-10);ctx.closePath();fs(hair,5);
+  circ(0,hy-SH.hr-7,13,hair,4.4);ctx.globalAlpha=.55;ctx.beginPath();ctx.arc(-4,hy-SH.hr-10,7,Math.PI*1.1,Math.PI*1.6);
+  ctx.strokeStyle="#a87a52";ctx.lineWidth=3.6;ctx.stroke();ctx.globalAlpha=1}
+ else if(ch.style==="spiky"){ /* 暴躁爆炸头拔高：红发三角簇 */
+  ctx.beginPath();ctx.arc(0,hy-2,SH.hr+.5,Math.PI*.95,Math.PI*2.05);
+  ctx.quadraticCurveTo(0,hy-18,-29,hy-12);ctx.closePath();fs(hair,5);
+  for(let i=0;i<7;i++){const hx=27-i*9;poly([[hx-8,hy-24],[hx-2,hy-52-((i*7)%13)],[hx+6,hy-23]],hair,3.6)}}
+ else{ /* 老油条乱发+呆毛下垂 */
+  ctx.beginPath();ctx.arc(0,hy-3,SH.hr+.5,Math.PI*.97,Math.PI*2.03);
+  ctx.lineTo(29,hy-14);ctx.lineTo(19,hy-25);ctx.lineTo(10,hy-14);ctx.lineTo(1,hy-24);
+  ctx.lineTo(-9,hy-13);ctx.lineTo(-19,hy-24);ctx.lineTo(-29,hy-13);ctx.closePath();fs(hair,5);
+  ctx.beginPath();ctx.moveTo(2,hy-35);ctx.quadraticCurveTo(16,hy-48,26,hy-34);
+  ctx.strokeStyle=hair;ctx.lineWidth=6.4;ctx.lineCap="round";ctx.stroke();
+  ell(-30,hy-7,6.5,13,hair,0);ell(30,hy-7,6.5,13,hair,0);
+  ctx.globalAlpha=.55;ctx.beginPath();ctx.arc(-9,hy-16,18,Math.PI*1.15,Math.PI*1.55);
+  ctx.strokeStyle="#6b6478";ctx.lineWidth=5;ctx.lineCap="round";ctx.stroke();ctx.globalAlpha=1}
+ ctx.restore();
  const blink=(AT%3.6)<.12,happy=lvlAge!==undefined&&lvlAge<.9;
  const lookX=(mx||0)*face*2.8,lookY=(my||0)*2;
  for(const ex of[-13.5,13.5]){
@@ -1329,14 +1466,24 @@ function drawWorker(x,y,s,face,moving,hurtAge,lvlAge,atkAge,mx,my){
   ctx.strokeStyle=INK;ctx.lineWidth=4;ctx.lineCap="round";ctx.stroke()}
  ctx.globalAlpha=.5;ell(-23.5,hy+13,7.5,4.6,PNK,0);ell(23.5,hy+13,7.5,4.6,PNK,0);ctx.globalAlpha=1;
  /* 角色性格配件：卷王头带/i人耳机兜帽/暴躁红发怒眉/养生绿叶/老油条工牌咖啡已在本体 */
- if(ch.style==="headband"){pathRR(-31,hy-24,62,13,6);fs(ch.accent,4);circ(0,hy-17.5,5,"#fff",3)}
+ if(ch.style==="headband"){pathRR(-31,hy-24,62,13,6);fs(ch.accent,4);circ(0,hy-17.5,5,"#fff",3);
+  const tw2=Math.sin(AT*(moving?13:3))*7; /* 头带长飘尾 */
+  poly([[-30,hy-20],[-58,hy-8+tw2],[-52,hy+4+tw2],[-30,hy-9]],ch.accent,3.6);
+  poly([[-30,hy-12],[-50,hy+8-tw2],[-44,hy+17-tw2],[-29,hy-2]],ch.accent,3.6);
+  ctx.globalAlpha=.8;line(-8,hy-9,4,hy+7,"#bfe9ff",4);ctx.globalAlpha=1} /* 眼镜反光 */
  else if(ch.style==="hood"){ctx.beginPath();ctx.arc(0,hy+2,40,Math.PI*.95,Math.PI*2.05);ctx.lineWidth=13;ctx.strokeStyle=ch.vestD;ctx.stroke();
   ell(-35,hy+4,9,14,ch.accent,4);ell(35,hy+4,9,14,ch.accent,4)}
- else if(ch.style==="spiky"){for(let i=-2;i<=2;i++)poly([[i*13-7,hy-30],[i*13+2,hy-52-Math.abs(i)*-4],[i*13+9,hy-29]],ch.hair,3.6);
-  line(-21,hy-16,-6,hy-10,INK,5.4);line(21,hy-16,6,hy-10,INK,5.4)}
- else if(ch.style==="leaf"){ctx.save();ctx.translate(24,hy-34);ctx.rotate(.6);
+ else if(ch.style==="spiky"){line(-21,hy-16,-6,hy-10,INK,5.4);line(21,hy-16,6,hy-10,INK,5.4);
+  pathRR(-9,hy+15,18,9,3);fs("#fff",3.4);line(-3,hy+15,-3,hy+24,INK,2.4);line(3,hy+15,3,hy+24,INK,2.4); /* 咬牙 */
+  const hpF=(typeof G!=="undefined"&&G)?G.hp/G.maxHp:1;
+  if(hpF<.45){ctx.globalAlpha=.75;for(const sx of[-26,26]){ctx.beginPath();
+   ctx.moveTo(sx,hy-38);ctx.quadraticCurveTo(sx+7,hy-52,sx,hy-64);
+   ctx.strokeStyle="#cfd8dc";ctx.lineWidth=5;ctx.lineCap="round";ctx.stroke()}ctx.globalAlpha=1}} /* 低血蒸汽 */
+ else if(ch.style==="leaf"){ctx.save();ctx.translate(15,hy-SH.hr-12);ctx.rotate(.6);
   ell(0,0,13,7,"#43c184",3.6);line(-11,0,11,0,"#1e7a52",3);ctx.restore();
-  pathRR(-31,hy-22,62,10,5);fs("#a7e8c5",3.6)}
+  for(let i=0;i<3;i++){const la=AT*1.8+i/3*Math.PI*2; /* 绿叶环绕 */
+   ctx.save();ctx.translate(Math.cos(la)*46,-72+Math.sin(la)*30);ctx.rotate(la+.8);
+   ell(0,0,10,5.4,"#43c184",3);ctx.restore()}}
  if(hurt){ctx.save();ctx.translate(36,hy-18);ctx.rotate(.5);
   poly([[0,-10],[7,5],[0,10],[-7,5]],"#7fd4f7",3.4);ctx.restore()}
  if(hurtAge!==undefined&&hurtAge<.3){ctx.globalAlpha=.38*(1-hurtAge/.3);circ(0,-78,68,CORAL,0);ctx.globalAlpha=1}
@@ -2033,7 +2180,7 @@ function draw(){ctx.save();ctx.clearRect(0,0,720,1280);
     ctx.font="800 19px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
     const tw=ctx.measureText(txt).width+30,bh=36;
     const bx=Math.max(tw/2+8,Math.min(720-tw/2-8,x));
-    let by=y-headTop-bh/2;const minBy=e.type==="boss"?222:118+bh/2;if(by<minBy)by=minBy; /* 不钻 HUD、不出屏 */
+    let by=y-headTop-bh/2;const minBy=e.type==="boss"?302:118+bh/2;if(by<minBy)by=minBy; /* 不钻 HUD、不出屏 */
     poly([[x-9,by+bh/2-2],[x+9,by+bh/2-2],[x,Math.min(by+bh/2+16,y-headTop+8)]],"rgba(255,253,244,.96)",3);
     pathRR(bx-tw/2,by-bh/2,tw,bh,14);fs("rgba(255,253,244,.96)",3.4);
     ctx.fillStyle=INK;ctx.fillText(txt,bx,by+1);ctx.restore()}}
@@ -2087,10 +2234,10 @@ function draw(){ctx.save();ctx.clearRect(0,0,720,1280);
   ctx.restore()}
  /* Boss 血条 */
  const boss=G.enemies.find(e=>e.type==="boss"&&!e.dead);
- if(boss){pathRR(110,148,500,54,16);fs("rgba(13,38,47,.95)",4.4);
-  ctx.fillStyle="#fff6dc";ctx.font="900 23px sans-serif";ctx.fillText(LEVELS[G.level].boss,360,174);
-  pathRR(132,182,456,13,6);fs("#33454f",3);
-  pathRR(135,185,450*Math.max(0,boss.hp/boss.maxHp),7,3);fs(CORAL,0)}
+ if(boss){pathRR(110,228,500,54,16); /* v17 下移避HUD胶囊 */fs("rgba(13,38,47,.95)",4.4);
+  ctx.fillStyle="#fff6dc";ctx.font="900 23px sans-serif";ctx.fillText(LEVELS[G.level].boss,360,254);
+  pathRR(132,262,456,13,6);fs("#33454f",3);
+  pathRR(135,265,450*Math.max(0,boss.hp/boss.maxHp),7,3);fs(CORAL,0)}
  /* 受击/低血红晕 */
  const hpFrac=G.hp/G.maxHp;
  if(hurtAge!==undefined&&hurtAge<.35||hpFrac<.3&&!G.over){
@@ -2124,7 +2271,7 @@ addEventListener("keydown",e=>{if(G)G.keys[e.key.toLowerCase()]=true;
 addEventListener("keyup",e=>{if(G)G.keys[e.key.toLowerCase()]=false});
 renderLobby();requestAnimationFrame(loop);
 window.__officeTest={get G(){return G},set G(v){G=v},get save(){return save},P0,bossVuln,OBSTACLES,ZONES,LEVELS,CHAR_SKINS,WEAPON_SKINS,CHARACTERS,charUnlocked,charDmgMul,charHealMul,charFreezeRadius,healPlayer,applyMode,
- resolveObstacles,losClear,segRectT,spawnGhost,newGame,update,draw,fireWeapons,stats,renderLobby,endGame,showChoices,drawChoices,spawnBoss,hit};
+ resolveObstacles,losClear,segRectT,spawnGhost,newGame,update,draw,fireWeapons,stats,renderLobby,endGame,showChoices,drawChoices,spawnBoss,hit,enemyWaypoint,findPath,applyKnock,waveCfg,charKnockMul,charXpMul,charZoneMul};
 }
 
 </script>
