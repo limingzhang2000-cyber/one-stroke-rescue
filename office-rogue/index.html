@@ -226,6 +226,24 @@ body.day #memeQuote{color:#7a4a00;text-shadow:none}
 body.day #modeBtn{background:#fff6dc;color:#173f3a;border-color:#173f3a;box-shadow:0 4px 0 #173f3a}
 body.day:not(.inGame) #sndBtn{background:#fff6dc;border-color:#173f3a;box-shadow:0 4px 0 #173f3a}
 body.day .levelCard.nightCard{background:linear-gradient(180deg,#33406e,#1a2547);color:#ffe9a8}
+/* ===== 角色选择：5性格角色卡 ===== */
+.tabs{grid-template-columns:repeat(6,1fr)}
+.tabBtn{font-size:3.35cqw;padding-left:0;padding-right:0}
+.tabBtn.on[data-tab="chars"]{background:linear-gradient(180deg,#c3b2ff,#7b61c9);color:#fff}
+#chars{display:grid;grid-template-columns:1fr;gap:2.2cqw}
+.charCard{display:flex;align-items:center;gap:3cqw;text-align:left;padding:1.7cqw 3cqw;border-radius:4cqw;
+ border:3px solid #12262e;background:linear-gradient(180deg,#fffaf0,#ffedbe);font-weight:900;color:#173f3a;cursor:pointer;box-shadow:0 4px 0 #081c22;font-family:inherit;width:100%}
+.charCard .portrait{flex:none;width:16.5cqw;height:16.5cqw;border:3px solid #12262e;border-radius:3.6cqw;overflow:hidden;background:radial-gradient(circle at 50% 28%,#fff8dd,#ffe1a0)}
+.charCard .portrait svg{width:100%;height:100%;display:block}
+.charCard .skTx{flex:1;font-size:4.5cqw;min-width:0}
+.charCard small{display:block;color:#6b5a38;font-size:3.05cqw;margin-top:.35cqh;line-height:1.42;font-weight:800}
+.charCard .quote{color:#0b6e64;font-style:italic}
+.charCard .ptag{display:inline-block;background:#7b61c9;color:#fff;border:2px solid #12262e;border-radius:99px;font-size:2.8cqw;padding:.1cqh 2cqw;margin-left:1.4cqw;vertical-align:middle}
+.charCard .skCd{flex:none;background:#102f38;color:#ffd23f;border-radius:99px;font-size:3cqw;padding:.5cqh 2.3cqw;text-align:center;line-height:1.35}
+.charCard.sel{outline:4px solid #7b61c9;background:linear-gradient(180deg,#efe9ff,#d9ccff)}
+.charCard.sel .skCd{background:#7b61c9;color:#fff}
+.charCard.lock{opacity:.66;filter:grayscale(.55)}
+.charCard.lock .portrait{filter:grayscale(.8)}
 </style></head><body>
 <div id="wrap">
 <canvas id="cv" width="720" height="1280"></canvas>
@@ -246,12 +264,17 @@ body.day .levelCard.nightCard{background:linear-gradient(180deg,#33406e,#1a2547)
  <div class="stage"></div>
  <div class="lobbySheet">
   <div class="tabs" role="tablist">
+   <button class="tabBtn" data-tab="chars" role="tab">🧑 角色</button>
    <button class="tabBtn" data-tab="levels" role="tab">🗺 关卡</button>
    <button class="tabBtn" data-tab="skills" role="tab">⚡ 技能</button>
    <button class="tabBtn" data-tab="weapons" role="tab">🔨 武器</button>
    <button class="tabBtn" data-tab="skins" role="tab">🎨 皮肤</button>
    <button class="tabBtn" data-tab="meta" role="tab">🌱 养成</button>
   </div>
+  <section class="tabPage hidden" data-page="chars">
+   <div class="sheetHead"><b>选你的打工人格</b><span>性格决定技能 · 通关解锁</span></div>
+   <div id="chars"></div>
+  </section>
   <section class="tabPage" data-page="levels">
    <div class="sheetHead"><b>选一章开摸</b><span>通关解锁下一章 · 三星评级</span></div>
    <div id="levels"></div>
@@ -372,6 +395,27 @@ const SKILLS={
  burst:{name:"奶茶续命爆发",icon:"☕",desc:"5秒伤害攻速翻倍",cd:28},
  mute:{name:"已读不回",icon:"🔇",desc:"全场冻结3秒",cd:34},
  dash:{name:"卡点下班冲刺",icon:"🏃",desc:"冲刺清怪+护盾",cd:24}};
+const CHARACTERS={
+ veteran:{name:"摸鱼老油条",tag:"稳健摸鱼",quote:"活可以慢慢干，鱼必须趁热摸。",skill:"区域增益翻倍 · 定身时长减半",unlock:"默认解锁",vest:"#0e8f83",vestD:"#0a6e64",tie:"#ff5d47",hair:"#26222e",accent:"#ffd23f",style:"messy"},
+ grinder:{name:"卷王",tag:"肝帝构筑",quote:"你们先下班，我把明天也干了。",skill:"经验+30% · 三选一多刷新1次 · 移速-10%",unlock:"通关第2章解锁",chapter:1,vest:"#22304a",vestD:"#141c2e",tie:"#ffd23f",hair:"#10131f",accent:"#ff5d47",style:"headband"},
+ introvert:{name:"社恐i人",tag:"拉扯走位",quote:"别拉我开会，我在工位也能输出。",skill:"离怪越远伤害越高（300px外+40%，贴脸-20%）· 已读不回冻结范围+50%",unlock:"通关第3章解锁",chapter:2,vest:"#7b61c9",vestD:"#5a439e",tie:"#3fe0c8",hair:"#3a2b52",accent:"#3fe0c8",style:"hood"},
+ hothead:{name:"暴躁老哥",tag:"残血反杀",quote:"需求再改第八版，我就掀桌子了。",skill:"血越低伤害越高（最高+80%）· 击退翻倍 · 回血减半",unlock:"通关第4章解锁",chapter:3,vest:"#c0392b",vestD:"#922b21",tie:"#26222e",hair:"#e84a35",accent:"#ffd23f",style:"spiky"},
+ wellness:{name:"养生达人",tag:"苟住续命",quote:"枸杞保温杯，活到退休金。",skill:"生命+45 · 回血与护盾+50%（减伤+2）· 茶水间回血翻倍 · 伤害-10%",unlock:"800金币购买",cost:800,vest:"#2f9e6e",vestD:"#1e7a52",tie:"#ffb3c7",hair:"#5b3a22",accent:"#a7e8c5",style:"leaf"}};
+/* 角色技能纯函数（游戏与无头验证共用） */
+const charSpeedMul=id=>id==="grinder"?.9:1;
+const charXpMul=id=>id==="grinder"?1.3:1;
+const charRootMul=id=>id==="veteran"?.5:1;
+const charZoneMul=id=>id==="veteran"?2:1;
+const charHealMul=(id,tea)=>id==="hothead"?.5:id==="wellness"?(tea?2:1.5):1;
+const charShieldMul=id=>id==="wellness"?1.5:1;
+const charKnockMul=id=>id==="hothead"?2:1;
+const charFreezeRadius=id=>id==="introvert"?780:520;
+function charDmgMul(id,hpFrac,dist){let m=1;
+ if(id==="wellness")m*=.9;
+ if(id==="hothead")m*=1+.8*(1-Math.max(0,Math.min(1,hpFrac===undefined?1:hpFrac)));
+ if(id==="introvert"&&dist!==undefined){const d=Math.max(0,dist);
+  m*=d>=300?1.4:d<=80?.8:.8+(d-80)/220*.6}
+ return m}
 const ZONES=[
  {id:"toilet",name:"厕所·带薪拉屎",icon:"🚽",x:36,y:330,w:300,h:128,color:"#7fd4f7",dur:6,cd:30,desc:"伤害+60% 攻速+40% 减伤+6"},
  {id:"tea",name:"茶水间·奶茶续命",icon:"🧋",x:1104,y:330,w:300,h:118,color:"#ffb3c7",dur:5,cd:28,desc:"持续回血 经验+60%"},
@@ -410,10 +454,11 @@ function weaponDps(id,lv,evo){const w=WEAPONS[id];const mult=(1+(lv-1)*.38)*(evo
 /* ===== 无头平衡模拟（与游戏同公式） ===== */
 function mulberry(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);
  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function simulateRun(seed,strategy,lvIdx){const L=LEVELS[lvIdx||0]||LEVELS[0];
+function simulateRun(seed,strategy,lvIdx,charId){charId=charId||"veteran";const L=LEVELS[lvIdx||0]||LEVELS[0];
  const effLv=L.night?2:(lvIdx||0); /* 隐藏副本按通关第2章的养成进度估 */
- const rnd=mulberry(seed);let hp=CFG.player.hp+effLv*28,lv=1,xp=0,kills=0,time=0,firstLv=null,evolved=0;
- const weapons={coffee:1},passives={};let dmgMul=(1+effLv*.18)*1.10*1.04,hasteMul=1.04; /* 养成+区域/技能/武器锻造均值 */
+ const rnd=mulberry(seed);let hp=CFG.player.hp+effLv*28+(charId==="wellness"?45:0),lv=1,xp=0,kills=0,time=0,firstLv=null,evolved=0;
+ const weapons={coffee:1},passives={};let dmgMul=(1+effLv*.18)*1.10*1.04,hasteMul=1.04;
+ const cAvg={veteran:1.12,grinder:1,introvert:1.10,hothead:1.18,wellness:.9}[charId]||1;dmgMul*=cAvg; /* 养成+区域/技能/武器锻造均值 */
  const pick=arr=>arr[Math.floor(rnd()*arr.length)];
  function levelUp(){lv++;if(firstLv===null)firstLv=time;
   const evo=EVOS.find(e=>weapons[e.from]>=5&&(passives[e.need]||0)>=2&&!weapons[e.from+"E"]);
@@ -435,7 +480,7 @@ function simulateRun(seed,strategy,lvIdx){const L=LEVELS[lvIdx||0]||LEVELS[0];
    if(c[1]==="armor")hp+=25}}
  for(let w=1;w<=L.waves;w++){
   const dur=w===L.waves?CFG.bossSec:CFG.waveSec,c=waveCfg(w,lvIdx);
-  if(w===4||w===8)hp=Math.min(CFG.player.hp+effLv*28+(passives.armor||0)*25,hp+22); /* 下午茶空投 */
+  if(w===4||w===8)hp=Math.min(CFG.player.hp+effLv*28+(passives.armor||0)*25,hp+22*charHealMul(charId)); /* 下午茶空投 */
   if(w===7)simulateRun._pool=(simulateRun._pool||0)+10*ENEMIES.meeting.hp*c.hpMul; /* 全员会议 */
   const avgHp=c.mix.reduce((s,[t,p])=>s+ENEMIES[t].hp*p,0)*c.hpMul;
   for(let t=0;t<dur;t+=.5){time+=.5;
@@ -448,25 +493,27 @@ function simulateRun(seed,strategy,lvIdx){const L=LEVELS[lvIdx||0]||LEVELS[0];
    const killedHp=Math.min(incoming+(simulateRun._pool||0),dps*.5);
    simulateRun._pool=Math.max(0,(simulateRun._pool||0)+incoming-dps*.5);
    const killsNow=killedHp/avgHp;kills+=killsNow;
-   xp+=killsNow*1.7; /* 文件经验均值 */
+   xp+=killsNow*1.7*charXpMul(charId); /* 文件经验均值 */
    while(xp>=CFG.xpNeed(lv)){xp-=CFG.xpNeed(lv);levelUp()}
    /* 积压怪造成接触伤害，走位规避率按策略 */
    const pressure=Math.min(14,simulateRun._pool/avgHp);
-   const avoid=strategy==="random"?.805:.885; /* v5 障碍掩护 */
-   hp-=pressure*1.05*(1-avoid)*.5*(w===L.waves?1.5:1);
+   const avoid=(strategy==="random"?.805:.885)*(charId==="grinder"?.975:charId==="introvert"?1.02:1); /* v5 障碍掩护 */
+   hp-=pressure*1.05*(1-avoid)*.5*(w===L.waves?1.5:1)*(charId==="wellness"?.94:1);
+   if(charId==="wellness")hp=Math.min(CFG.player.hp+effLv*28+45+(passives.armor||0)*25,hp+.07); /* 茶水间/养生被动/事件回血均值 */
+   if(charId==="hothead")hp=Math.min(CFG.player.hp+effLv*28+(passives.armor||0)*25,hp+.02);
    if(kills>0&&Math.floor(kills)%25===0)hp=Math.min(CFG.player.hp+ (passives.armor||0)*25,hp+.4);
    if(hp<=0){simulateRun._pool=0;return{win:false,wave:w,time:Math.round(time),lv,kills:Math.round(kills),firstLv,evolved}}
   }
-  hp=Math.min(CFG.player.hp+(passives.armor||0)*25,hp+6); /* 波间喘息 */
+  hp=Math.min(CFG.player.hp+(passives.armor||0)*25,hp+6*charHealMul(charId)); /* 波间喘息 */
  }
  simulateRun._pool=0;
  return{win:true,wave:L.waves,time:Math.round(time),lv,kills:Math.round(kills),firstLv,evolved}}
-function simulateMany(n,strategy,lvIdx){let wins=0,waves=0,first=0,evos=0,times=0;
- for(let i=0;i<n;i++){const r=simulateRun(1000+i*37,strategy,lvIdx);
+function simulateMany(n,strategy,lvIdx,charId){let wins=0,waves=0,first=0,evos=0,times=0;
+ for(let i=0;i<n;i++){const r=simulateRun(1000+i*37,strategy,lvIdx,charId);
   wins+=r.win?1:0;waves+=r.wave;first+=r.firstLv||99;evos+=r.evolved;times+=r.time}
- return{n,strategy,winRate:+(wins/n).toFixed(3),avgWave:+(waves/n).toFixed(2),
+ return{n,strategy,charId:charId||"veteran",winRate:+(wins/n).toFixed(3),avgWave:+(waves/n).toFixed(2),
   avgFirstLevelSec:+(first/n).toFixed(1),avgEvolutions:+(evos/n).toFixed(2),avgTimeSec:Math.round(times/n)}}
-if(typeof module!=="undefined")module.exports={CFG,P0,bossVuln,WEAPONS,PASSIVES,EVOS,LEVELS,ZONES,SKILLS,CHAR_SKINS,WEAPON_SKINS,NIGHT_IDX,waveCfg,simulateRun,simulateMany};
+if(typeof module!=="undefined")module.exports={CFG,P0,bossVuln,WEAPONS,PASSIVES,EVOS,LEVELS,ZONES,SKILLS,CHAR_SKINS,WEAPON_SKINS,CHARACTERS,charSpeedMul,charXpMul,charRootMul,charZoneMul,charHealMul,charShieldMul,charKnockMul,charFreezeRadius,charDmgMul,NIGHT_IDX,waveCfg,simulateRun,simulateMany};
 
 /* ===== 游戏本体 ===== */
 if(typeof document!=="undefined"){
@@ -479,6 +526,13 @@ save.skill=save.skill||"burst";
 if(!save.mode||(!save.modeChosen&&save.unlocked<=1&&!Object.keys(save.stars).length))save.mode="day";
 save.weaponLv=save.weaponLv||{};save.skins=save.skins||{char:"default",weapon:"default",owned:{}};
 save.skins.owned=save.skins.owned||{};
+save.char=CHARACTERS[save.char]?save.char:"veteran";save.charsOwned=save.charsOwned||{};
+const charUnlocked=id=>{const c=CHARACTERS[id];if(!c)return false;
+ if(c.cost)return !!save.charsOwned[id];
+ if(c.chapter!==undefined)return (save.stars[c.chapter]||0)>0;
+ return true};
+if(!charUnlocked(save.char))save.char="veteran";
+const curChar=()=>G&&G.char?G.char:save.char;
 const persist=()=>localStorage.setItem("officeRogue",JSON.stringify(save));
 let G=null,last=0,shake=0,AT=0;
 /* ===== v4 合成音效（WebAudio，零素材） ===== */
@@ -532,11 +586,38 @@ modeBtn.onclick=()=>{save.mode=save.mode==="day"?"night":"day";save.modeChosen=t
 applyMode();
 const forgeCost=lv=>60*(lv+1)*(lv+1);
 const nightUnlocked=()=>save.unlocked>=2;
+function charPortrait(c){const hairTop=c.style==="spiky"
+ ?`<path d="M22 30l6-14 7 10 6-16 7 12 7-10 4 16q-18-8-37 2z" fill="${c.hair}" stroke="#12262e" stroke-width="3"/>`
+ :c.style==="hood"
+ ?`<path d="M18 44q-4-30 22-32t22 32l-9 2q2-22-13-22t-13 22z" fill="${c.vestD}" stroke="#12262e" stroke-width="3"/>`
+ :`<path d="M21 34q2-20 19-20t19 20l-7-6-6 5-6-7-7 6-6-5z" fill="${c.hair}" stroke="#12262e" stroke-width="3"/>`;
+ const acc=c.style==="headband"?`<rect x="21" y="25" width="38" height="8" rx="4" fill="${c.accent}" stroke="#12262e" stroke-width="3"/><circle cx="40" cy="29" r="3.4" fill="#fff"/>`
+ :c.style==="leaf"?`<path d="M52 16q10-8 14 2-8 7-14-2z" fill="#43c184" stroke="#12262e" stroke-width="2.6"/><rect x="56" y="52" width="13" height="20" rx="4" fill="#ff8fab" stroke="#12262e" stroke-width="3"/>`
+ :c.style==="hood"?`<rect x="15" y="36" width="9" height="16" rx="4" fill="${c.accent}" stroke="#12262e" stroke-width="3"/><rect x="56" y="36" width="9" height="16" rx="4" fill="${c.accent}" stroke="#12262e" stroke-width="3"/>`
+ :c.style==="spiky"?`<path d="M27 40l10 4M53 40l-10 4" stroke="#12262e" stroke-width="3.6" stroke-linecap="round"/>`
+ :`<rect x="55" y="52" width="15" height="18" rx="3" fill="#fffdf4" stroke="#12262e" stroke-width="3"/><rect x="54" y="48" width="17" height="6" rx="3" fill="#173f3a"/>`;
+ return `<svg viewBox="0 0 80 80"><path d="M16 80q4-24 24-24t24 24z" fill="${c.vest}" stroke="#12262e" stroke-width="3.4"/>
+ <path d="M33 58h14l-3 22h-8z" fill="#fffdf4"/><path d="M37 58h6l-1 16-2 4-2-4z" fill="${c.tie}" stroke="#12262e" stroke-width="2"/>
+ <circle cx="40" cy="38" r="19" fill="#ffd9b3" stroke="#12262e" stroke-width="3.4"/>${hairTop}
+ <circle cx="33" cy="39" r="2.6" fill="#12262e"/><circle cx="47" cy="39" r="2.6" fill="#12262e"/>
+ <circle cx="33" cy="40" r="7" fill="none" stroke="#12262e" stroke-width="2.4"/><circle cx="47" cy="40" r="7" fill="none" stroke="#12262e" stroke-width="2.4"/>
+ <path d="M35 49q5 3 10 0" fill="none" stroke="#12262e" stroke-width="2.6" stroke-linecap="round"/>${acc}</svg>`}
 function renderLobby(){const mq=$("memeQuote");if(mq)mq.textContent="💬 "+MEMES.quotes[new Date().getDate()%MEMES.quotes.length];$("coins").textContent=`🪙 金币 ${save.coins}`;
  $("stars").textContent=`★ ${Object.values(save.stars).reduce((a,b)=>a+b,0)}/${LEVELS.length*3} · 已解锁 ${save.unlocked} 章`;
  const CL=LEVELS[save.level],CS=SKILLS[save.skill];
- $("startSub").textContent=(save.level===NIGHT_IDX?"🌙 隐藏副本 "+CL.name:`第${save.level+1}章 ${CL.name}`)+` · ${CS.icon}${CS.name} · ${save.mode==="day"&&save.level!==NIGHT_IDX?"☀️白天":"🌙夜班 敌血+10%伤+5%速+5% 奖励+25%"}`;
+ $("startSub").textContent=(save.level===NIGHT_IDX?"🌙 隐藏副本 "+CL.name:`第${save.level+1}章 ${CL.name}`)+` · ${CHARACTERS[save.char].name} · ${CS.icon}${CS.name} · ${save.mode==="day"&&save.level!==NIGHT_IDX?"☀️白天":"🌙夜班 敌血+10%伤+5%速+5% 奖励+25%"}`;
  setTab(lobbyTab);
+ $("chars").innerHTML=Object.entries(CHARACTERS).map(([id,c])=>{const un=charUnlocked(id),sel=save.char===id;
+  return `<button class="charCard ${sel?"sel":""} ${un?"":"lock"}" data-char="${id}">
+   <span class="portrait">${charPortrait(c)}</span>
+   <span class="skTx">${c.name}<span class="ptag">${c.tag}</span>
+   <small class="quote">“${c.quote}”</small><small>${c.skill}</small></span>
+   <span class="skCd">${sel?"出战中":un?"点我出战":c.cost?c.cost+"金币<br>购买":"🔒<br>"+c.unlock}</span></button>`}).join("");
+ document.querySelectorAll("[data-char]").forEach(b=>b.onclick=()=>{const id=b.dataset.char,c=CHARACTERS[id];
+  if(!charUnlocked(id)){if(c.cost){if(save.coins<c.cost)return toast("金币不够啦，养生达人要"+c.cost+"金币");
+    save.coins-=c.cost;save.charsOwned[id]=true;toast("解锁角色："+c.name)}
+   else return toast(c.unlock)}
+  save.char=id;persist();renderLobby();toast("出战角色："+c.name)});
  $("levels").innerHTML=LEVELS.map((L,i)=>{const st=save.stars[i]||0;
   if(L.night){const lock=!nightUnlocked();
    return `<button class="levelCard nightCard ${i===save.level?"sel":""} ${lock?"lock":""}" data-level="${i}">${lock?"🔒":"🌙 隐藏副本"} ${L.name} <span class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</span><small>${lock?"通关第1章后，夜晚触发加班剧情解锁":L.sub+" · "+L.waves+"波 · 夜班敌血+10%伤+5%速+5% 奖励+25%"}</small></button>`}
@@ -577,8 +658,8 @@ function renderLobby(){const mq=$("memeQuote");if(mq)mq.textContent="💬 "+MEME
  document.querySelectorAll("[data-meta]").forEach(b=>b.onclick=()=>{const k=b.dataset.meta,lv=save.meta[k]||0,cost=40*(lv+1)*(lv+1);
   if(lv<10&&save.coins>=cost){save.coins-=cost;save.meta[k]=lv+1;persist();renderLobby()}else toast("金币不够啦")})}
 function newGame(){const m=save.meta,L=LEVELS[save.level];
- G={t:0,level:save.level,night:save.level===NIGHT_IDX||save.mode==="night",dungeon:save.level===NIGHT_IDX,wave:1,waveT:0,spawnT:0,eliteDone:false /* spawnT=0但刷怪被t>=3门控，3秒一到首刷 */,over:false,paused:false,revived:false,rerolls:2,doubled:false,settled:false,
-  px:720,py:1120,spawnX:720,spawnY:1120,vx:0,vy:0,hp:CFG.player.hp+(m.hp||0)*8,lv:1,xp:0,kills:0,files:0,coins:0,
+ G={t:0,level:save.level,night:save.level===NIGHT_IDX||save.mode==="night",dungeon:save.level===NIGHT_IDX,wave:1,waveT:0,spawnT:0,eliteDone:false /* spawnT=0但刷怪被t>=3门控，3秒一到首刷 */,over:false,paused:false,revived:false,char:save.char,rerolls:save.char==="grinder"?3:2,doubled:false,settled:false,
+  px:720,py:1120,spawnX:720,spawnY:1120,vx:0,vy:0,hp:CFG.player.hp+(m.hp||0)*8+(save.char==="wellness"?45:0),lv:1,xp:0,kills:0,files:0,coins:0,
   weapons:{coffee:1},evos:{},evoWait:{},passives:{},timers:{},enemies:[],shots:[],gems:[],parts:[],nums:[],drops:[],combo:0,comboT:0,banner:null,joy:null,keys:{},
   zone:null,zoneT:0,zoneCd:{},zoneWarn:null,zoneWarnT:0,rootCd:0,memeT:38,skillCd:0,burstT:0,freezeT:0,shieldT:0,robotA:0,robot:null,robotPos:null,blockedToast:false};
  G.maxHp=G.hp;G.dmgMul=1+(m.dmg||0)*.03;G.speedMul=1+(m.speed||0)*.02;G.xpMul=1+(m.xp||0)*.04;
@@ -590,15 +671,16 @@ function newGame(){const m=save.meta,L=LEVELS[save.level];
  if(G.night&&!save.seenNightPrompt){save.seenNightPrompt=true;persist();
   setTimeout(()=>{if(G&&!G.over)toast("🌙 夜班更难但奖励+25%，大厅可切回白天")},2300)}}
 function banner(main,sub){G.banner={main,sub:sub||"",t:2.1}}
+function healPlayer(n,tea){const v=n*charHealMul(curChar(),tea);G.hp=Math.min(G.maxHp,G.hp+v);return v}
 function stats(){const p=G.passives,tags={},z=G.zone?G.zone.id:null;
- const zm=1+(save.meta.zone||0)*.06;
+ const zm=(1+(save.meta.zone||0)*.06)*charZoneMul(curChar());
  for(const id in G.weapons)tags[WEAPONS[id].tag]=(tags[WEAPONS[id].tag]||0)+1;
  return{dmg:G.dmgMul*(1+(p.caffeine||0)*.12)*(z==="toilet"?1+.6*zm:z==="bossroom"?1+1*zm:1)*(G.burstT>0?1.8:1),
   haste:(1+(p.haste||0)*.10)*((tags["效率"]||0)>=2?1.15:1)*(z==="toilet"?1+.4*zm:1)*(G.burstT>0?1.6:1),
-  speed:CFG.player.speed*G.speedMul*(1+(p.speed||0)*.08),
+  speed:CFG.player.speed*G.speedMul*(1+(p.speed||0)*.08)*charSpeedMul(curChar()),
   pickup:CFG.player.pickup*(1+(p.magnet||0)*.35),
-  crit:(p.luck||0)*.06+(z==="meeting"?.3*zm:0),armor:(p.armor||0)+(z==="toilet"?Math.round(6*zm):0),
-  xpMul:G.xpMul*((tags["摸鱼"]||0)>=2?1.2:1)*(z==="tea"?1+.6*zm:z==="bossroom"?2:1)*(G.night?P0.nightReward:1),tags}}
+  crit:(p.luck||0)*.06+(z==="meeting"?.3*zm:0),armor:(p.armor||0)+(curChar()==="wellness"?2:0)+(z==="toilet"?Math.round(6*zm):0),
+  xpMul:G.xpMul*charXpMul(curChar())*((tags["摸鱼"]||0)>=2?1.2:1)*(z==="tea"?1+.6*zm:z==="bossroom"?1+zm:1)*(G.night?P0.nightReward:1),tags}}
 
 /* ===== v5 障碍物：挡走位 / 挡弹丸 / 挡视线 =====
    规则：玩家与敌人圆-矩形碰撞滑动绕行；敌人视线被挡时走最近拐角；
@@ -706,13 +788,13 @@ function spawnHitFX(e,kind,crit){
   shake=Math.max(shake,3)}}
 function hurt(e,dmg,crit,kind){e.hp-=dmg;e.flash=.09;sfx(crit?"crit":"hit");
  if(e.type!=="boss"&&e.type!=="printer"){const ka=Math.atan2(e.y-G.py,e.x-G.px);
-  e.kx+=Math.cos(ka)*(crit?190:95);e.ky+=Math.sin(ka)*(crit?190:95)}
+  const kb=(crit?190:95)*charKnockMul(curChar());e.kx+=Math.cos(ka)*kb;e.ky+=Math.sin(ka)*kb}
  if(G.nums.length<30)G.nums.push({x:e.x+rnd(-14,14),y:e.y-34,v:Math.round(dmg),crit,t:.7});
  spawnHitFX(e,kind,crit);
  if(e.hp<=0&&!e.dead){e.dead=true;G.kills++;G.combo++;G.comboT=2.2;
   if(G.combo>0&&G.combo%25===0){toast(G.combo+" 连退！"+(G.combo>=50?"卷王看了都沉默":"摸鱼手速拉满"));sfx("file")}
   if(e.event&&G.meetingLeft>0){G.meetingLeft--;
-   if(G.meetingLeft===0){G.hp=Math.min(G.maxHp,G.hp+20);G.coins+=25;
+   if(G.meetingLeft===0){healPlayer(20);G.coins+=25;
     banner("会议结束！","回血 +20 · 奖金 +25");sfx("drop");
     for(let i=0;i<16;i++){const a=i/16*6.28;pushPart({kind:"star",x:G.px,y:G.py-70,
      vx:Math.cos(a)*rnd(150,330),vy:Math.sin(a)*rnd(150,330)-120,t:rnd(.5,.9),r:rnd(8,13),rot:rnd(0,6),c:i%2?"#ffd23f":"#2ec4b6",g:520})}}}
@@ -727,7 +809,7 @@ function hurt(e,dmg,crit,kind){e.hp-=dmg;e.flash=.09;sfx(crit?"crit":"hit");
   if(e.type==="boss")win()}}
 function hit(e,base,kind){const s=stats(),crit=Math.random()<s.crit;
  const vuln=e.type==="boss"?1+bossVuln(e.bossT||0):1; /* P0-4 60秒后易伤递增 */
- hurt(e,base*s.dmg*vuln*(crit?1.6:1)*rnd(.9,1.1),crit,kind)}
+ hurt(e,base*s.dmg*charDmgMul(curChar(),G.hp/G.maxHp,Math.hypot(e.x-G.px,e.y-G.py))*vuln*(crit?1.6:1)*rnd(.9,1.1),crit,kind)}
 function nearest(x,y,maxD=9999){let best=null,bd=maxD;for(const e of G.enemies){if(e.dead)continue;
  const d=Math.hypot(e.x-x,e.y-y);if(d<bd){bd=d;best=e}}return best}
 function fireWeapons(dt){const s=stats();
@@ -840,7 +922,7 @@ function applyChoice(o){
   for(let i=0;i<26;i++){const a=i/26*6.28,v=rnd(160,420);
    pushPart({kind:o.id==="coffee"?"shard":"key",x:G.px,y:G.py-80,vx:Math.cos(a)*v,vy:Math.sin(a)*v-140,t:rnd(.5,.9),r:rnd(8,14),rot:rnd(0,6),key:"摸",c:o.id==="coffee"?"#bfe9ff":"#ffd23f",g:560})}
   pushPart({ring:true,frost:o.id==="coffee",x:G.px,y:G.py-60,r:150,t:.32,c:o.id==="coffee"?"#7fd4f7":"#ffd23f"})}
- if(o.kind==="heal")G.hp=Math.min(G.maxHp,G.hp+40);
+ if(o.kind==="heal")healPlayer(40);
  $("levelup").classList.add("hidden");G.paused=false;
  if(G.xp>=CFG.xpNeed(G.lv))gainXp(0)}
 let adIv=null;
@@ -857,6 +939,7 @@ function endGame(winFlag){if(G.over||G.settled)return;G.over=true;G.paused=true;
  const coinMul=1+(save.meta.coin||0)*.06;
  G.earned=Math.round((G.coins+G.wave*6+(winFlag?120+G.level*80:0))*coinMul*(G.night?P0.nightReward:1));save.coins+=G.earned;
  save.best=Math.max(save.best||0,G.wave);
+ const prevStar=save.stars[G.level]||0;
  if(winFlag){const st=G.hp/G.maxHp>.55?3:G.hp/G.maxHp>.25?2:1;
   save.stars[G.level]=Math.max(save.stars[G.level]||0,st);G.stars=st;
   if(G.dungeon){save.skins.owned["char:nightowl"]=true}
@@ -867,6 +950,7 @@ function endGame(winFlag){if(G.over||G.settled)return;G.over=true;G.paused=true;
  $("overTitle").textContent=winFlag?"卡点下班！":"被KPI淹没了…";
  $("overText").innerHTML=`${G.dungeon?"🌙 隐藏副本": "第"+(G.level+1)+"章"} ${LEVELS[G.level].name} · 第 ${G.wave} 波 · 击退 ${G.kills} · Lv.${G.lv}`+
   (winFlag?`<br>${"★".repeat(G.stars||1)}${"☆".repeat(3-(G.stars||1))} ${G.dungeon?"解锁皮肤「夜班卫衣」！":G.level+1<NIGHT_IDX?"已解锁下一章！":"全部通关！"}<br>`:"<br>")+
+  ((winFlag&&!prevStar&&Object.values(CHARACTERS).find(c=>c.chapter===G.level))?`🧑 解锁新角色：${Object.values(CHARACTERS).find(c=>c.chapter===G.level).name}！去大厅角色页出战<br>`:"")+
   `🏆 称号：${memeTitle(G.kills,G.wave,winFlag)}<br>获得金币 ${G.earned}（余额 ${save.coins}）`;
  $("revive").classList.toggle("hidden",winFlag||G.revived);
  $("double").disabled=false;$("over").classList.remove("hidden");$("hud").classList.add("hidden")}
@@ -882,8 +966,10 @@ $("again").onclick=()=>{clearInterval(adIv);adIv=null;$("ad").classList.add("hid
 $("skillBtn").onclick=()=>{if(!G||G.paused||G.over||G.skillCd>0)return;
  const sk=SKILLS[save.skill];G.skillCd=sk.cd*(1-(save.meta.skill||0)*.04);sfx("evo");shake=Math.max(shake,6);
  if(save.skill==="burst"){G.burstT=5;banner("🧋 奶茶续命爆发","全糖去冰，5秒拉满")}
- else if(save.skill==="mute"){G.freezeT=3;banner("🔇 已读不回","全场冻结 3 秒")}
- else{G.shieldT=2.5;banner("🏃 卡点下班冲刺","冲刺清怪 + 护盾");
+ else if(save.skill==="mute"){const fr=charFreezeRadius(curChar());let fn=0;
+  for(const e of G.enemies)if(!e.dead&&Math.hypot(e.x-G.px,e.y-G.py)<=fr){e.freezeT=3;fn++}
+  banner("🔇 已读不回","冻结"+fn+"只怪 3 秒"+(curChar()==="introvert"?"（i人范围+50%）":""))}
+ else{G.shieldT=2.5*charShieldMul(curChar());banner("🏃 卡点下班冲刺","冲刺清怪 + 护盾");
   const a=Math.atan2(G.my||0,G.mx||1),pp={x:G.px+Math.cos(a)*260,y:G.py+Math.sin(a)*260};
   pp.x=Math.max(50,Math.min(1390,pp.x));pp.y=Math.max(50,Math.min(2190,pp.y));
   resolveObstacles(pp,26);G.px=pp.x;G.py=pp.y;
@@ -898,7 +984,7 @@ function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;G.waveT+=dt;
  const L=LEVELS[G.level],dur=G.wave===L.waves?CFG.bossSec:CFG.waveSec;
  if(G.wave===L.waves&&!G.eliteDone){G.eliteDone=true;spawnBoss()}
  if(G.waveT>=dur){if(G.wave>=L.waves){if(!G.enemies.some(e=>e.type==="boss"&&!e.dead))win(); }
-  else{G.wave++;G.waveT=0;G.hp=Math.min(G.maxHp,G.hp+6);
+  else{G.wave++;G.waveT=0;healPlayer(6);
    banner("第 "+G.wave+" 波",G.wave===4?"未读邮件轰炸开始！":G.wave===6?"打印机卡纸来了！":
     G.wave===7?"全员会议 · 会开完了活还没干":G.wave===9?"打印机又卡纸了！":"");
    if(G.wave===4||G.wave===8){const da=rnd(0,6.28);
@@ -940,7 +1026,7 @@ function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;G.waveT+=dt;
  const inZone=z=>G.px>z.x+24&&G.px<z.x+z.w-24&&G.py>z.y+24&&G.py<z.y+z.h-10;
  const nearZone=z=>G.px>z.x-110&&G.px<z.x+z.w+110&&G.py>z.y-110&&G.py<z.y+z.h+110;
  if(G.zone){G.zoneT-=dt;
-  if(G.zone.id==="tea")G.hp=Math.min(G.maxHp,G.hp+8*dt);
+  if(G.zone.id==="tea")healPlayer(8*dt,true);
   if(Math.random()<.7)pushPart({kind:"star",x:G.px+rnd(-55,55),y:G.py-rnd(20,130),vx:rnd(-25,25),vy:rnd(-90,-35),t:rnd(.5,.9),r:rnd(6,11),rot:rnd(0,6),c:G.zone.color,g:-30});
   $("zoneHud").classList.remove("hidden");
   $("zoneHud").textContent=`${G.zone.icon} ${G.zone.name}定身 ${Math.max(0,G.zoneT).toFixed(1)}s · 受伤-60% · ${G.zone.desc}`;
@@ -953,20 +1039,20 @@ function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;G.waveT+=dt;
    G.zoneWarnT-=dt;
    $("zoneHud").classList.remove("hidden");
    $("zoneHud").textContent=inZone(z)
-    ?`⚠️ ${z.name} ${Math.max(0,G.zoneWarnT).toFixed(1)}s后定身0.8s · 现在退出可取消`
-    :`⚠️ 靠近${z.name} · 进区将定身0.8s（受伤-60%）`;
-   if(inZone(z)&&G.zoneWarnT<=0){G.zone=z;G.zoneT=P0.rootDur;G.zoneWarn=null;G.joy=null;
-    banner(z.icon+" "+z.name,z.desc+" · 定身0.8秒 受伤-60%");sfx("evo");shake=Math.max(shake,4)}}}
+    ?`⚠️ ${z.name} ${Math.max(0,G.zoneWarnT).toFixed(1)}s后定身${(P0.rootDur*charRootMul(curChar())).toFixed(1)}s · 现在退出可取消`
+    :`⚠️ 靠近${z.name} · 进区将定身${(P0.rootDur*charRootMul(curChar())).toFixed(1)}s（受伤-60%）`;
+   if(inZone(z)&&G.zoneWarnT<=0){G.zone=z;G.zoneT=P0.rootDur*charRootMul(curChar());G.rootDur=G.zoneT;G.zoneWarn=null;G.joy=null;
+    banner(z.icon+" "+z.name,z.desc+" · 定身"+(P0.rootDur*charRootMul(curChar())).toFixed(1)+"秒 受伤-60%");sfx("evo");shake=Math.max(shake,4)}}}
  G.skillCd=Math.max(0,G.skillCd-dt);G.burstT=Math.max(0,G.burstT-dt);
  G.freezeT=Math.max(0,G.freezeT-dt);G.shieldT=Math.max(0,G.shieldT-dt);
- if(G.passives.regen)G.hp=Math.min(G.maxHp,G.hp+G.passives.regen*.7*dt);
+ if(G.passives.regen)healPlayer(G.passives.regen*.7*dt);
  const skBtn=$("skillBtn");skBtn.classList.toggle("cd",G.skillCd>0);
  skBtn.textContent=G.skillCd>0?Math.ceil(G.skillCd):SKILLS[save.skill].icon;
  G.memeT-=dt;if(G.memeT<=0){G.memeT=rnd(42,58);
   const pool=G.night?MEMES.nightEvents:MEMES.events;
   const ev=pool[Math.floor(Math.random()*pool.length)];
   banner("📣 "+ev.name,ev.sub);sfx("drop");
-  if(ev.heal)G.hp=Math.min(G.maxHp,G.hp+ev.heal);if(ev.coins)G.coins+=ev.coins;
+  if(ev.heal)healPlayer(ev.heal);if(ev.coins)G.coins+=ev.coins;
   if(ev.xp)gainXp(ev.xp);if(ev.magnet)for(const g of G.gems)g.age=Math.max(g.age||0,99)}
  fireWeapons(dt);
  for(const sh of G.shots){if(sh.orbit){sh.t-=dt;continue}
@@ -997,7 +1083,7 @@ function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;G.waveT+=dt;
  const s=stats();
  for(const e of G.enemies){if(e.dead)continue;
   if(e.type!=="boss"&&Math.hypot(e.x-G.px,e.y-G.py)>950){const a=rnd(0,6.28);e.x=G.px+Math.cos(a)*620;e.y=G.py+Math.sin(a)*620;resolveObstacles(e,collR(e))}
-  e.flash-=dt;e.slow-=dt;e.wob+=dt*6;e.age=(e.age||0)+dt;
+  e.flash-=dt;e.slow-=dt;e.freezeT=Math.max(0,(e.freezeT||0)-dt);e.wob+=dt*6;e.age=(e.age||0)+dt;
   if(e.type==="boss"){e.bossT=(e.bossT||0)+dt; /* P0-4 疲劳提示60/80/100秒 */
    const stage=e.bossT>=100?3:e.bossT>=80?2:e.bossT>=60?1:0;
    if(stage>(e.fatigue||0)){e.fatigue=stage;
@@ -1006,7 +1092,7 @@ function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;G.waveT+=dt;
   const wp=enemyWaypoint(e),tx=wp?wp.x:G.px,ty=wp?wp.y:G.py;
   const a=Math.atan2(ty-e.y,tx-e.x);
   let v=ENEMIES[e.type].sp*waveCfg(G.wave,G.level).spMul*(e.slow>0?.55:1)*(G.night?P0.nightSp:1);
-  if(G.freezeT>0)v=0;else if(G.zone&&G.zone.id==="meeting")v*=.45;
+  if(G.freezeT>0||(e.freezeT||0)>0)v=0;else if(G.zone&&G.zone.id==="meeting")v*=curChar()==="veteran"?.2:.45;
   else if(G.zone&&G.zone.id==="bossroom")v*=1.22;
   if(G.zone&&G.zone.id==="toilet"&&Math.hypot(e.x-G.px,e.y-G.py)<190)v*=.35; /* 厕所门口不敢进 */
   const zig=e.type==="mail"&&!wp?Math.sin(e.wob*2.6)*.85:0;
@@ -1025,11 +1111,15 @@ function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;G.waveT+=dt;
  G.enemies=G.enemies.filter(e=>!e.dead);
  if(G.comboT>0){G.comboT-=dt;if(G.comboT<=0)G.combo=0}
  if(G.banner){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null}
- if(G.moving&&Math.random()<.55)pushPart({x:G.px+rnd(-16,16),y:G.py+2,vx:rnd(-26,26),vy:rnd(-12,26),
-  t:rnd(.3,.55),c:"rgba(217,192,132,.8)",r:rnd(3,7),g:-30});
+ /* 走路灰尘 v15：脚下小尘点——定时生成(非每帧概率)、左右脚交替、扁椭圆贴地、淡入淡出、停下快速消散 */
+ G.dustT=(G.dustT||0)-dt;
+ if(G.moving&&G.dustT<=0){G.dustT=.11;G.dustFoot=-(G.dustFoot||1);
+  pushPart({kind:"dust",x:G.px+G.dustFoot*11-G.mx*8,y:G.py+3,vx:-G.mx*22+rnd(-7,7),vy:rnd(-2,5),
+   t:.3,t0:.3,r:rnd(4.5,7),g:0})}
+ if(!G.moving)for(const pt of G.parts)if(pt.kind==="dust")pt.t=Math.min(pt.t,.12);
  for(const d of G.drops){d.age+=dt;if(d.age>1.15)d.landed=true;
   if(d.landed&&Math.hypot(d.x-G.px,d.y-G.py)<64&&!d.got){d.got=true;
-   G.hp=Math.min(G.maxHp,G.hp+25);G.coins+=15;
+   healPlayer(25);G.coins+=15;
    for(const g of G.gems)g.age=Math.max(g.age||0,99);
    banner("下午茶到账！","奶茶续命 回血+25 · 奖金+15");sfx("drop");
    for(let i=0;i<14;i++)pushPart({kind:i%2?"heart":"star",x:d.x,y:d.y-50,
@@ -1039,7 +1129,7 @@ function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;G.waveT+=dt;
   if(d<s.pickup||g.age>7){g.x+=(G.px-g.x)*dt*8;g.y+=(G.py-g.y)*dt*8}
   if(d<44&&!g.got){g.got=true;G.files++;
    sfx("pickup");
-   if(G.files>=CFG.fileGoal){sfx("file");G.files=0;G.hp=Math.min(G.maxHp,G.hp+18);G.coins+=10;toast("文件归位！回血+奖金");
+   if(G.files>=CFG.fileGoal){sfx("file");G.files=0;healPlayer(18);G.coins+=10;toast("文件归位！回血+奖金");
    G.parts.push({ring:true,x:G.px,y:G.py,r:120,t:.3,c:"#2ec4b6"});
    for(let i=0;i<7;i++)G.parts.push({x:G.px+rnd(-40,40),y:G.py-40,vx:rnd(-30,30),vy:rnd(-150,-80),t:.8,c:"#ff8fab",r:rnd(6,10),kind:"heart"})}
    gainXp(g.xp)}}
@@ -1096,7 +1186,8 @@ function drawWorker(x,y,s,face,moving,hurtAge,lvlAge,atkAge,mx,my){
  ctx.rotate((mx||0)*face*.07+(moving?Math.sin(AT*12.5)*.03:0)+(hurt?Math.sin(hurtAge*24)*.09:0)+atk*.14);
  const sq=1+(moving?Math.sin(AT*25)*.03:Math.sin(AT*2.4)*.012)-atk*.04;ctx.scale(1,sq);
  const csk=(typeof save!=="undefined"&&CHAR_SKINS[save.skins.char])||CHAR_SKINS.default;
- const skin="#ffd9b3",hair=csk.hair,vest=csk.vest,vestD=csk.vestD,pants="#26354f";
+ const ch=CHARACTERS[curChar()]||CHARACTERS.veteran;
+ const skin="#ffd9b3",hair=ch.hair,vest=ch.vest,vestD=ch.vestD,pants="#26354f";
  /* 腿：短粗跨步 + 大鞋 */
  const stride=moving?walk*16:0,liftL=moving?Math.max(0,walk)*9:0,liftR=moving?Math.max(0,-walk)*9:0;
  for(const[hx,fx,lift]of[[-12,-stride,liftR],[12,stride,liftL]]){
@@ -1121,7 +1212,7 @@ function drawWorker(x,y,s,face,moving,hurtAge,lvlAge,atkAge,mx,my){
  /* 大珊瑚领带：剪影识别点 */
  const tieSwing=Math.sin(AT*(moving?12.5:3))*.3-atk*.5;
  ctx.save();ctx.translate(0,-92);ctx.rotate(tieSwing);
- poly([[-7,0],[7,0],[5,40],[0,48],[-5,40]],csk.tie,4);circ(0,1,6.4,csk.tie,3.6);
+ poly([[-7,0],[7,0],[5,40],[0,48],[-5,40]],ch.tie,4);circ(0,1,6.4,ch.tie,3.6);
  line(0,8,0,38,"rgba(255,255,255,.45)",3);ctx.restore();
  /* 工牌挂绳 */
  const badgeSwing=Math.sin(AT*(moving?12.5:3)+.7)*.26;
@@ -1175,6 +1266,15 @@ function drawWorker(x,y,s,face,moving,hurtAge,lvlAge,atkAge,mx,my){
  else{ctx.beginPath();ctx.moveTo(-7,hy+20);ctx.quadraticCurveTo(0,hy+17,8,hy+20);
   ctx.strokeStyle=INK;ctx.lineWidth=4;ctx.lineCap="round";ctx.stroke()}
  ctx.globalAlpha=.5;ell(-23.5,hy+13,7.5,4.6,PNK,0);ell(23.5,hy+13,7.5,4.6,PNK,0);ctx.globalAlpha=1;
+ /* 角色性格配件：卷王头带/i人耳机兜帽/暴躁红发怒眉/养生绿叶/老油条工牌咖啡已在本体 */
+ if(ch.style==="headband"){pathRR(-31,hy-24,62,13,6);fs(ch.accent,4);circ(0,hy-17.5,5,"#fff",3)}
+ else if(ch.style==="hood"){ctx.beginPath();ctx.arc(0,hy+2,40,Math.PI*.95,Math.PI*2.05);ctx.lineWidth=13;ctx.strokeStyle=ch.vestD;ctx.stroke();
+  ell(-35,hy+4,9,14,ch.accent,4);ell(35,hy+4,9,14,ch.accent,4)}
+ else if(ch.style==="spiky"){for(let i=-2;i<=2;i++)poly([[i*13-7,hy-30],[i*13+2,hy-52-Math.abs(i)*-4],[i*13+9,hy-29]],ch.hair,3.6);
+  line(-21,hy-16,-6,hy-10,INK,5.4);line(21,hy-16,6,hy-10,INK,5.4)}
+ else if(ch.style==="leaf"){ctx.save();ctx.translate(24,hy-34);ctx.rotate(.6);
+  ell(0,0,13,7,"#43c184",3.6);line(-11,0,11,0,"#1e7a52",3);ctx.restore();
+  pathRR(-31,hy-22,62,10,5);fs("#a7e8c5",3.6)}
  if(hurt){ctx.save();ctx.translate(36,hy-18);ctx.rotate(.5);
   poly([[0,-10],[7,5],[0,10],[-7,5]],"#7fd4f7",3.4);ctx.restore()}
  if(hurtAge!==undefined&&hurtAge<.3){ctx.globalAlpha=.38*(1-hurtAge/.3);circ(0,-78,68,CORAL,0);ctx.globalAlpha=1}
@@ -1666,6 +1766,9 @@ function drawParts(X,Y){for(const p of G.parts){const x=X(p.x),y=Y(p.y);
    ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+Math.cos(ba)*26,by+Math.sin(ba)*26);
    ctx.strokeStyle=YEL;ctx.lineWidth=3.2;ctx.stroke()}
   circ(x2,y2,8,YEL,3);circ(x,y,6,TEAL,3);ctx.restore()}
+ else if(p.kind==="dust"){const pr=1-p.t/(p.t0||.3);
+  ctx.save();ctx.globalAlpha=.20*Math.sin(Math.min(1,pr)*Math.PI);
+  ell(x,y,p.r*(0.7+pr*.8),p.r*.34*(0.7+pr*.5),"#d9c084",0);ctx.restore()}
  else if(p.kind==="shard"){ctx.save();ctx.translate(x,y);ctx.rotate(p.rot||0);
   ctx.globalAlpha=Math.min(1,p.t*3);poly([[0,-p.r],[p.r*.62,p.r*.7],[-p.r*.62,p.r*.7]],p.c,2.4);
   line(0,-p.r*.5,0,p.r*.45,"rgba(255,255,255,.85)",2.2);ctx.restore();ctx.globalAlpha=1}
@@ -1739,7 +1842,7 @@ function drawZones(camX,camY){
    ctx.fillStyle=INK;ctx.font="900 19px sans-serif";ctx.fillText("装开会中…",x+z.w/2,y+84)}
   else{pathRR(x+52,y+50,z.w-104,56,12);fs("#8a5a33",4);drawCup(x+z.w/2,y+78,1.1,.1);
    star(x+78,y+66,11,YEL,AT*2);star(x+z.w-78,y+66,11,YEL,-AT*2)}
-  if(active){const pr=Math.max(0,G.zoneT/P0.rootDur);
+  if(active){const pr=Math.max(0,G.zoneT/(G.rootDur||P0.rootDur));
    ctx.beginPath();ctx.arc(360,640,86,-Math.PI/2,-Math.PI/2+pr*Math.PI*2);
    ctx.strokeStyle=CORAL;ctx.lineWidth=11;ctx.lineCap="round";ctx.stroke();
    ctx.fillStyle=INK;ctx.font="900 30px sans-serif";ctx.fillText(G.zoneT.toFixed(1),360,548)}}}
@@ -1958,7 +2061,7 @@ addEventListener("keydown",e=>{if(G)G.keys[e.key.toLowerCase()]=true;
   const b=document.querySelectorAll(".choice")[+e.key-1];if(b)b.click()}});
 addEventListener("keyup",e=>{if(G)G.keys[e.key.toLowerCase()]=false});
 renderLobby();requestAnimationFrame(loop);
-window.__officeTest={get G(){return G},set G(v){G=v},get save(){return save},P0,bossVuln,OBSTACLES,ZONES,LEVELS,CHAR_SKINS,WEAPON_SKINS,applyMode,
+window.__officeTest={get G(){return G},set G(v){G=v},get save(){return save},P0,bossVuln,OBSTACLES,ZONES,LEVELS,CHAR_SKINS,WEAPON_SKINS,CHARACTERS,charUnlocked,charDmgMul,charHealMul,charFreezeRadius,healPlayer,applyMode,
  resolveObstacles,losClear,segRectT,spawnGhost,newGame,update,draw,fireWeapons,stats,renderLobby,endGame,showChoices,drawChoices,spawnBoss,hit};
 }
 
