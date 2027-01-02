@@ -257,7 +257,7 @@ body:not(.inGame) #sndBtn{right:12px;top:12px;width:38px;height:38px;font-size:1
 .wallet{gap:8px;flex-wrap:nowrap}
 .wallet span{font-size:13px;padding:4px 13px;white-space:nowrap}
 .stage{flex:1;min-height:64px}
-.lobbySheet{height:min(45cqh,348px);padding:12px 14px 14px;border-radius:24px;text-align:left}
+.lobbySheet{height:min(50cqh,416px);padding:12px 14px 14px;border-radius:24px;text-align:left}
 .tabs{gap:4px;padding:4px;border-width:3px}
 .tabBtn{font-size:15px;padding:0;height:42px;white-space:nowrap;line-height:42px;letter-spacing:1px}
 .tabPage{padding-top:10px;text-align:left}
@@ -291,7 +291,7 @@ body:not(.inGame) #sndBtn{right:12px;top:12px;width:38px;height:38px;font-size:1
 .lobbyTop h1{font-size:37px}
 .lobbyTop .sub{font-size:13px;margin:4px 0 7px}
 .wallet span{font-size:12.5px;padding:3px 12px}
-.lobbySheet{height:min(43cqh,332px)}
+.lobbySheet{height:min(50cqh,416px)}
 .tabs{border-radius:18px}
 .tabBtn{border-radius:13px;height:40px;line-height:40px}
 .charCard{display:grid;grid-template-columns:56px 1fr auto;align-items:center}
@@ -729,6 +729,16 @@ body:not(.day) .sheetHead{border-bottom-color:rgba(255,224,102,.2)}
 @media (prefers-reduced-motion:reduce){.bigStart::after{animation:none}.bigStart{animation:none}}
 
 
+/* v26 晋升线/职级/碎片 */
+#companies{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:8px}
+.companyCard{padding:7px 4px;border-radius:14px;text-align:center;font-weight:900;font-size:14px;line-height:1.25}
+.companyCard small{display:block;font-size:10.5px;line-height:1.35;margin-top:2px;font-weight:700}
+.companyCard.sel{outline:3px solid #ff5d47;outline-offset:1px}
+.companyCard.lock{opacity:.55;filter:grayscale(.6)}
+#rankBar{margin:0 0 8px;padding:7px 11px;font-size:14px;border-radius:16px;background:linear-gradient(180deg,#fff8d8,#ffeeb0);border:2px solid rgba(160,115,0,.7);font-weight:900;text-align:left}
+#rankBar .track{height:10px;border-radius:99px;background:rgba(23,63,58,.18);overflow:hidden;margin-top:6px}
+#rankBar .track i{display:block;height:100%;background:linear-gradient(90deg,#2ec4b6,#ffd23f,#ff5d47);border-radius:99px}
+#rankBar small{display:block;font-weight:700;font-size:12px;margin-top:4px}
 /* v25.1 自检修正 */
 .btn.bigStart{background:linear-gradient(180deg,#ffa188,#ff5d47 52%,#ec422c);color:#fffaf0}
 .btn.bigStart small{color:#ffe9c9}
@@ -794,7 +804,8 @@ body:not(.day) .sheetHead{border-bottom-color:rgba(255,224,102,.2)}
    <div id="chars"></div>
   </section>
   <section class="tabPage" data-page="levels">
-   <div class="sheetHead"><b>选一章开摸</b><span>通关解锁下一章 · 三星评级</span></div>
+   <div class="sheetHead"><b>跳槽选公司 · 选一章开摸</b><span>同档横跳免费 · 通关解锁</span></div>
+   <div id="rankBar"></div><div id="companies"></div>
    <div id="levels"></div>
   </section>
   <section class="tabPage hidden" data-page="skills">
@@ -807,7 +818,7 @@ body:not(.day) .sheetHead{border-bottom-color:rgba(255,224,102,.2)}
    <p class="small pageHint">进化树：局内武器升到 Lv.5 + 对应被动 Lv.2 触发进化；锻造等级局外永久生效。</p>
   </section>
   <section class="tabPage hidden" data-page="skins">
-   <div class="sheetHead"><b>皮肤衣柜</b><span>角色 / 武器皮肤槽 · 点卡片换装</span></div>
+   <div class="sheetHead"><b>皮肤衣柜</b><span>金币或皮肤碎片兑换 · 点卡片换装</span></div>
    <div id="skins"></div>
    <p class="small pageHint">后续皮肤上新预留位：限定皮肤、活动皮肤都会进这个衣柜。</p>
   </section>
@@ -845,7 +856,7 @@ body:not(.day) .sheetHead{border-bottom-color:rgba(255,224,102,.2)}
 
 <div id="ad" class="panel hidden" style="background:#111;color:#fff;z-index:9">
   <div style="font-size:34px;font-weight:900;border:4px solid #ffd23f;color:#ffd23f;border-radius:14px;padding:6px 22px">AD</div><h2>激励广告</h2>
-  <p class="small" style="color:#ccc">正式版接 TapTap 激励视频<br><span id="adCount">3</span> 秒后发放奖励…</p>
+  <p class="small" style="color:#ccc">试玩版模拟广告 · TapTap正式版为激励视频<br><span id="adCount">3</span> 秒后发放奖励…</p>
 </div>
 </div>
 <script>
@@ -905,7 +916,9 @@ const ENEMIES={
  finance:{name:"财务",icon:"🧾",hp:70,sp:50,dmg:10,r:23,xp:5,color:"#2d9cdb",behavior:"shield",chapter:3,line:"报销不通过"},
  ops:{name:"运维",icon:"🛠️",hp:48,sp:70,dmg:12,r:21,xp:4,color:"#5a6b7a",behavior:"teleport",chapter:3,line:"重启一下试试"},
  cleaner:{name:"保洁阿姨",icon:"🧹",hp:55,sp:56,dmg:6,r:22,xp:4,color:"#ff8fab",behavior:"heal",chapter:4,line:"脚抬一下"},
- client:{name:"甲方",icon:"💼",hp:85,sp:60,dmg:15,r:25,xp:6,color:"#173f3a",behavior:"steal",chapter:4,line:"五彩斑斓的黑"}};
+ client:{name:"甲方",icon:"💼",hp:85,sp:60,dmg:15,r:25,xp:6,color:"#173f3a",behavior:"steal",chapter:4,line:"五彩斑斓的黑"},
+ clientBoss:{name:"甲方爸爸",icon:"🎨",hp:260,sp:42,dmg:8,r:34,xp:14,color:"#f04a7d",behavior:"summonChange",chapter:99,line:"再改一版"},
+ partner:{name:"合伙人",icon:"🚀",hp:300,sp:48,dmg:16,r:34,xp:14,color:"#7b61c9",behavior:"summon",chapter:99,line:"先跑个MVP"}};
 const META={hp:{name:"抗压",desc:"生命+8/级"},dmg:{name:"提神",desc:"伤害+3%/级"},
  speed:{name:"脚程",desc:"移速+2%/级"},xp:{name:"经验",desc:"经验+4%/级"},coin:{name:"奖金",desc:"金币+6%/级"},
  zone:{name:"摸鱼圣地",desc:"区域效果+6%/级"},skill:{name:"技能冷却",desc:"主动技能冷却-4%/级"}};
@@ -918,18 +931,26 @@ const LEVELS=[ /* v18 难度曲线上调：怪血/刷怪/怪速/怪伤随章陡�
  {name:"年终述职",sub:"离职幻想 vs 年终奖",waves:14,hp:2.9,rate:1.62,spMul:1.28,dmgMul:1.72,boss:"大老板",bossKind:"ceo",bossHp:5.0,elite:true},
  {name:"深夜加班",sub:"隐藏副本 · 凌晨三点的办公室",waves:10,hp:2.25,rate:1.34,spMul:1.14,dmgMul:1.38,boss:"创始人",bossKind:"founder",bossHp:3.6,night:true,mail:.1,elite:true}];
 const NIGHT_IDX=6;
+/* v26 晋升线P0：公司配置化（加公司只加一条配置+机制开关），初级3家同档横跳免费 */
+const COMPANIES={
+ moyu:{name:"摸鱼科技",icon:"🐟",tier:1,tag:"格子间 · 老板亲自巡视",mech:"教学档，无额外机制",mechShort:"教学档",bossName:null,accent:"#2ec4b6"},
+ startup:{name:"画饼资本",icon:"🚀",tier:1,tag:"创业公司 · 车库办公室",mech:"融资轮次：每3波随机全场增益或怪加速",mechShort:"融资轮次·赌运气",bossName:"合伙人",accent:"#7b61c9"},
+ ad:{name:"改稿传媒",icon:"🎨",tier:1,tag:"广告公司 · 灵感墙",mech:"改稿循环：需求变更翻倍，击杀双倍文件",mechShort:"改稿循环·双倍文件",bossName:"甲方爸爸",accent:"#f04a7d"}};
+/* v26 职级：实习生→总监，经验只涨不掉，职级给永久小加成 */
+const RANKS=[{name:"实习生",need:0,bonus:"无加成，先活下来"},{name:"正式员工",need:300,bonus:"伤害+3%"},{name:"组长",need:900,bonus:"伤害+6% · 生命+10"},{name:"经理",need:2000,bonus:"伤害+9% · 生命+20 · 金币+5%"},{name:"总监",need:4000,bonus:"伤害+12% · 生命+30 · 金币+10%"}];
+const rankOf=xp=>{let i=0;RANKS.forEach((r,j)=>{if((xp||0)>=r.need)i=j});return i};
 const WEAPON_EVO_INFO={coffee:"Lv.5+奶茶续命Lv.2 → 冰美式续命风暴",keyboard:"Lv.5+摸鱼手速Lv.2 → Ctrl+C/V风暴",
  stapler:"进化筹备中 · 先锻造拉满",printer:"进化筹备中 · 先锻造拉满",wifi:"进化筹备中 · 先锻造拉满",
  plant:"进化筹备中 · 先锻造拉满",projector:"进化筹备中 · 先锻造拉满",robot:"进化筹备中 · 先锻造拉满"};
 const CHAR_SKINS={
  default:{name:"牛马原皮",icon:"👔",desc:"青绿马甲+珊瑚领带",unlock:"默认拥有",vest:"#0e8f83",vestD:"#0a6e64",tie:"#ff5d47",hair:"#26222e",sw:["#0e8f83","#ff5d47","#26222e"]},
  nightowl:{name:"夜班卫衣",icon:"🌙",desc:"深蓝卫衣+月亮领带，深夜加班专属",unlock:"通关隐藏副本解锁",vest:"#26365e",vestD:"#141f3d",tie:"#ffd23f",hair:"#10131f",sw:["#26365e","#ffd23f","#10131f"]},
- summer:{name:"夏日海岛",icon:"🏖️",desc:"花衬衫去班味，500金币",unlock:"500金币解锁",cost:500,vest:"#ff8fab",vestD:"#e85d8a",tie:"#2ec4b6",hair:"#5b3a22",sw:["#ff8fab","#2ec4b6","#5b3a22"]},
- ceo:{name:"老板同款",icon:"💼",desc:"限定皮肤 · 敬请期待",unlock:"后续活动上新",soon:true,vest:"#22304a",vestD:"#141c2e",tie:"#ffd23f",hair:"#3a3a42",sw:["#22304a","#ffd23f","#3a3a42"]}};
+ summer:{name:"夏日海岛",icon:"🏖️",desc:"花衬衫去班味，500金币",unlock:"500金币解锁",cost:500,fragCost:30,vest:"#ff8fab",vestD:"#e85d8a",tie:"#2ec4b6",hair:"#5b3a22",sw:["#ff8fab","#2ec4b6","#5b3a22"]},
+ ceo:{name:"老板同款",icon:"💼",desc:"限定皮肤 · 敬请期待",unlock:"后续活动上新",soon:true,fragCost:60,vest:"#22304a",vestD:"#141c2e",tie:"#ffd23f",hair:"#3a3a42",sw:["#22304a","#ffd23f","#3a3a42"]}};
 const WEAPON_SKINS={
  default:{name:"武器原皮",icon:"⌨️",desc:"键帽/弹道原色",unlock:"默认拥有",accent:"#ffd23f",sw:["#ffd23f","#fffdf4","#2ec4b6"]},
- neon:{name:"霓虹夜班",icon:"🌆",desc:"键帽霓虹粉青，300金币",unlock:"300金币解锁",cost:300,accent:"#ff5d8f",sw:["#ff5d8f","#3fe0c8","#7b61c9"]},
- gold:{name:"土豪金",icon:"👑",desc:"限定皮肤 · 敬请期待",unlock:"后续活动上新",soon:true,accent:"#f5b921",sw:["#f5b921","#ffe066","#b8860b"]}};
+ neon:{name:"霓虹夜班",icon:"🌆",desc:"键帽霓虹粉青，300金币",unlock:"300金币解锁",cost:300,fragCost:20,accent:"#ff5d8f",sw:["#ff5d8f","#3fe0c8","#7b61c9"]},
+ gold:{name:"土豪金",icon:"👑",desc:"限定皮肤 · 敬请期待",unlock:"后续活动上新",soon:true,fragCost:60,accent:"#f5b921",sw:["#f5b921","#ffe066","#b8860b"]}};
 const SKILLS={
  burst:{name:"奶茶续命爆发",icon:"☕",desc:"5秒伤害攻速翻倍",cd:28},
  mute:{name:"已读不回",icon:"🔇",desc:"全场冻结3秒",cd:34},
@@ -972,7 +993,7 @@ const ZONES=[
  {id:"bossroom",name:"老板办公室·画饼区",icon:"👔",x:1104,y:1748,w:300,h:150,color:"#ffd23f",dur:5,cd:35,desc:"伤害翻倍 经验金币翻倍 怪加速"}];
 const MEMES={quotes:["新的一天开始了，牛马继续努力","工资到账的提示音，是每月最想听的情话","辞职的念头天天打卡，余额让我冷静","周一火葬场，周五卡点下班","不是想躺平，是平它不要我","班味太重，急需去班味","改了八版，最后用回第一版","每天叫醒我的不是梦想，是房贷"],
  lines:{kpi:["KPI还差多少？","数据呢？","复盘一下"],meeting:["拉个会吧","对齐一下","同步一下"],change:["再调整调整","感觉不对","用回第一版"],printer:["卡纸了！","周报还没打","墨盒没了"],mail:["在吗？","收到请回复","99+未读"],boss:["格局打开","年轻人多锻炼","明年给你升职","这都是福报"],
-  slacker:["一起摸鱼啊","别卷了"],intern:["哥，教教我","我来学一下"],grinderMate:["我先交了！","通宵干完"],hr:["聊聊你的规划","绩效面谈"],pm:["需求再改一版","这个很简单"],tester:["提个Bug！","复现不了？"],finance:["报销不通过","发票呢"],ops:["重启一下试试","删库跑路？"],cleaner:["脚抬一下","刚拖的地"],client:["五彩斑斓的黑"," logo放大"]},
+  slacker:["一起摸鱼啊","别卷了"],intern:["哥，教教我","我来学一下"],grinderMate:["我先交了！","通宵干完"],hr:["聊聊你的规划","绩效面谈"],pm:["需求再改一版","这个很简单"],tester:["提个Bug！","复现不了？"],finance:["报销不通过","发票呢"],ops:["重启一下试试","删库跑路？"],cleaner:["脚抬一下","刚拖的地"],client:["五彩斑斓的黑"," logo放大"],clientBoss:["再改一版","感觉不对","logo再大点"],partner:["先跑个MVP","融资到账了","格局打开"]},
  events:[
   {name:"奶茶续命",sub:"全糖去冰，回血+12",heal:12},
   {name:"老板画饼",sub:"饼先收下，奖金+18（别真吃）",coins:18},
@@ -1198,7 +1219,7 @@ function simulateMany(n,strategy,lvIdx,charId,profile){let wins=0,waves=0,first=
   avgFirstLevelSec:+(first/n).toFixed(1),avgEvolutions:+(evos/n).toFixed(2),avgTimeSec:Math.round(times/n),
   avgWeapons:+(wc/n).toFixed(2),avgSpecTaken:+(st/n).toFixed(2),avgSpecShown:+(ss/n).toFixed(2),
   avgSynergies:+(sy/n).toFixed(2),synergyRunRate:+(synRuns/n).toFixed(3),evoRunRate:+(evoRuns/n).toFixed(3),specShare:+(specShare/n).toFixed(3),fullSpecScreens:fullSpec}}
-if(typeof module!=="undefined")module.exports={CFG,P0,bossVuln,WEAPONS,PASSIVES,EVOS,LEVELS,ZONES,SKILLS,CHAR_SKINS,WEAPON_SKINS,CHARACTERS,charSpeedMul,charXpMul,charRootMul,charZoneMul,charHealMul,charShieldMul,charKnockMul,charFreezeRadius,charDmgMul,CHAR_CARDS,CHAR_AFFINITY,charAffinityMul,WEAPON_CARDS,WEAPON_BRANCHES,CHAR_AWAKEN,newPoolState,SYNERGIES,activeSynergies,buildChoicePool,drawChoicePicks,WEAPON_SLOT_MAX,CHAR_WEAPON,ENEMIES,NIGHT_IDX,waveCfg,simulateRun,simulateMany};
+if(typeof module!=="undefined")module.exports={CFG,P0,bossVuln,WEAPONS,PASSIVES,EVOS,LEVELS,ZONES,SKILLS,CHAR_SKINS,WEAPON_SKINS,CHARACTERS,charSpeedMul,charXpMul,charRootMul,charZoneMul,charHealMul,charShieldMul,charKnockMul,charFreezeRadius,charDmgMul,CHAR_CARDS,CHAR_AFFINITY,charAffinityMul,WEAPON_CARDS,WEAPON_BRANCHES,CHAR_AWAKEN,newPoolState,SYNERGIES,activeSynergies,buildChoicePool,drawChoicePicks,WEAPON_SLOT_MAX,CHAR_WEAPON,ENEMIES,NIGHT_IDX,waveCfg,simulateRun,simulateMany,COMPANIES,RANKS,rankOf};
 
 /* ===== 游戏本体 ===== */
 if(typeof document!=="undefined"){
@@ -1211,6 +1232,8 @@ save.skill=save.skill||"burst";
 if(!save.mode||(!save.modeChosen&&save.unlocked<=1&&!Object.keys(save.stars).length))save.mode="day";
 save.weaponLv=save.weaponLv||{};save.skins=save.skins||{char:"default",weapon:"default",owned:{}};
 save.skins.owned=save.skins.owned||{};
+save.company=COMPANIES[save.company]?save.company:"moyu";
+save.rankXp=save.rankXp||0;save.resumeFrag=save.resumeFrag||0;save.companyCleared=save.companyCleared||{};
 save.char=CHARACTERS[save.char]?save.char:"veteran";save.charsOwned=save.charsOwned||{};
 const charUnlocked=id=>{const c=CHARACTERS[id];if(!c)return false;
  if(c.cost)return !!save.charsOwned[id];
@@ -1219,6 +1242,11 @@ const charUnlocked=id=>{const c=CHARACTERS[id];if(!c)return false;
 if(!charUnlocked(save.char))save.char="veteran";
 const curChar=()=>G&&G.char?G.char:save.char;
 const persist=()=>localStorage.setItem("officeRogue",JSON.stringify(save));
+const companyUnlocked=id=>id==="moyu"||Object.keys(save.stars).length>0||save.unlocked>1||Object.keys(save.companyCleared||{}).length>0;
+const curCompany=()=>COMPANIES[G&&G.company?G.company:save.company]||COMPANIES.moyu;
+function gainRankXp(n,why){const before=rankOf(save.rankXp);save.rankXp=(save.rankXp||0)+n;const after=rankOf(save.rankXp);
+ if(after>before){toast("🎉 升职啦！"+RANKS[before].name+" → "+RANKS[after].name+"（"+RANKS[after].bonus+"）");sfx("evo")}
+ return after>before}
 let G=null,last=0,shake=0,AT=0;
 /* ===== v4 合成音效（WebAudio，零素材） ===== */
 let AC=null,sndOn=save.snd!==false,musicOn=save.music!==false;const sfxLast={};
@@ -1427,8 +1455,15 @@ function charPortrait(c){
 function renderLobby(){const mq=$("memeQuote");if(mq)mq.textContent="💬 "+MEMES.quotes[new Date().getDate()%MEMES.quotes.length];$("coins").textContent=`🪙 金币 ${save.coins}`;
  $("stars").textContent=`★ ${Object.values(save.stars).reduce((a,b)=>a+b,0)}/${LEVELS.length*3} · 已解锁 ${save.unlocked} 章`;
  const CL=LEVELS[save.level],CS=SKILLS[save.skill];
- $("startSub").textContent=(save.level===NIGHT_IDX?"隐藏副本 "+CL.name:`第${save.level+1}章 ${CL.name}`)+` · ${CHARACTERS[save.char].name} · ${save.mode==="day"&&save.level!==NIGHT_IDX?"白天":"夜班 奖励+25%"}`;
+ $("startSub").textContent=COMPANIES[save.company].icon+" "+COMPANIES[save.company].name+" · "+(save.level===NIGHT_IDX?"隐藏副本 "+CL.name:`第${save.level+1}章 ${CL.name}`)+` · ${CHARACTERS[save.char].name} · ${save.mode==="day"&&save.level!==NIGHT_IDX?"白天":"夜班 奖励+25%"}`;
  setTab(lobbyTab);
+ {const ri=rankOf(save.rankXp),nx=RANKS[ri+1];
+  $("rankBar").innerHTML=`🪪 职级：${RANKS[ri].name} · 经验 ${save.rankXp}${nx?" / "+nx.need+" 升"+nx.name:"（满级）"} · 📄 简历碎片 ${save.resumeFrag||0}<div class="track"><i style="width:${nx?Math.min(100,(save.rankXp-RANKS[ri].need)/(nx.need-RANKS[ri].need)*100):100}%"></i></div><small>加成：${RANKS[ri].bonus} · 通关+100 Boss+30 击退50个+10经验</small>`;
+  $("companies").innerHTML=Object.entries(COMPANIES).map(([id,c])=>{const un=companyUnlocked(id),sel=save.company===id;
+   return `<button class="companyCard ${sel?"sel":""} ${un?"":"lock"}" data-company="${id}" style="border:2px solid ${c.accent}">${c.icon} ${c.name}<small>${un?c.mechShort+(save.companyCleared[id]?" ✅":""):"🔒 通关一章解锁"}</small></button>`}).join("");
+  document.querySelectorAll("[data-company]").forEach(b=>b.onclick=()=>{const id=b.dataset.company;
+   if(!companyUnlocked(id))return toast("先通关任意一章，就能跳槽换公司啦");
+   save.company=id;persist();renderLobby();toast("跳槽到 "+COMPANIES[id].icon+" "+COMPANIES[id].name+" · "+COMPANIES[id].mech)});}
  $("chars").innerHTML=Object.entries(CHARACTERS).map(([id,c])=>{const un=charUnlocked(id),sel=save.char===id;
   return `<button class="charCard ${sel?"sel":""} ${un?"":"lock"}" data-char="${id}">
    <span class="portrait">${charPortrait(c)}</span>
@@ -1475,15 +1510,16 @@ function renderLobby(){const mq=$("memeQuote");if(mq)mq.textContent="💬 "+MEME
  const skinCard=(kind,id,sk)=>{const owned=id==="default"||save.skins.owned[kind+":"+id];
   const sel=save.skins[kind]===id;
   return `<button class="skinCard ${sel?"sel":""} ${owned?"":"lock"}" data-skin="${kind}:${id}">
-   <span class="skIc">${sk.icon}</span><span class="skTx">${sk.name}<small>${sk.desc} · ${owned?(sel?"使用中":"已拥有，点我换上"):sk.unlock}</small></span>
+   <span class="skIc">${sk.icon}</span><span class="skTx">${sk.name}<small>${sk.desc} · ${owned?(sel?"使用中":"已拥有，点我换上"):sk.unlock+(sk.fragCost?" · 或 "+sk.fragCost+"皮肤碎片兑换（现有"+(save.skinFrag||0)+"）":"")}</small></span>
    <span class="swatches">${sk.sw.map(c=>`<i style="background:${c}"></i>`).join("")}</span></button>`};
  $("skins").innerHTML=Object.entries(CHAR_SKINS).map(([id,sk])=>skinCard("char",id,sk)).join("")
   +Object.entries(WEAPON_SKINS).map(([id,sk])=>skinCard("weapon",id,sk)).join("");
  document.querySelectorAll("[data-skin]").forEach(b=>b.onclick=()=>{const[kind,id]=b.dataset.skin.split(":");
   const sk=(kind==="char"?CHAR_SKINS:WEAPON_SKINS)[id];
   if(id!=="default"&&!save.skins.owned[kind+":"+id]){
-   if(sk.soon)return toast("限定皮肤敬请期待");
-   if(sk.cost){if(save.coins<sk.cost)return toast("金币不够啦");
+   if(sk.fragCost&&(save.skinFrag||0)>=sk.fragCost){save.skinFrag-=sk.fragCost;save.skins.owned[kind+":"+id]=true;toast("🧩 碎片兑换成功："+sk.name+"（剩"+save.skinFrag+"碎片）")}
+   else if(sk.soon)return toast("限定皮肤可用"+sk.fragCost+"皮肤碎片兑换，现有"+(save.skinFrag||0)+"碎片（兑换码/活动获取）");
+   else if(sk.cost){if(save.coins<sk.cost)return toast("金币不够啦，也可用"+sk.fragCost+"皮肤碎片兑换（现有"+(save.skinFrag||0)+"）");
     save.coins-=sk.cost;save.skins.owned[kind+":"+id]=true}
    else return toast(sk.unlock)}
   save.skins[kind]=id;persist();renderLobby();toast("换上："+sk.name)});
@@ -1495,15 +1531,16 @@ function renderLobby(){const mq=$("memeQuote");if(mq)mq.textContent="💬 "+MEME
  document.querySelectorAll("[data-meta]").forEach(b=>b.onclick=()=>{const k=b.dataset.meta,lv=save.meta[k]||0,cost=40*(lv+1)*(lv+1);
   if(lv<10&&save.coins>=cost){save.coins-=cost;save.meta[k]=lv+1;persist();renderLobby()}else toast("金币不够啦")})}
 function newGame(){const m=save.meta,L=LEVELS[save.level];
- G={t:0,level:save.level,night:save.level===NIGHT_IDX||save.mode==="night",dungeon:save.level===NIGHT_IDX,wave:1,waveT:0,spawnT:0,eliteDone:false /* spawnT=0但刷怪被t>=3门控，3秒一到首刷 */,over:false,paused:false,revived:false,char:save.char,refreshFree:1,refreshAd:3,refreshTier:0,branches:{},pool:newPoolState(),zonesFx:[],pendingFx:[],overShield:0,awakenCd:0,badgeStacks:0,badgeShotN:0,robotPatrol:null,robotRamT:0,thermosT:0,stillZoneT:0,invisible:false,doubled:false,settled:false,
+ G={t:0,company:save.company,level:save.level,night:save.level===NIGHT_IDX||save.mode==="night",dungeon:save.level===NIGHT_IDX,wave:1,waveT:0,spawnT:0,eliteDone:false /* spawnT=0但刷怪被t>=3门控，3秒一到首刷 */,over:false,paused:false,revived:false,char:save.char,refreshFree:1,refreshAd:3,refreshTier:0,branches:{},pool:newPoolState(),zonesFx:[],pendingFx:[],overShield:0,awakenCd:0,badgeStacks:0,badgeShotN:0,robotPatrol:null,robotRamT:0,thermosT:0,stillZoneT:0,invisible:false,doubled:false,settled:false,
   px:720,py:1120,spawnX:720,spawnY:1120,vx:0,vy:0,hp:CFG.player.hp+(m.hp||0)*8+(save.char==="wellness"?35:0),lv:1,xp:0,kills:0,files:0,coins:0,
   weapons:{[save.startWeapon==="char"?CHAR_WEAPON[save.char]:"coffee"]:1},weaponCards:{},coreWeapon:save.startWeapon==="char"?CHAR_WEAPON[save.char]:null,weaponSlots:4+(save.slotUnlock||0),synergies:[],eventT:32,eventMul:1,eventMulT:0,blackoutT:0,evos:{},evoWait:{},passives:{},timers:{},enemies:[],shots:[],gems:[],parts:[],nums:[],drops:[],combo:0,comboT:0,banner:null,joy:null,keys:{},
   charCard:0,charDmg:0,charSayT:0,charSayTxt:"",charSayCd:0,zone:null,zoneT:0,zoneCd:{},zoneWarn:null,zoneWarnT:0,rootCd:0,memeT:38,skillCd:0,burstT:0,freezeT:0,shieldT:0,robotA:0,robot:null,robotPos:null,blockedToast:false};
- G.maxHp=G.hp;G.dmgMul=1+(m.dmg||0)*.03;G.speedMul=1+(m.speed||0)*.02;G.xpMul=1+(m.xp||0)*.04;
+ {const ri=rankOf(save.rankXp);G.hp+=ri*10;G.rankIdx=ri}
+ G.maxHp=G.hp;G.dmgMul=(1+(m.dmg||0)*.03)*(1+rankOf(save.rankXp)*.03);G.speedMul=1+(m.speed||0)*.02;G.xpMul=1+(m.xp||0)*.04;
  pauseOpen=false;bgmPaused=false;$("settings").classList.add("hidden");document.body.classList.add("inGame");setBgmMode("battle");applyAudioSettings();
  $("lobby").classList.add("hidden");$("over").classList.add("hidden");$("hud").classList.remove("hidden");
  $("skillBtn").classList.remove("hidden");$("skillBtn").textContent=SKILLS[save.skill].icon;
- banner(G.dungeon?"🌙 深夜加班 · 隐藏副本":"第"+(save.level+1)+"章 · "+L.name,
+ banner(G.dungeon?"🌙 深夜加班 · 隐藏副本":curCompany().icon+" "+curCompany().name+" · 第"+(save.level+1)+"章 "+L.name,
   G.night?"🌙 夜班：敌血+10% 伤+5% 速+5% · 奖励+25%":L.sub+" · 拖动走位，家具挡怪挡弹");sfx("meeting");
  if(save.level===0&&(!save.tutorialDone||save.tutorialReplay)){G.tut={step:0,t:0,moved:0};tutShow()}
  else{$("tutorial").classList.add("hidden");$("tutSkip").classList.add("hidden")}
@@ -1652,7 +1689,11 @@ function obstacleHitFX(o,x,y,kind){o.hitAt=AT;o.hitX=x;o.hitY=y;sfx("hit");shake
    pushPart({kind:"spark",x,y,vx:Math.cos(a)*rnd(150,330),vy:Math.sin(a)*rnd(150,330),t:.18,r:15,rot:a,c:"#ffd23f",g:0})}
   pushPart({kind:"staple",x,y,vx:rnd(-90,90),vy:rnd(-240,-150),t:.5,r:10,rot:rnd(0,6),c:"#d7dee6",g:680})}}
 function spawn(){if(G.enemies.length>=CFG.enemyCap)return;const c=waveCfg(G.wave,G.level);
- let r=Math.random(),type="kpi";for(const[t,p]of c.mix){if(r<p){type=t;break}r-=p}
+ let mix=c.mix;
+ if(G.company==="ad")mix=mix.map(([t,p])=>[t,t==="change"?p*2:p*.85]); /* 改稿循环：需求变更翻倍 */
+ if(G.company==="startup"&&G.wave>=3)mix=[...mix.map(([t,p])=>[t,p*.92]),["partner",.08]];
+ if(G.company==="ad"&&G.wave>=3)mix=[...mix.map(([t,p])=>[t,p*.92]),["clientBoss",.08]];
+ let r=Math.random()*mix.reduce((a,x)=>a+x[1],0),type="kpi";for(const[t,p]of mix){if(r<p){type=t;break}r-=p}
  const a=rnd(0,Math.PI*2),d=560,e=ENEMIES[type];
  const nh=G.night?P0.nightHp:1;
  const ne={type,x:G.px+Math.cos(a)*d,y:G.py+Math.sin(a)*d,hp:e.hp*c.hpMul*nh,maxHp:e.hp*c.hpMul*nh,
@@ -1672,7 +1713,7 @@ function spawnBoss(){const e=ENEMIES.boss,L=LEVELS[G.level];
  if(!found){bx=Math.max(70,Math.min(1370,bx));by=Math.max(70,Math.min(2170,by))}
  const b={type:"boss",x:bx,y:by,hp:bhp,maxHp:bhp,sp:e.sp*(G.night?P0.nightSp:1),r:e.r,flash:0,slow:0,kx:0,ky:0,wob:0,bossT:0,fatigue:0,sayOff:rnd(0,5),saySeed:(Math.random()*9)|0};
  resolveObstacles(b,collR(b));G.enemies.push(b);
- setBgmMode("boss");banner("👔 "+L.boss+"来了！",MEMES.lines.boss[Math.floor(Math.random()*MEMES.lines.boss.length)]+" · 上级压力拉满，别被抓到摸鱼");sfx("boss")}
+ setBgmMode("boss");banner("👔 "+(curCompany().bossName||L.boss)+"来了！",MEMES.lines.boss[Math.floor(Math.random()*MEMES.lines.boss.length)]+" · 上级压力拉满，别被抓到摸鱼");sfx("boss")}
 function pushPart(o){if(G.parts.length>340)G.parts.splice(0,G.parts.length-340);G.parts.push(o)}
 function spawnHitFX(e,kind,crit){
  const x=e.x,y=e.y-34;
@@ -1727,7 +1768,11 @@ function hurt(e,dmg,crit,kind){
     banner("会议结束！","回血 +20 · 奖金 +25");sfx("drop");
     for(let i=0;i<16;i++){const a=i/16*6.28;pushPart({kind:"star",x:G.px,y:G.py-70,
      vx:Math.cos(a)*rnd(150,330),vy:Math.sin(a)*rnd(150,330)-120,t:rnd(.5,.9),r:rnd(8,13),rot:rnd(0,6),c:i%2?"#ffd23f":"#2ec4b6",g:520})}}}
-  const xp=ENEMIES[e.type].xp*(e.elite?8:1);if(e.elite){G.coins+=40;toast("👑 精英击退！金币+40")}
+  let xp=ENEMIES[e.type].xp*(e.elite?8:1);
+  if(G.company==="ad"&&e.type==="change"){xp*=2;G.coins+=2} /* 改稿循环双倍文件 */
+  if(e.elite){G.coins+=40;save.resumeFrag=(save.resumeFrag||0)+1;toast("👑 精英击退！金币+40 · 简历碎片+1")}
+  if(e.type==="boss")save.resumeFrag=(save.resumeFrag||0)+3;
+  if(G.kills%50===0)gainRankXp(10,"kills");
   G.gems.push({x:e.x,y:e.y,xp,ph:Math.random()*6.28});G.coins+=e.type==="boss"?80:e.type==="printer"?15:1;
   const bc=ENEMIES[e.type].color,bn=e.type==="boss"||e.type==="printer"?26:12;
   for(let i=0;i<bn;i++){const a=Math.random()*6.28,v=rnd(90,330);
@@ -1945,19 +1990,46 @@ function applyChoice(o){
  $("levelup").classList.add("hidden");G.paused=false;
  if(G.xp>=CFG.xpNeed(G.lv))gainXp(0)}
 let adIv=null;
-function fakeAd(cb){const g=G;G.paused=true;$("ad").classList.remove("hidden");let n=3;$("adCount").textContent=n;
+/* v26 TapTap H5激励广告真接入：宿主注入window.tap，无需adUnitId/外部SDK；
+   只有onClose isEnded才发奖；非TapTap环境降级3秒模拟。骨架 taptap-ad-integration.js */
+let _rewardAd=null,_adPending=null;
+function initRewardAd(){
+ if(_rewardAd||!(window.tap&&tap.createRewardedVideoAd))return _rewardAd;
+ try{_rewardAd=tap.createRewardedVideoAd({})}catch(e){_rewardAd=null;return null}
+ _rewardAd.onLoad(()=>{});
+ _rewardAd.onError(err=>{console.log("ad error",Number(err&&(err.errCode??err.errno)),err&&err.errMsg);
+  if(_adPending){const p=_adPending;_adPending=null;p(false)}});
+ _rewardAd.onClose(res=>{if(_adPending){const p=_adPending;_adPending=null;p(!!(res&&res.isEnded))}});
+ return _rewardAd}
+function fakeAdSim(cb){const g=G;$("ad").classList.remove("hidden");let n=3;$("adCount").textContent=n;
  clearInterval(adIv);
  adIv=setInterval(()=>{n--;$("adCount").textContent=n;
   if(n<=0){clearInterval(adIv);adIv=null;$("ad").classList.add("hidden");
-   if(G===g)cb()}},700)} /* 回调只认发起时的对局，回大厅/新局后不串账不复活 */
+   if(G===g)cb()}},700)}
+/* showRewardAd(cb): cb(true)=完整观看发奖; cb(false)=提前关闭/无填充/失败，不发奖不扣次数。
+   回调只认发起时的对局；恢复发起前暂停态（三选一/结算界面不被误恢复） */
+function showRewardAd(cb){const g=G,wasPaused=!!G.paused;G.paused=true;
+ const ad=initRewardAd();
+ if(!ad){fakeAdSim(()=>{if(G===g){G.paused=wasPaused;cb(true)}});return}
+ let done=false;
+ const finish=ok=>{if(done)return;done=true;_adPending=null;
+  if(G===g){G.paused=wasPaused;cb(ok)}};
+ _adPending=ok=>finish(ok);
+ ad.show().catch(()=>ad.load().then(()=>ad.show()))
+  .catch(()=>{toast("暂无广告，请稍后再试");finish(false)});
+ setTimeout(()=>finish(false),90000)} /* 超时兜底防卡死 */
+initRewardAd(); /* 预加载拉素材 */
 $("reroll").onclick=()=>{if(G.refreshFree>0){G.refreshFree--;G.refreshTier=(G.refreshTier||0)+1;drawChoices(true);toast("免费刷新 · 稀有概率提升")}
- else if(G.refreshAd>0){G.refreshAd--;G.refreshTier=(G.refreshTier||0)+1;fakeAd(()=>{drawChoices(true)})}};
+ else if(G.refreshAd>0){showRewardAd(ok=>{if(!ok)return toast("广告没看完，刷新次数没扣");
+   G.refreshAd--;G.refreshTier=(G.refreshTier||0)+1;drawChoices(true);toast("广告刷新 · 稀有概率提升")})}};
 function endGame(winFlag){if(G.over||G.settled)return;pauseOpen=false;bgmPaused=false;$("settings").classList.add("hidden");G.over=true;G.paused=true;G.settled=true;
  /* P0-1 结算同帧彻底停模拟：清弹幕/粒子/伤害字/掉落/区域，敌人只留Boss供续命，大厅只读快照 */
  G.shots=[];G.parts=[];G.nums=[];G.gems=[];G.drops=[];G.enemies=G.enemies.filter(e=>e.type==="boss"&&!e.dead);
  G.zone=null;G.zoneT=0;G.zoneWarn=null;G.zoneWarnT=0;G.zoneCd={};G.rootCd=0;G.joy=null;G.banner=null;G.combo=0;
  const coinMul=1+(save.meta.coin||0)*.06;
- G.earned=Math.round((G.coins+G.wave*4+(winFlag?85+G.level*55:0))*coinMul*(G.night?P0.nightReward:1));save.coins+=G.earned;
+ G.earned=Math.round((G.coins+G.wave*4+(winFlag?85+G.level*55:0))*coinMul*(1+Math.max(0,rankOf(save.rankXp)-2)*.05)*(G.night?P0.nightReward:1));save.coins+=G.earned;
+ gainRankXp((winFlag?100:0)+(G.enemies.some(e=>e.type==="boss")||winFlag?30:0)+(G.dungeon&&winFlag?150:0),"end");
+ if(winFlag&&G.company)save.companyCleared[G.company]=true;
  save.best=Math.max(save.best||0,G.wave);
  const prevStar=save.stars[G.level]||0;
  if(winFlag){const st=G.hp/G.maxHp>.55?3:G.hp/G.maxHp>.25?2:1;
@@ -1975,12 +2047,12 @@ function endGame(winFlag){if(G.over||G.settled)return;pauseOpen=false;bgmPaused=
  $("revive").classList.toggle("hidden",winFlag||G.revived);
  $("double").disabled=false;$("over").classList.remove("hidden");$("hud").classList.add("hidden")}
 function win(){endGame(true)}
-$("revive").onclick=()=>fakeAd(()=>{G.revived=true;G.over=false;G.settled=false;G.paused=false;G.hp=G.maxHp*.6;
+$("revive").onclick=()=>showRewardAd(ok=>{if(!ok)return toast("广告没看完，没续命");G.revived=true;G.over=false;G.settled=false;G.paused=false;G.hp=G.maxHp*.6;
  save.coins-=G.earned||0;G.earned=0;persist(); /* 续命回滚上次结算，防二次死亡重复发金币 */
  G.enemies=G.enemies.filter(e=>e.type==="boss");G.zoneCd={};G.rootCd=0;$("over").classList.add("hidden");$("hud").classList.remove("hidden");
  setBgmMode("boss");toast("续命成功！清屏喘口气")});
-$("double").onclick=()=>{if(G.doubled)return;G.doubled=true;fakeAd(()=>{
- save.coins+=G.earned;persist();$("double").disabled=true;
+$("double").onclick=()=>{if(G.doubled)return;showRewardAd(ok=>{if(!ok)return toast("广告没看完，双倍没到账");
+ G.doubled=true;save.coins+=G.earned;persist();$("double").disabled=true;
  $("overText").innerHTML+=`<br>双倍到账 +${G.earned}金币（余额 ${save.coins}）`})};
 $("again").onclick=()=>{clearInterval(adIv);adIv=null;$("ad").classList.add("hidden");newGame()};
 $("skillBtn").onclick=()=>{if(!G||G.paused||G.over||G.skillCd>0)return;
@@ -2012,6 +2084,9 @@ function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;G.waveT+=dt;
   if(G.wave===L.waves&&!G.eliteDone){G.eliteDone=true;spawnBoss()}
  if(G.waveT>=dur){if(G.wave>=L.waves){if(!G.enemies.some(e=>e.type==="boss"&&!e.dead))win(); }
   else{G.wave++;G.waveT=0;healPlayer(6);
+   if(G.company==="startup"&&G.wave%3===0){if(Math.random()<.5){G.dmgMul*=1.3;setTimeout(()=>{if(G)G.dmgMul/=1.3},20000);
+     banner("🚀 融资到账！","全场增益：伤害+30%持续20秒")}else{G.eventMul=1.25;G.eventMulT=15;
+     banner("📉 融资寒冬！","怪加速25%持续15秒，撑住就是胜利")}sfx("drop")}
    banner("第 "+G.wave+" 波",G.wave===4?"未读邮件轰炸开始！":G.wave===6?"打印机卡纸来了！":
     G.wave===7?"全员会议 · 会开完了活还没干":G.wave===9?"打印机又卡纸了！":"");
    if(G.wave===4||G.wave===8){const da=rnd(0,6.28);
@@ -2164,10 +2239,11 @@ function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;G.waveT+=dt;
   /* v19 新怪行为 + Boss职级机制 */
   const beh=ENEMIES[e.type].behavior,distP=Math.hypot(e.x-G.px,e.y-G.py);
   e.behT=(e.behT===undefined?rnd(1,3):e.behT)-dt;
-  if(beh==="summon"&&e.behT<=0&&G.enemies.length<CFG.enemyCap-2){e.behT=6;
-   for(let i=0;i<2;i++){const se=ENEMIES.intern;G.enemies.push({type:"intern",x:e.x+rnd(-50,50),y:e.y+rnd(-50,50),
+  if((beh==="summon"||beh==="summonChange")&&e.behT<=0&&G.enemies.length<CFG.enemyCap-2){e.behT=6;
+   const st=beh==="summonChange"?"change":"intern";
+   for(let i=0;i<2;i++){const se=ENEMIES[st];G.enemies.push({type:st,x:e.x+rnd(-50,50),y:e.y+rnd(-50,50),
     hp:se.hp*waveCfg(G.wave,G.level).hpMul,maxHp:se.hp*waveCfg(G.wave,G.level).hpMul,sp:se.sp,r:se.r,flash:0,slow:0,kx:0,ky:0,wob:0,sayOff:0,saySeed:0})}
-   toast("📋 HR摇人了！")}
+   toast(ENEMIES[e.type].icon+" "+ENEMIES[e.type].name+(beh==="summonChange"?"：再改一版！":"摇人了！"))}
   if(beh==="heal"&&e.behT<=0){e.behT=3;for(const o of G.enemies)if(!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<220)o.hp=Math.min(o.maxHp,o.hp+o.maxHp*.06)}
   if(beh==="ranged"&&e.behT<=0&&distP<520&&distP>160){e.behT=2.6;const a=Math.atan2(G.py-e.y,G.px-e.x);
    G.shots.push({hostile:true,x:e.x,y:e.y-40,vx:Math.cos(a)*300,vy:Math.sin(a)*300,r:13,t:1.6,dmg:ENEMIES[e.type].dmg*waveCfg(G.wave,G.level).dmgMul,kind:"pm"})}
@@ -2686,7 +2762,7 @@ function drawNewEnemy(e,x,y,ang){const E=ENEMIES[e.type];
   if(e.elite){ctx.font="24px sans-serif";ctx.fillText("👑",0,-104)}})}
 const ENEMY_DRAW={kpi:drawKPI,meeting:drawMeeting,change:drawChange,printer:drawPrinter,mail:drawMail,boss:drawBoss,
  slacker:drawNewEnemy,intern:drawNewEnemy,grinderMate:drawNewEnemy,hr:drawNewEnemy,pm:drawNewEnemy,
- tester:drawNewEnemy,finance:drawNewEnemy,ops:drawNewEnemy,cleaner:drawNewEnemy,client:drawNewEnemy};
+ tester:drawNewEnemy,finance:drawNewEnemy,ops:drawNewEnemy,cleaner:drawNewEnemy,client:drawNewEnemy,clientBoss:drawNewEnemy,partner:drawNewEnemy};
 
 /* ---- 办公室环境 ---- */
 function hash2(a,b){let h=Math.imul(a,374761393)+Math.imul(b,668265263);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296}
@@ -3257,7 +3333,7 @@ function draw(){ctx.save();ctx.clearRect(0,0,720,1280);
    if(G.robotPos&&G.weapons.robot)drawRobot(X(G.robotPos.x),Y(G.robotPos.y));continue}
   const e=it.e,x=X(e.x),y=Y(e.y);
   if(x<-130||x>850||y<-190||y>1420)continue;
-  ENEMY_DRAW[e.type](e,x,y,Math.atan2(G.py-e.y,G.px-e.x));
+  (ENEMY_DRAW[e.type]||drawNewEnemy)(e,x,y,Math.atan2(G.py-e.y,G.px-e.x));
   const say=(e.type==="boss"||speakers.has(e))?sayCycle(e):null;
   if(say){const lines=MEMES.lines[e.type]||[];
    const txt=lines.length?lines[(say.idx+(e.saySeed||0))%lines.length]:null;
@@ -3367,7 +3443,7 @@ addEventListener("keydown",e=>{if(G)G.keys[e.key.toLowerCase()]=true;
 addEventListener("keyup",e=>{if(G)G.keys[e.key.toLowerCase()]=false});
 renderLobby();requestAnimationFrame(loop);
 window.__officeTest={get G(){return G},set G(v){G=v},get save(){return save},P0,bossVuln,OBSTACLES,ZONES,LEVELS,CHAR_SKINS,WEAPON_SKINS,CHARACTERS,charUnlocked,charDmgMul,charHealMul,charFreezeRadius,healPlayer,applyMode,
- resolveObstacles,losClear,segRectT,spawnGhost,newGame,update,draw,fireWeapons,stats,renderLobby,endGame,showChoices,audioInit,setBgmMode,applyAudioSettings,getAudioState:()=>({ctx:AC?AC.state:null,musicOn,sndOn,bgmMode,bgmStep,musicVol:save.musicVol,sfxVol:save.sfxVol,musicGain:musicGain?musicGain.gain.value:null,sfxGain:sfxGain?sfxGain.gain.value:null,timer:!!bgmTimer}),drawChoices,spawnBoss,hit,enemyWaypoint,findPath,applyKnock,waveCfg,charKnockMul,charXpMul,charZoneMul,CHAR_CARDS,CHAR_AFFINITY,charAffinityMul,charDmgMul,choicePool,applyChoice,tutNext,tutEnd,WEAPON_CARDS,WEAPON_BRANCHES,CHAR_AWAKEN,SYNERGIES,activeSynergies,buildChoicePool,drawChoicePicks,CHAR_WEAPON,GAME_EVENTS,triggerEvent,ENEMIES,REDEEM_CODES,redeemCode,openPause,closeSettings,quitToLobby,settleQuitCoins,get pauseOpen(){return pauseOpen}};
+ resolveObstacles,losClear,segRectT,spawnGhost,newGame,update,draw,fireWeapons,stats,renderLobby,endGame,showChoices,audioInit,setBgmMode,applyAudioSettings,getAudioState:()=>({ctx:AC?AC.state:null,musicOn,sndOn,bgmMode,bgmStep,musicVol:save.musicVol,sfxVol:save.sfxVol,musicGain:musicGain?musicGain.gain.value:null,sfxGain:sfxGain?sfxGain.gain.value:null,timer:!!bgmTimer}),drawChoices,spawnBoss,spawn,hurt,hit,enemyWaypoint,findPath,applyKnock,waveCfg,charKnockMul,charXpMul,charZoneMul,CHAR_CARDS,CHAR_AFFINITY,charAffinityMul,charDmgMul,choicePool,applyChoice,tutNext,tutEnd,WEAPON_CARDS,WEAPON_BRANCHES,CHAR_AWAKEN,SYNERGIES,activeSynergies,buildChoicePool,drawChoicePicks,CHAR_WEAPON,GAME_EVENTS,triggerEvent,ENEMIES,showRewardAd,initRewardAd,COMPANIES,RANKS,rankOf,companyUnlocked,gainRankXp,REDEEM_CODES,redeemCode,openPause,closeSettings,quitToLobby,settleQuitCoins,get pauseOpen(){return pauseOpen}};
 }
 
 </script>
