@@ -348,7 +348,7 @@ body.inGame #toast{top:calc(218px + env(safe-area-inset-top))}
 .tabBtn{font-size:clamp(13px,4vw,15px)}
 .wallet span{font-size:clamp(11.5px,3.4vw,13px)}
 @media (max-height:700px){#lobby{padding-top:calc(44px + env(safe-area-inset-top))}.lobbySheet{height:min(46cqh,332px)}}
-/* ===== v21 设置/音乐 ===== */
+/* ===== v22 设置/音乐 ===== */
 #setBtn{position:absolute;z-index:6;width:38px;height:38px;border-radius:50%;border:3px solid #173f3a;background:rgba(16,47,56,.94);color:#fff;font-size:18px;cursor:pointer;box-shadow:0 4px 0 #081c22}
 body.day:not(.inGame) #setBtn{background:#fff6dc;color:#173f3a}
 body:not(.inGame) #setBtn{top:calc(8px + env(safe-area-inset-top));right:156px}
@@ -361,9 +361,41 @@ body.inGame #setBtn{display:none}
 .switch{flex:0 0 auto;width:62px;height:34px;border-radius:20px;border:3px solid #173f3a;background:#cbd5d1;position:relative;cursor:pointer;transition:background .15s}
 .switch i{position:absolute;top:2px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #173f3a;transition:left .15s}
 .switch.on{background:#2ec4b6}.switch.on i{left:29px}
-.setRow input[type=range]{flex:1;accent-color:#ff5d47;height:28px;min-width:0}
-.volVal{flex:0 0 44px;text-align:right;font-variant-numeric:tabular-nums}
+/* v22 音量滑杆醒目化 + 兑换码 */
+.volRow{flex-direction:column;align-items:stretch;gap:6px}
+.volHead{display:flex;justify-content:space-between;align-items:center}
+.volVal{flex:0 0 auto;min-width:58px;text-align:center;background:#173f3a;color:#ffe066;border-radius:999px;padding:3px 10px;font-size:17px;font-variant-numeric:tabular-nums}
+.setRow input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent;cursor:pointer;touch-action:pan-x}
+.setRow input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:999px;background:linear-gradient(90deg,#2ec4b6,#ffe066,#ff5d47);border:2px solid #173f3a}
+.setRow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-11px;border-radius:50%;background:#fff;border:4px solid #173f3a;box-shadow:0 3px 0 #173f3a}
+.setRow input[type=range]::-moz-range-track{height:14px;border-radius:999px;background:linear-gradient(90deg,#2ec4b6,#ffe066,#ff5d47);border:2px solid #173f3a}
+.setRow input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid #173f3a}
+.volScale{display:flex;justify-content:space-between;font-size:11px;opacity:.65;font-weight:700}
+.redeemBox{margin-top:14px;background:#fff;border:3px solid #173f3a;border-radius:18px;padding:14px;box-shadow:0 4px 0 #173f3a}
+.redeemBox h3{margin:0 0 4px;font-size:18px}
+.redeemBox .hint{font-size:12px;opacity:.75;line-height:1.5;margin-bottom:10px}
+.redeemRow{display:flex;gap:8px}
+#redeemInput{flex:1;min-width:0;height:48px;border:3px solid #173f3a;border-radius:12px;padding:0 12px;font-size:16px;font-weight:800;letter-spacing:1px;text-transform:uppercase;background:#fffef8;color:#173f3a;outline:none}
+#redeemInput:focus{border-color:#ff5d47;box-shadow:0 0 0 3px rgba(255,93,71,.25)}
+#redeemBtn{flex:0 0 86px;height:48px;border:3px solid #173f3a;border-radius:12px;background:#ff5d47;color:#fff;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 4px 0 #173f3a}
+#redeemBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #173f3a}
+#redeemMsg{min-height:20px;margin-top:8px;font-size:13px;font-weight:800}
+#redeemMsg.ok{color:#0a7a5c}#redeemMsg.err{color:#d93a2b}
+#redeemHist{font-size:12px;opacity:.7;margin-top:2px;line-height:1.5}
+.setCard{max-height:92dvh;overflow-y:auto}
 #settings .btn{width:100%;margin-top:16px}
+/* ===== v23 战斗内暂停/设置/退出 ===== */
+#settings{z-index:40} /* 压过toast30/教学28/跳过29，暂停时不被浮层挡 */
+#pauseBtn{position:absolute;z-index:6;width:44px;height:44px;border-radius:50%;border:3px solid #173f3a;background:rgba(16,47,56,.94);color:#fff;font-size:19px;font-weight:900;cursor:pointer;box-shadow:0 4px 0 #081c22;display:none}
+body.inGame #pauseBtn{display:block;top:calc(8px + env(safe-area-inset-top));right:108px} /* 避TapTap右上胶囊，HUD在其下方 */
+#pauseBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #081c22}
+.pauseActs{display:flex;flex-direction:column;gap:10px;margin:4px 0 6px}
+.pauseActs .btn{width:100%;margin-top:0!important}
+.pauseActs .btn.danger{background:#ff5d47;color:#fff}
+.pauseActs .btn.alt2{background:#fff;color:#173f3a}
+#quitConfirm{background:#fff0ec;border:3px solid #ff5d47;border-radius:16px;padding:12px 14px;font-size:14px;font-weight:700;line-height:1.55}
+#quitConfirm .row2{display:flex;gap:10px;margin-top:10px}
+#quitConfirm .btn{flex:1;margin-top:0!important}
 </style></head><body>
 <div id="wrap">
 <canvas id="cv" width="720" height="1280"></canvas>
@@ -376,12 +408,27 @@ body.inGame #setBtn{display:none}
 <div id="toast"></div><div id="zoneHud" class="hidden"></div>
 <button id="sndBtn" title="音效开关">🔊</button>
 <button id="setBtn" title="设置">⚙️</button>
+<button id="pauseBtn" title="暂停 / 设置" aria-label="暂停">⏸</button>
 <div id="settings" class="panel hidden"><div class="setCard">
- <h2>⚙️ 设置</h2><div class="sub2">音乐音效开关与音量，自动保存</div>
+ <h2 id="settingsTitle">⚙️ 设置</h2><div class="sub2" id="settingsSub">音乐音效开关与音量，自动保存 · 兑换码在下方</div>
+ <div class="pauseActs hidden" id="pauseActs">
+  <button class="btn" id="resumeBtn">▶ 继续游戏</button>
+  <button class="btn alt2" id="restartBtn">↻ 重新开始本局</button>
+  <button class="btn danger" id="quitBtn">🏠 退回主界面</button>
+  <div id="quitConfirm" class="hidden"><span id="quitText"></span>
+   <div class="row2"><button class="btn danger" id="quitYes">确认退出</button><button class="btn alt2" id="quitNo">再想想</button></div></div>
+ </div>
  <div class="setRow"><span>🎵 背景音乐<small>大厅摸鱼调 · 战斗紧张版</small></span><button class="switch" id="musicSwitch" aria-label="背景音乐开关"><i></i></button></div>
  <div class="setRow"><span>🔊 游戏音效<small>攻击 / 升级 / 受伤 / Boss</small></span><button class="switch" id="sfxSwitch" aria-label="游戏音效开关"><i></i></button></div>
- <div class="setRow"><span style="flex:0 0 76px">音乐音量</span><input type="range" id="musicVol" min="0" max="100" step="1"><span class="volVal" id="musicVolVal"></span></div>
- <div class="setRow"><span style="flex:0 0 76px">音效音量</span><input type="range" id="sfxVol" min="0" max="100" step="1"><span class="volVal" id="sfxVolVal"></span></div>
+ <div class="setRow volRow"><div class="volHead"><span>🎵 音乐音量</span><span class="volVal" id="musicVolVal">70%</span></div><input type="range" id="musicVol" min="0" max="100" step="1" aria-label="音乐音量"><div class="volScale"><span>🔇 0%</span><span>拖动调整</span><span>100% 🔊</span></div></div>
+ <div class="setRow volRow"><div class="volHead"><span>🔊 音效音量</span><span class="volVal" id="sfxVolVal">90%</span></div><input type="range" id="sfxVol" min="0" max="100" step="1" aria-label="音效音量"><div class="volScale"><span>🔇 0%</span><span>拖动调整</span><span>100% 🔊</span></div></div>
+ <div class="redeemBox">
+  <h3>🎁 兑换码</h3>
+  <div class="hint">关注官方活动、拉新活动发放的兑换码，输入后点兑换领取金币等奖励。每个兑换码每个存档只能领取一次。</div>
+  <div class="redeemRow"><input id="redeemInput" type="text" placeholder="输入兑换码" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32"><button id="redeemBtn">兑换</button></div>
+  <div id="redeemMsg"></div>
+  <div id="redeemHist"></div>
+ </div>
  <button class="btn" id="settingsClose">完成</button>
 </div></div>
 <button id="modeBtn" title="白天/夜晚切换">🌙 夜晚</button>
@@ -835,13 +882,13 @@ let G=null,last=0,shake=0,AT=0;
 let AC=null,sndOn=save.snd!==false,musicOn=save.music!==false;const sfxLast={};
 save.musicVol=typeof save.musicVol==="number"?save.musicVol:.7;
 save.sfxVol=typeof save.sfxVol==="number"?save.sfxVol:.9;
-let musicGain=null,sfxGain=null,bgmTimer=null,bgmStep=0,bgmNext=0,bgmMode="lobby",audioUnlocked=false;
+let musicGain=null,sfxGain=null,bgmTimer=null,bgmStep=0,bgmNext=0,bgmMode="lobby",audioUnlocked=false,bgmPaused=false;
 function audioInit(){if(AC){if(AC.state==="suspended")AC.resume();audioUnlocked=true;bgmStart();return}
  try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
  musicGain=AC.createGain();musicGain.gain.value=musicOn?save.musicVol*.55:0;musicGain.connect(AC.destination);
  sfxGain=AC.createGain();sfxGain.gain.value=sndOn?save.sfxVol:0;sfxGain.connect(AC.destination);
  if(AC.state==="suspended")AC.resume();audioUnlocked=true;bgmStart()}
-/* v21 程序化BGM：办公室氛围，大厅舒缓/战斗紧张/Boss加压，零素材循环 */
+/* v22 程序化BGM：办公室氛围，大厅舒缓/战斗紧张/Boss加压，零素材循环 */
 const BGM={lobby:{bpm:92,chords:[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]],arp:[0,1,2,1],bass:.5,hat:0},
  battle:{bpm:124,chords:[[220,261.6,329.6],[174.6,220,261.6],[261.6,329.6,392],[196,246.9,293.7]],arp:[0,2,1,2,0,2,1,2],bass:1,hat:1},
  boss:{bpm:140,chords:[[220,261.6,311.1],[207.7,246.9,311.1],[174.6,220,261.6],[164.8,196,246.9]],arp:[0,2,1,2,0,2,1,2],bass:1,hat:2}};
@@ -852,7 +899,7 @@ function bgmHat(t,vol){if(!AC||!musicGain)return;const len=AC.sampleRate*.04,buf
  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
  const src=AC.createBufferSource();src.buffer=buf;const f=AC.createBiquadFilter();f.type="highpass";f.frequency.value=6500;
  const g=AC.createGain();g.gain.value=vol;src.connect(f).connect(g).connect(musicGain);src.start(t)}
-function bgmSchedule(){if(!AC||AC.state!=="running"||!musicOn)return;const cfg=BGM[bgmMode]||BGM.lobby,spb=60/cfg.bpm/2;
+function bgmSchedule(){if(!AC||AC.state!=="running"||!musicOn||bgmPaused)return;const cfg=BGM[bgmMode]||BGM.lobby,spb=60/cfg.bpm/2;
  while(bgmNext<AC.currentTime+.35){const step=bgmStep,t=Math.max(bgmNext,AC.currentTime+.03);
   const bar=Math.floor(step/8)%4,ch=cfg.chords[bar],pos=step%8;
   if(pos===0){ch.forEach(f=>bgmNote(f,t,spb*8,"triangle",.045));bgmNote(ch[0]/2,t,spb*4,"sine",.11*cfg.bass)}
@@ -864,7 +911,7 @@ function bgmSchedule(){if(!AC||AC.state!=="running"||!musicOn)return;const cfg=B
 function bgmStart(){if(!AC||bgmTimer)return;bgmNext=AC.currentTime+.06;bgmTimer=setInterval(bgmSchedule,90);bgmSchedule()}
 function setBgmMode(m){if(bgmMode!==m){bgmMode=m;bgmStep=0;if(AC)bgmNext=Math.min(bgmNext,AC.currentTime+.08)}}
 function applyAudioSettings(){sndOn=save.snd!==false;musicOn=save.music!==false;
- if(musicGain)musicGain.gain.setTargetAtTime(musicOn?save.musicVol*.55:0,AC.currentTime,.03);
+ if(musicGain)musicGain.gain.setTargetAtTime(musicOn&&!bgmPaused?save.musicVol*.55:0,AC.currentTime,.03);
  if(sfxGain)sfxGain.gain.setTargetAtTime(sndOn?save.sfxVol:0,AC.currentTime,.03);
  const ms=$("musicSwitch"),ss=$("sfxSwitch");if(ms)ms.classList.toggle("on",musicOn);if(ss)ss.classList.toggle("on",sndOn);
  const mv=$("musicVol"),sv=$("sfxVol");if(mv){mv.value=Math.round(save.musicVol*100);$("musicVolVal").textContent=mv.value+"%"}
@@ -903,14 +950,97 @@ function sfx(name){if(!sndOn)return;const now=performance.now();
  else if(name==="lose"){[392,330,262,196].forEach((f,i)=>tone(f,f*.97,.3,"triangle",.11,i*.17))}}
 const sndBtn=$("sndBtn");sndBtn.textContent=sndOn?"🔊":"🔇";
 sndBtn.onclick=()=>{audioInit();save.snd=!(save.snd!==false);applyAudioSettings();if(save.snd)sfx("pickup")};
-$("setBtn").onclick=()=>{audioInit();applyAudioSettings();$("settings").classList.remove("hidden")};
-$("settingsClose").onclick=()=>{$("settings").classList.add("hidden");sfx("pickup")};
-$("settings").addEventListener("pointerdown",e=>{if(e.target.id==="settings")$("settings").classList.add("hidden")});
+/* ===== v23 战斗内暂停/设置/退出：复用大厅设置面板，音频兑换码天然同步 ===== */
+let pauseOpen=false,pauseWasPaused=false;
+function openSettings(inGamePause){
+ audioInit();applyAudioSettings();redeemRefresh();
+ $("pauseActs").classList.toggle("hidden",!inGamePause);
+ $("quitConfirm").classList.add("hidden");
+ $("settingsTitle").textContent=inGamePause?"⏸ 已暂停":"⚙️ 设置";
+ $("settingsSub").textContent=inGamePause?"怪物、计时和音乐都停住了 · 调好再继续":"音乐音效开关与音量，自动保存 · 兑换码在下方";
+ $("settingsClose").textContent=inGamePause?"▶ 继续游戏":"完成";
+ $("settings").classList.remove("hidden")}
+function closeSettings(){
+ $("settings").classList.add("hidden");
+ if(pauseOpen){pauseOpen=false;bgmPaused=false;
+  if(AC)bgmNext=Math.max(bgmNext,AC.currentTime+.06);
+  applyAudioSettings();
+  if(G&&!G.over)G.paused=pauseWasPaused}}
+function openPause(){
+ if(!G||G.over||pauseOpen)return;
+ if(!$("levelup").classList.contains("hidden")||!$("ad").classList.contains("hidden"))return; /* 三选一/广告中不叠暂停 */
+ pauseOpen=true;pauseWasPaused=!!G.paused;G.paused=true;G.joy=null;G.keys={};
+ bgmPaused=true; /* BGM全停：调度门控+增益归零，已排音符淡出 */
+ if(musicGain&&AC)musicGain.gain.setTargetAtTime(0,AC.currentTime,.03);
+ openSettings(true);sfx("pickup")}
+function settleQuitCoins(){ /* 退回主界面结算：已获得金币保留，按endGame同公式（无通关奖） */
+ if(!G||G.settled)return 0;
+ const coinMul=1+(save.meta.coin||0)*.06;
+ const earned=Math.round((G.coins+G.wave*4)*coinMul*(G.night?P0.nightReward:1));
+ G.settled=true;G.earned=earned;save.coins+=earned;
+ save.best=Math.max(save.best||0,G.wave);persist();return earned}
+function quitToLobby(){
+ const earned=settleQuitCoins();
+ clearInterval(adIv);adIv=null;pauseOpen=false;bgmPaused=false;G=null;
+ document.body.classList.remove("inGame");
+ ["settings","over","hud","skillBtn","zoneHud","levelup","tutorial","tutSkip","ad"].forEach(id=>$(id).classList.add("hidden"));
+ $("lobby").classList.remove("hidden");setBgmMode("lobby");applyAudioSettings();renderLobby();
+ toast("已回主界面 · 本局金币 +"+earned+" 已保留")}
+$("pauseBtn").onclick=openPause;
+$("resumeBtn").onclick=()=>{closeSettings();sfx("pickup")};
+$("restartBtn").onclick=()=>{ /* 重开先结算已得金币，再开新局 */
+ settleQuitCoins();pauseOpen=false;bgmPaused=false;
+ $("settings").classList.add("hidden");applyAudioSettings();newGame();toast("重新开始本局 · 已得金币已保留")};
+$("quitBtn").onclick=()=>{
+ const coinMul=1+(save.meta.coin||0)*.06;
+ const earned=G&&!G.settled?Math.round((G.coins+G.wave*4)*coinMul*(G.night?P0.nightReward:1)):0;
+ $("quitText").textContent="确定退回主界面吗？本局进度不保留，但已获得的金币 +"+earned+" 会保留到账（经验等级为局内成长，不带出）。";
+ $("quitConfirm").classList.remove("hidden");sfx("hurt")};
+$("quitNo").onclick=()=>{$("quitConfirm").classList.add("hidden")};
+$("quitYes").onclick=quitToLobby;
+addEventListener("keydown",e=>{if(e.key==="Escape"||e.key.toLowerCase()==="p"){
+ if(pauseOpen)closeSettings();else openPause()}});
+$("setBtn").onclick=()=>openSettings(false);
+$("settingsClose").onclick=()=>{closeSettings();sfx("pickup")};
+$("settings").addEventListener("pointerdown",e=>{if(e.target.id==="settings")closeSettings()});
 $("musicSwitch").onclick=()=>{audioInit();save.music=!(save.music!==false);applyAudioSettings();if(save.music)sfx("file")};
 $("sfxSwitch").onclick=()=>{audioInit();save.snd=!(save.snd!==false);applyAudioSettings();if(save.snd)sfx("pickup")};
 $("musicVol").oninput=e=>{audioInit();save.musicVol=e.target.value/100;if(save.musicVol>0)save.music=true;applyAudioSettings()};
 $("sfxVol").oninput=e=>{audioInit();save.sfxVol=e.target.value/100;if(save.sfxVol>0)save.snd=true;applyAudioSettings()};
 applyAudioSettings();
+/* ===== v22 兑换码系统（活动拉新预留）=====
+   ming 后续加码只改下面这张表：码 -> {desc:奖励说明, coins:金币, skinFrag:皮肤碎片}
+   例： "NEWCODE2027":{desc:"金币+200",coins:200}
+   每个码每个存档只能领一次，记录存 save.redeemed。注意：纯前端校验，码写在包里，
+   适合拉新/活动发福利；如需防刷需后续接服务端校验。 */
+const REDEEM_CODES={
+ "NIUNMA2027":{desc:"开工大吉：金币+300",coins:300},
+ "MOYU666":{desc:"摸鱼礼包：金币+188 · 皮肤碎片+10",coins:188,skinFrag:10},
+ "XIABAN888":{desc:"准时下班：金币+500 · 皮肤碎片+20",coins:500,skinFrag:20}
+};
+save.redeemed=save.redeemed||{};save.skinFrag=save.skinFrag||0;
+function redeemHistText(){const ks=Object.keys(save.redeemed);
+ return ks.length?("已兑换："+ks.join("、")+" · 皮肤碎片 "+save.skinFrag):"暂无兑换记录 · 皮肤碎片 "+save.skinFrag}
+function redeemRefresh(){$("redeemHist").textContent=redeemHistText()}
+function redeemCode(raw){
+ const code=String(raw||"").trim().toUpperCase().replace(/[\s-]/g,"");
+ const msg=$("redeemMsg");
+ const fail=t=>{msg.className="err";msg.textContent=t;sfx("hurt");return{ok:false,code,msg:t}};
+ if(!code)return fail("先输入兑换码哦");
+ const r=REDEEM_CODES[code];
+ if(!r)return fail("❌ 兑换码不对，检查一下大小写和数字");
+ if(save.redeemed[code])return fail("⚠️ 这个兑换码已经领过了，每人只能领一次");
+ if(r.coins)save.coins=(save.coins||0)+r.coins;
+ if(r.skinFrag)save.skinFrag=(save.skinFrag||0)+r.skinFrag;
+ save.redeemed[code]={at:Date.now(),desc:r.desc};
+ persist();renderLobby();redeemRefresh();
+ msg.className="ok";msg.textContent="✅ 兑换成功！"+r.desc;
+ $("redeemInput").value="";
+ toast("🎁 兑换成功！"+r.desc);sfx("evo");
+ return{ok:true,code,reward:r}}
+$("redeemBtn").onclick=()=>{audioInit();redeemCode($("redeemInput").value)};
+$("redeemInput").addEventListener("keydown",e=>{if(e.key==="Enter")redeemCode(e.target.value)});
+redeemRefresh();
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function toast(t){const e=$("toast");e.textContent=t;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,1600)}
 let lobbyTab="levels";
@@ -1028,7 +1158,7 @@ function newGame(){const m=save.meta,L=LEVELS[save.level];
   weapons:{[save.startWeapon==="char"?CHAR_WEAPON[save.char]:"coffee"]:1},weaponCards:{},coreWeapon:save.startWeapon==="char"?CHAR_WEAPON[save.char]:null,weaponSlots:4+(save.slotUnlock||0),synergies:[],eventT:32,eventMul:1,eventMulT:0,blackoutT:0,evos:{},evoWait:{},passives:{},timers:{},enemies:[],shots:[],gems:[],parts:[],nums:[],drops:[],combo:0,comboT:0,banner:null,joy:null,keys:{},
   charCard:0,charDmg:0,charSayT:0,charSayTxt:"",charSayCd:0,zone:null,zoneT:0,zoneCd:{},zoneWarn:null,zoneWarnT:0,rootCd:0,memeT:38,skillCd:0,burstT:0,freezeT:0,shieldT:0,robotA:0,robot:null,robotPos:null,blockedToast:false};
  G.maxHp=G.hp;G.dmgMul=1+(m.dmg||0)*.03;G.speedMul=1+(m.speed||0)*.02;G.xpMul=1+(m.xp||0)*.04;
- document.body.classList.add("inGame");setBgmMode("battle");
+ pauseOpen=false;bgmPaused=false;$("settings").classList.add("hidden");document.body.classList.add("inGame");setBgmMode("battle");applyAudioSettings();
  $("lobby").classList.add("hidden");$("over").classList.add("hidden");$("hud").classList.remove("hidden");
  $("skillBtn").classList.remove("hidden");$("skillBtn").textContent=SKILLS[save.skill].icon;
  banner(G.dungeon?"🌙 深夜加班 · 隐藏副本":"第"+(save.level+1)+"章 · "+L.name,
@@ -1480,7 +1610,7 @@ function fakeAd(cb){const g=G;G.paused=true;$("ad").classList.remove("hidden");l
    if(G===g)cb()}},700)} /* 回调只认发起时的对局，回大厅/新局后不串账不复活 */
 $("reroll").onclick=()=>{if(G.refreshFree>0){G.refreshFree--;G.refreshTier=(G.refreshTier||0)+1;drawChoices(true);toast("免费刷新 · 稀有概率提升")}
  else if(G.refreshAd>0){G.refreshAd--;G.refreshTier=(G.refreshTier||0)+1;fakeAd(()=>{drawChoices(true)})}};
-function endGame(winFlag){if(G.over||G.settled)return;G.over=true;G.paused=true;G.settled=true;
+function endGame(winFlag){if(G.over||G.settled)return;pauseOpen=false;bgmPaused=false;$("settings").classList.add("hidden");G.over=true;G.paused=true;G.settled=true;
  /* P0-1 结算同帧彻底停模拟：清弹幕/粒子/伤害字/掉落/区域，敌人只留Boss供续命，大厅只读快照 */
  G.shots=[];G.parts=[];G.nums=[];G.gems=[];G.drops=[];G.enemies=G.enemies.filter(e=>e.type==="boss"&&!e.dead);
  G.zone=null;G.zoneT=0;G.zoneWarn=null;G.zoneWarnT=0;G.zoneCd={};G.rootCd=0;G.joy=null;G.banner=null;G.combo=0;
@@ -1523,7 +1653,7 @@ $("skillBtn").onclick=()=>{if(!G||G.paused||G.over||G.skillCd>0)return;
   resolveObstacles(pp,26);G.px=pp.x;G.py=pp.y;
   for(const e of G.enemies)if(!e.dead&&Math.hypot(e.x-G.px,e.y-G.py)<240&&losClear(G.px,G.py,e.x,e.y,0))hit(e,90,"keyboard")}
  for(let i=0;i<22;i++){const a=i/22*6.28;pushPart({kind:"star",x:G.px,y:G.py-70,vx:Math.cos(a)*rnd(180,380),vy:Math.sin(a)*rnd(180,380)-80,t:rnd(.45,.8),r:rnd(8,13),rot:rnd(0,6),c:i%2?"#ffd23f":"#2ec4b6",g:420})}};
-$("home").onclick=()=>{clearInterval(adIv);adIv=null;G=null; /* P0-1 回大厅销毁对局，draw走大厅分支，无残影/残留HUD */
+$("home").onclick=()=>{clearInterval(adIv);adIv=null;pauseOpen=false;bgmPaused=false;$("settings").classList.add("hidden");G=null; /* P0-1 回大厅销毁对局，draw走大厅分支，无残影/残留HUD */
  document.body.classList.remove("inGame");$("over").classList.add("hidden");$("hud").classList.add("hidden");
  $("skillBtn").classList.add("hidden");$("zoneHud").classList.add("hidden");$("levelup").classList.add("hidden");$("tutorial").classList.add("hidden");$("tutSkip").classList.add("hidden");
  $("ad").classList.add("hidden");$("lobby").classList.remove("hidden");setBgmMode("lobby");renderLobby()};
@@ -2800,7 +2930,7 @@ addEventListener("keydown",e=>{if(G)G.keys[e.key.toLowerCase()]=true;
 addEventListener("keyup",e=>{if(G)G.keys[e.key.toLowerCase()]=false});
 renderLobby();requestAnimationFrame(loop);
 window.__officeTest={get G(){return G},set G(v){G=v},get save(){return save},P0,bossVuln,OBSTACLES,ZONES,LEVELS,CHAR_SKINS,WEAPON_SKINS,CHARACTERS,charUnlocked,charDmgMul,charHealMul,charFreezeRadius,healPlayer,applyMode,
- resolveObstacles,losClear,segRectT,spawnGhost,newGame,update,draw,fireWeapons,stats,renderLobby,endGame,showChoices,audioInit,setBgmMode,applyAudioSettings,getAudioState:()=>({ctx:AC?AC.state:null,musicOn,sndOn,bgmMode,bgmStep,musicVol:save.musicVol,sfxVol:save.sfxVol,musicGain:musicGain?musicGain.gain.value:null,sfxGain:sfxGain?sfxGain.gain.value:null,timer:!!bgmTimer}),drawChoices,spawnBoss,hit,enemyWaypoint,findPath,applyKnock,waveCfg,charKnockMul,charXpMul,charZoneMul,CHAR_CARDS,CHAR_AFFINITY,charAffinityMul,charDmgMul,choicePool,applyChoice,tutNext,tutEnd,WEAPON_CARDS,WEAPON_BRANCHES,CHAR_AWAKEN,SYNERGIES,activeSynergies,buildChoicePool,drawChoicePicks,CHAR_WEAPON,GAME_EVENTS,triggerEvent,ENEMIES};
+ resolveObstacles,losClear,segRectT,spawnGhost,newGame,update,draw,fireWeapons,stats,renderLobby,endGame,showChoices,audioInit,setBgmMode,applyAudioSettings,getAudioState:()=>({ctx:AC?AC.state:null,musicOn,sndOn,bgmMode,bgmStep,musicVol:save.musicVol,sfxVol:save.sfxVol,musicGain:musicGain?musicGain.gain.value:null,sfxGain:sfxGain?sfxGain.gain.value:null,timer:!!bgmTimer}),drawChoices,spawnBoss,hit,enemyWaypoint,findPath,applyKnock,waveCfg,charKnockMul,charXpMul,charZoneMul,CHAR_CARDS,CHAR_AFFINITY,charAffinityMul,charDmgMul,choicePool,applyChoice,tutNext,tutEnd,WEAPON_CARDS,WEAPON_BRANCHES,CHAR_AWAKEN,SYNERGIES,activeSynergies,buildChoicePool,drawChoicePicks,CHAR_WEAPON,GAME_EVENTS,triggerEvent,ENEMIES,REDEEM_CODES,redeemCode,openPause,closeSettings,quitToLobby,settleQuitCoins,get pauseOpen(){return pauseOpen}};
 }
 
 </script>
