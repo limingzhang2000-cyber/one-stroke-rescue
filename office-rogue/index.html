@@ -883,7 +883,7 @@ body:not(.day) .monCard{background:linear-gradient(180deg,#1e4a55,#12303a);color
   <div class="bar" id="hpbar" style="margin-top:6px"><i id="hp"></i></div>
   <div class="row"><span class="pill" id="syn">文件归位 0/25</span><span class="pill" id="combo"></span><span class="pill" id="build"></span></div>
 </div>
-<div id="verTag">v34</div><div id="toast"></div><div id="zoneHud" class="hidden"></div>
+<div id="verTag">v35</div><div id="toast"></div><div id="zoneHud" class="hidden"></div>
 <button id="sndBtn" title="音效开关">🔊</button>
 <button id="setBtn" title="设置">⚙️</button>
 <button id="pauseBtn" title="暂停 / 设置" aria-label="暂停">⏸</button>
@@ -979,7 +979,7 @@ body:not(.day) .monCard{background:linear-gradient(180deg,#1e4a55,#12303a);color
 <button id="tutSkip" class="hidden">跳过教学 ✕</button>
 
 <div id="levelup" class="panel hidden" style="background:rgba(6,24,31,.66);backdrop-filter:blur(2px)">
-  <h2 style="color:#ffd23f;font-size:34px;margin:0 0 14px;text-shadow:3px 3px 0 #173f3a">升级！三选一</h2>
+  <h2 id="choiceTitle" style="color:#ffd23f;font-size:34px;margin:0 0 14px;text-shadow:3px 3px 0 #173f3a">升级！三选一</h2>
   <div id="choices"></div>
   <button class="btn ad" id="reroll">免费刷新</button>
 </div>
@@ -1294,6 +1294,12 @@ function buildChoicePool(st){const opts=[],weapons=st.weapons,passives=st.passiv
     name:`${PASSIVES[id].name} Lv.${lv+1}`,desc:PASSIVES[id].desc,
     weight:(lv>0?1.3:1)*(evoPair?3.5:1)})}}
  opts._focused=focused;opts._topId=topId;return opts}
+/* v35 兜底卡：卡池抽干也保证三选一永远3张 */
+const FALLBACK_CARDS=[
+ {kind:"heal",id:"fbHeal",icon:"🍱",name:"午休便当",desc:"回复 40 生命",weight:1,cat:"fallback"},
+ {kind:"fallback",id:"fbCoins",icon:"🧧",name:"绩效红包",desc:"金币 +60",weight:1,cat:"fallback"},
+ {kind:"fallback",id:"fbMagnet",icon:"🧲",name:"文件磁吸",desc:"全场经验文件飞向你",weight:1,cat:"fallback"},
+ {kind:"fallback",id:"fbXp",icon:"📈",name:"偷师学艺",desc:"经验 +25",weight:1,cat:"fallback"}];
 function drawChoicePicks(st,rnd){rnd=rnd||Math.random;
  st.pool=st.pool||newPoolState();const pool=st.pool;
  st.rndPlus2=rnd;const opts=buildChoicePool(st);const focused=opts._focused;
@@ -1302,7 +1308,9 @@ function drawChoicePicks(st,rnd){rnd=rnd||Math.random;
  const wpick=list=>{if(!list.length)return null;const tot=list.reduce((s,o)=>s+o.weight,0);let r=rnd()*tot;
   for(const o of list){r-=o.weight;if(r<=0)return o}return list[list.length-1]};
  const picks=[];const used=new Set();
- const add=o=>{if(o&&!used.has(o)&&picks.length<3){picks.push(o);used.add(o);return true}return false};
+ const add=o=>{if(!o||used.has(o)||picks.length>=3)return false;
+  if(o.cat==="event"&&picks.some(p=>p.cat==="event"))return false; /* v35 事件卡最多1张 */
+  picks.push(o);used.add(o);return true};
  /* 进化：资格达成下一屏必出，放弃隔2屏提醒最多2次 */
  let evoShown=false;
  for(const e of opts.filter(o=>o.evo)){
@@ -1334,9 +1342,12 @@ function drawChoicePicks(st,rnd){rnd=rnd||Math.random;
  /* 普通保底：前3次必出新武器；最高武器2屏未出第3屏必出 */
  if(picks.length<3&&pool.choiceCount<=3&&!pool.seenNew&&normal.some(o=>o.cat==="new"))add(drawNormal("new"));
  if(picks.length<3&&pool.sinceTop>=2){const t=normal.find(o=>o.isTop&&!used.has(o));if(t)add(t)}
- while(picks.length<3){const o=drawNormal();if(!o)break;add(o)}
- if(picks.length<3&&specPick===null){const o=wpick([...specOpts,...charOpts].filter(x=>!used.has(x)));add(o)}
- if(!picks.length)picks.push({kind:"heal",icon:"🍱",name:"午休便当",desc:"回复 40 生命",weight:1,cat:"passive"});
+ while(picks.length<3){const o=drawNormal();if(!o||!add(o))break}
+ while(picks.length<3&&specPick===null){const o=wpick([...specOpts,...charOpts].filter(x=>!used.has(x)));if(!o||!add(o))break}
+ /* v35 卡池不足兜底补齐：永远3张，兜底卡轮换不重复 */
+ for(let i=0;picks.length<3&&i<FALLBACK_CARDS.length;i++){
+  const fb=FALLBACK_CARDS[(pool.choiceCount+i)%FALLBACK_CARDS.length];
+  if(!picks.some(p=>p.id===fb.id))add({...fb})}
  /* 保底计数更新（刷新保留并推进，不清零） */
  if(picks.some(o=>o.cat==="new")){pool.seenNew=true;pool.sinceNew=0}else pool.sinceNew++;
  if(picks.some(o=>o.isTop))pool.sinceTop=0;else pool.sinceTop++;
@@ -2220,17 +2231,22 @@ const GAME_EVENTS=[
  {id:"overtime",name:"🌙 加班抉择",sub:"二选一",choice:[
    {name:"通宵肝一波",desc:"伤害+15%持续30秒，生命-15",apply:()=>{G.dmgMul*=1.15;G.hp=Math.max(1,G.hp-15);
      setTimeout(()=>{if(G)G.dmgMul/=1.15},30000)}},
-   {name:"准时下班",desc:"回血+30，金币+20",apply:()=>{healPlayer(30);G.coins+=20}}]},
+   {name:"准时下班",desc:"回血+30，金币+20",apply:()=>{healPlayer(30);G.coins+=20}},
+   {name:"工位摸鱼",desc:"回血+12，怪速-15%持续15秒",apply:()=>{healPlayer(12);G.eventMul=.85;G.eventMulT=15}}]},
  {id:"meeting",name:"📅 全员会议",sub:"怪被拉去开会冻结4秒",apply:()=>{for(const e of G.enemies)e.freezeT=Math.max(e.freezeT||0,4)}},
  {id:"bonus",name:"💰 绩效奖金",sub:"金币+50，经验+20",apply:()=>{G.coins+=50;gainXp(20)}},
  {id:"inspection",name:"👀 领导巡查",sub:"怪速+20%持续15秒，撑住有奖金",apply:()=>{G.eventMul=1.2;G.eventMulT=15;G.coins+=30}}];
 function triggerEvent(){const ev=GAME_EVENTS[Math.floor(Math.random()*GAME_EVENTS.length)];
  banner("📣 "+ev.name,ev.sub);sfx("drop");
  if(ev.choice){G.paused=true;$("levelup").classList.remove("hidden");
+  /* v35 事件抉择不是升级三选一：改标题、藏刷新，选项补齐3个 */
+  $("choiceTitle").textContent=ev.name+" · 三选一";$("reroll").classList.add("hidden");
   $("choices").innerHTML=ev.choice.map((c,i)=>`<button class="choice" data-ev="${i}">
    <span class="ic">🎲</span><b>${c.name}</b><p>${c.desc}</p></button>`).join("");
   document.querySelectorAll("[data-ev]").forEach(b=>b.onclick=()=>{ev.choice[+b.dataset.ev].apply();
-   $("levelup").classList.add("hidden");G.paused=false;toast(ev.name+"："+ev.choice[+b.dataset.ev].name)})}
+   $("levelup").classList.add("hidden");G.paused=false;
+   $("choiceTitle").textContent="升级！三选一";$("reroll").classList.remove("hidden");
+   toast(ev.name+"："+ev.choice[+b.dataset.ev].name)})}
  else ev.apply()}
 function fireWeapons(dt){const s=stats();
  for(const id in G.weapons){const w=WEAPONS[id],lv=G.weapons[id],evo=G.evos[id];let retry=false;
@@ -2432,6 +2448,7 @@ function choiceState(isRefresh){return{weapons:G.weapons,passives:G.passives,evo
  weaponSlots:G.weaponSlots,scaleIdx:G.scaleIdx||0,evoWait:G.evoWait,refreshTier:G.refreshTier||0,isRefresh:!!isRefresh,ownedWeapons:save.weaponOwned}}
 function choicePool(){return buildChoicePool(choiceState())}
 function drawChoices(isRefresh){
+ $("choiceTitle").textContent="升级！三选一";$("reroll").classList.remove("hidden");
  const picks=drawChoicePicks(choiceState(isRefresh));G.curPicks=picks;
  $("choices").innerHTML=picks.map((o,i)=>`<button class="choice" data-i="${i}">
   <span class="ic">${svgIcon(o)}</span><b>${o.name}</b>${o.evo?'<span class="tag evo">进化·保底锁定</span>':o.charCard?`<span class="tag" style="background:${CHARACTERS[curChar()].accent};color:#12262e">${CHARACTERS[curChar()].name}专属</span>`:o.weaponCard?'<span class="tag" style="background:#f5b921;color:#12262e">★质变分支</span>':o.tag?`<span class="tag">${o.tag}</span>`:""}
@@ -2466,6 +2483,9 @@ function applyChoice(o){
    pushPart({kind:o.id==="coffee"?"shard":"key",x:G.px,y:G.py-80,vx:Math.cos(a)*v,vy:Math.sin(a)*v-140,t:rnd(.5,.9),r:rnd(8,14),rot:rnd(0,6),key:"摸",c:o.id==="coffee"?"#bfe9ff":"#ffd23f",g:560})}
   pushPart({ring:true,frost:o.id==="coffee",x:G.px,y:G.py-60,r:150,t:.32,c:o.id==="coffee"?"#7fd4f7":"#ffd23f"})}
  if(o.kind==="heal")healPlayer(40);
+ if(o.kind==="fallback"){if(o.id==="fbCoins"){G.coins+=60;toast("🧧 绩效红包 +60金币")}
+  else if(o.id==="fbMagnet"){for(const g of G.gems)g.age=Math.max(g.age||0,99);toast("🧲 文件磁吸！")}
+  else if(o.id==="fbXp"){toast("📈 偷师学艺 经验+25");setTimeout(()=>{if(G&&!G.over)gainXp(25)},0)}}
  $("levelup").classList.add("hidden");G.paused=false;
  if(G.xp>=CFG.xpNeed(G.lv))gainXp(0)}
 let adIv=null;
@@ -3162,6 +3182,7 @@ function svgIcon(o){
  if(o.evo&&o.id==="coffee")return S(`<path d="M32 4v56M12 16l40 32M52 16L12 48" stroke="#7fd4f7" stroke-width="5" stroke-linecap="round"/><path d="M20 24h24l-3 26H23z" fill="#fffdf4" ${st}/><rect x="18" y="17" width="28" height="8" rx="3" fill="#173f3a"/><path d="M24 36h16" stroke="#b07a45" stroke-width="6"/>`);
  if(o.evo)return S(`<path d="M14 18q18-12 36 0M10 34q22-14 44 0M16 50q16-10 32 0" fill="none" stroke="#2ec4b6" stroke-width="5" stroke-linecap="round"/><rect x="20" y="20" width="24" height="24" rx="6" fill="#ffd23f" ${st}/><text x="32" y="38" text-anchor="middle" font-size="15" font-weight="900" fill="#173f3a">摸</text>`);
  if(!M[o.id]&&WEAPONS[o.id])return `<span style="font-size:36px;line-height:46px">${WEAPONS[o.id].icon}</span>`;
+ if(!M[o.id]&&o.icon)return `<span style="font-size:36px;line-height:46px">${o.icon}</span>`;
  return M[o.id]||M.heal}
 function drawCup(x,y,s,rot){ctx.save();ctx.translate(x,y);ctx.rotate(rot||0);ctx.scale(s,s);
  poly([[-11,-13],[11,-13],[8,15],[-8,15]],CREAM,4);
