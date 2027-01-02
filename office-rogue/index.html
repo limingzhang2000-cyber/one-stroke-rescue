@@ -396,6 +396,75 @@ body.inGame #pauseBtn{display:block;top:calc(8px + env(safe-area-inset-top));rig
 #quitConfirm{background:#fff0ec;border:3px solid #ff5d47;border-radius:16px;padding:12px 14px;font-size:14px;font-weight:700;line-height:1.55}
 #quitConfirm .row2{display:flex;gap:10px;margin-top:10px}
 #quitConfirm .btn{flex:1;margin-top:0!important}
+
+/* ===== v24 UI美化:顶部左右对称+全按钮线条统一精致化 ===== */
+:root{--ink:#173f3a;--line:2px solid rgba(23,63,58,.88);--soft:0 6px 18px rgba(23,63,58,.18),0 2px 0 rgba(23,63,58,.55);--hi:inset 0 1.5px 0 rgba(255,255,255,.85)}
+/* 顶部:左昼夜 右设置+声音,同高42 边距14 间距10 严格对称 */
+#modeBtn{left:14px;top:calc(10px + env(safe-area-inset-top));height:42px;padding:0 16px;border:var(--line);border-radius:99px;font-size:14.5px;letter-spacing:1px;box-shadow:var(--soft),var(--hi);transition:transform .08s,box-shadow .08s}
+body:not(.inGame) #setBtn{right:66px;top:calc(10px + env(safe-area-inset-top));width:42px;height:42px;font-size:19px}
+body:not(.inGame) #sndBtn{right:14px;top:calc(10px + env(safe-area-inset-top));width:42px;height:42px;font-size:19px}
+#setBtn,#sndBtn{border:var(--line);box-shadow:var(--soft),var(--hi);transition:transform .08s,box-shadow .08s;display:flex;align-items:center;justify-content:center;padding:0;line-height:1}
+body.inGame #pauseBtn{display:flex;align-items:center;justify-content:center;padding:0;line-height:1;border:var(--line);box-shadow:var(--soft),var(--hi);right:14px;top:calc(10px + env(safe-area-inset-top));width:42px;height:42px}
+body.inGame #sndBtn{right:14px;width:48px;height:48px}
+#modeBtn:active,#setBtn:active,#sndBtn:active,#pauseBtn:active{transform:translateY(2px) scale(.96);box-shadow:0 2px 8px rgba(23,63,58,.2),var(--hi)}
+#lobby{padding-top:calc(62px + env(safe-area-inset-top))}
+/* 通用按钮 */
+.btn{border:var(--line);border-radius:16px;box-shadow:0 4px 0 rgba(23,63,58,.75),0 8px 18px rgba(23,63,58,.18),var(--hi);transition:transform .08s,box-shadow .08s,filter .12s;font-family:inherit}
+.btn:hover{filter:brightness(1.04)}
+.btn:active{transform:translateY(3px) scale(.985);box-shadow:0 1px 0 rgba(23,63,58,.75),0 4px 10px rgba(23,63,58,.18),var(--hi)}
+.card,.setCard{border:var(--line);border-radius:26px;box-shadow:0 18px 44px rgba(0,0,0,.28),0 3px 0 rgba(23,63,58,.5),var(--hi)}
+.choice{border:var(--line);border-radius:20px;box-shadow:0 5px 0 rgba(23,63,58,.65),0 12px 26px rgba(0,0,0,.18),var(--hi);transition:transform .09s,box-shadow .09s}
+.choice:active{transform:translateY(3px) scale(.99);box-shadow:0 2px 0 rgba(23,63,58,.65),0 6px 14px rgba(0,0,0,.16),var(--hi)}
+.choice .ic{border:2px solid rgba(23,63,58,.8);border-radius:15px;box-shadow:inset 0 -3px 0 rgba(23,63,58,.12)}
+.tag{border:1.5px solid rgba(23,63,58,.8);font-weight:900;padding:1px 9px}
+#meta button{border:var(--line);border-radius:16px;box-shadow:0 3px 0 rgba(23,63,58,.65),var(--hi);transition:transform .08s,box-shadow .08s;font-family:inherit}
+#meta button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(23,63,58,.65),var(--hi)}
+/* 大厅顶部 */
+.lobbyTop .badge{border:2px solid rgba(23,63,58,.85);box-shadow:0 3px 0 rgba(23,63,58,.7),0 8px 16px rgba(255,93,71,.3),var(--hi);padding:4px 14px}
+.wallet span{border:2px solid rgba(23,63,58,.85);box-shadow:0 3px 0 rgba(23,63,58,.65),0 6px 14px rgba(23,63,58,.14),var(--hi);padding:5px 15px}
+/* 面板/页签/卡片 */
+.lobbySheet{border:var(--line);border-radius:26px;box-shadow:0 16px 40px rgba(23,63,58,.28),0 3px 0 rgba(23,63,58,.45),var(--hi)}
+.tabs{border:2px solid rgba(23,63,58,.75);border-radius:17px;padding:4px;gap:4px;box-shadow:inset 0 2px 6px rgba(23,63,58,.14)}
+.tabBtn{border-radius:13px;transition:background .15s,color .15s,transform .08s}
+.tabBtn:active{transform:scale(.96)}
+.tabBtn.on{box-shadow:0 3px 0 rgba(23,63,58,.7),0 5px 12px rgba(245,185,33,.35),var(--hi)}
+.levelCard,.skillCard,.weaponCard,.skinCard,.charCard{border:var(--line);border-radius:17px;box-shadow:0 3px 0 rgba(23,63,58,.6),0 7px 16px rgba(23,63,58,.1),var(--hi);transition:transform .08s,box-shadow .08s}
+.levelCard:active,.skillCard:active,.weaponCard:active,.skinCard:active,.charCard:active{transform:translateY(2px) scale(.99);box-shadow:0 1px 0 rgba(23,63,58,.6),var(--hi)}
+.charCard.sel{outline:2.5px solid #7b61c9;outline-offset:1px;box-shadow:0 3px 0 rgba(90,65,160,.7),0 10px 22px rgba(123,97,201,.3),var(--hi)}
+.charCard .portrait{border:2px solid rgba(23,63,58,.8);border-radius:14px;box-shadow:inset 0 -4px 0 rgba(23,63,58,.1)}
+.charCard .ptag{border:1.5px solid rgba(18,38,46,.75);box-shadow:0 2px 0 rgba(18,38,46,.45)}
+.charCard .skCd,.skillCard .skCd,.weaponCard .skCd,.skinCard .skCd{box-shadow:0 2px 0 rgba(0,0,0,.4),var(--hi)}
+.skinCard.sel{outline:2.5px solid #ff5d8f;outline-offset:1px}
+.swatches i{border:1.5px solid rgba(18,38,46,.7);box-shadow:0 1.5px 0 rgba(18,38,46,.4)}
+/* 开始按钮 */
+.bigStart{border:2.5px solid rgba(120,40,28,.9);border-radius:22px;background:linear-gradient(180deg,#ff9a7d,#ff5d47 52%,#ee4630);box-shadow:0 5px 0 rgba(120,40,28,.85),0 14px 30px rgba(255,93,71,.42),inset 0 2px 0 rgba(255,255,255,.7),inset 0 -8px 16px rgba(180,50,30,.35)}
+.bigStart:active{transform:translateY(4px) scale(.99);box-shadow:0 1px 0 rgba(120,40,28,.85),0 8px 18px rgba(255,93,71,.35),inset 0 2px 0 rgba(255,255,255,.7)}
+/* HUD/浮层 */
+.bar{border:2px solid rgba(8,28,34,.9);box-shadow:0 3px 10px rgba(0,0,0,.3),inset 0 2px 3px rgba(0,0,0,.3)}
+.pill{border:2px solid rgba(8,28,34,.9);box-shadow:0 3px 0 rgba(0,0,0,.4),var(--hi)}
+#skillBtn{border:2.5px solid rgba(120,85,0,.9);box-shadow:0 5px 0 rgba(120,85,0,.8),0 12px 26px rgba(245,185,33,.45),inset 0 2px 0 rgba(255,255,255,.8);transition:transform .08s,box-shadow .08s}
+#skillBtn:active{transform:translateY(4px) scale(.96);box-shadow:0 1px 0 rgba(120,85,0,.8),0 6px 14px rgba(245,185,33,.4)}
+#toast{border:2px solid #ffd23f;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+#zoneHud{border:2px solid #ffd23f;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+#tutorial{border:2px solid #ffd23f;border-radius:18px;box-shadow:0 14px 34px rgba(0,0,0,.4)}
+#tutSkip{border:2px solid rgba(120,40,28,.9);box-shadow:0 4px 0 rgba(120,40,28,.8),0 10px 20px rgba(255,93,71,.35)}
+/* 设置面板 */
+.setRow{border-top:1.5px dashed rgba(23,63,58,.28)}
+.switch{border:2px solid rgba(23,63,58,.85);box-shadow:inset 0 2px 5px rgba(23,63,58,.2)}
+.switch i{border:2px solid rgba(23,63,58,.85);box-shadow:0 2px 5px rgba(23,63,58,.3)}
+.redeemBox{border:var(--line);border-radius:18px;box-shadow:0 3px 0 rgba(23,63,58,.55),var(--hi)}
+#redeemInput{border:2px solid rgba(23,63,58,.8);border-radius:13px}
+#redeemBtn{border:2px solid rgba(120,40,28,.9);border-radius:13px;background:linear-gradient(180deg,#ff8a70,#ff5d47);box-shadow:0 4px 0 rgba(120,40,28,.85),var(--hi);transition:transform .08s,box-shadow .08s}
+#redeemBtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(120,40,28,.85)}
+#quitConfirm{border:2px solid rgba(255,93,71,.85)}
+.setRow input[type=range]::-webkit-slider-runnable-track{border:2px solid rgba(23,63,58,.8)}
+.setRow input[type=range]::-webkit-slider-thumb{border:3px solid rgba(23,63,58,.9);box-shadow:0 3px 8px rgba(23,63,58,.35)}
+/* 夜晚线条同步细化 */
+body:not(.day) .lobbySheet{border-color:rgba(245,185,33,.55);box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.4),inset 0 1.5px 0 rgba(255,255,255,.14)}
+body:not(.day) .tabs{border-color:rgba(245,185,33,.4)}
+body:not(.day) #modeBtn,body:not(.day):not(.inGame) #setBtn,body:not(.day):not(.inGame) #sndBtn{border-color:rgba(245,185,33,.65);box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1.5px 0 rgba(255,255,255,.18)}
+body:not(.day) .wallet span{border-color:rgba(245,185,33,.7)}
+@media (max-height:700px){#lobby{padding-top:calc(58px + env(safe-area-inset-top))}}
 </style></head><body>
 <div id="wrap">
 <canvas id="cv" width="720" height="1280"></canvas>
@@ -1247,7 +1316,7 @@ function segRectT(x1,y1,x2,y2,o,pad){pad=pad||0;
  return t0}
 function losClear(x1,y1,x2,y2,pad){for(const o of OBSTACLES){if(spawnGhost(o))continue;
   if(segRectT(x1,y1,x2,y2,o,pad||0)>=0)return false}return true}
-function nearestVisible(x,y,maxD,preferBig){let best=null,bd=maxD,bs=-1;
+function nearestVisible(x,y,maxD,preferBig){let best=null,bd=maxD,bs=-Infinity; /* v24修:v20 preferBig的bs=-1使普通索敌score=-d永不胜出,投射武器全哑火 */
  for(const e of G.enemies){if(e.dead)continue;const d=Math.hypot(e.x-x,e.y-y);
   if(d<maxD&&losClear(x,y,e.x,e.y,4)){const score=preferBig?((e.type==="boss"||e.elite)?3:e.type==="printer"||e.type==="change"?2:1)*10000-d:-d;
    if(score>bs){bs=score;best=e}}}return best}
@@ -1499,7 +1568,7 @@ function fireWeapons(dt){const s=stats();
    for(const e of G.enemies)if(!e.dead&&Math.hypot(e.x-G.px,e.y-G.py)<R+e.r&&losClear(G.px,G.py,e.x,e.y,0)){
     e.slow=1;e.slowMul=id==="recliner"?.45:.6;hit(e,dmg*(G.zone&&id==="recliner"?2:1),id)}}
   if(id==="badge996"){const e=nearestVisible(G.px,G.py-60,640);
-   if(!e)retry=true;else{const a=Math.atan2((e.y-24)-(G.py-60),e.x-G.px);G.badgeShotN=(G.badgeShotN||0)+1;
+   if(!e)retry=true;else{G.atkAt=AT;if((G.badgeShotN||0)%3===0)sfx("shoot");const a=Math.atan2((e.y-24)-(G.py-60),e.x-G.px);G.badgeShotN=(G.badgeShotN||0)+1;
     const big=br==="B"&&G.badgeShotN%5===0;
     G.shots.push({x:G.px,y:G.py-60,vx:Math.cos(a)*760,vy:Math.sin(a)*760,r:big?22:12,t:.8,dmg:dmg*(big?2.2:1),pierce:big?4:0,splash:big?80:0,kind:id,spin:rnd(0,6)})}}
   if(id==="headset"||id==="tableflip"){const R=(id==="headset"?170:190)+lv*16+spec*26+(own?30:0);
@@ -2595,6 +2664,9 @@ function drawShot(sh,x,y){
   line(-13,-2,-13,11,"#aeb9c4",6);line(13,-2,13,11,"#aeb9c4",6);
   line(-13,11,-9,15,"#8d99a6",4);line(13,11,9,15,"#8d99a6",4);
   circ(0,-6.5,2.6,CORAL,0);ctx.restore()}
+ else if(sh.kind==="badge996"){ctx.save();ctx.translate(x,y);ctx.rotate((sh.spin||0)*2);
+  pathRR(-13,-18,26,36,5);fs("#fffdf4",3.6);circ(0,-6,6,"#ffd9b3",2.6);
+  line(-7,6,7,6,CORAL,4);line(-7,13,4,13,TEAL,3);ctx.restore()}
  else drawCup(x,y,1,a)}
 function drawGem(g,x,y){const bob=Math.sin(AT*4+(g.ph||0))*4;
  ctx.save();ctx.translate(x,y+bob);ctx.rotate(Math.sin(AT*3+(g.ph||0))*.16);
